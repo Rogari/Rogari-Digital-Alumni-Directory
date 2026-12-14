@@ -45,6 +45,12 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 2. **사용자 인증 정보 → OAuth 클라이언트 ID → 웹 애플리케이션**.
    - 승인된 리디렉션 URI: Supabase 의 **Authentication → Sign In / Providers → Google** 화면에 보이는 Callback URL(`https://<프로젝트>.supabase.co/auth/v1/callback`)
 3. 만들어진 Client ID 와 Client Secret 을 Supabase 의 Google 공급자 화면에 넣고 켭니다.
+- 켠 뒤 GitHub **Settings → Secrets and variables → Actions → Variables** 에 `GOOGLE_LOGIN` = `true` 를 추가해야 로그인 화면에 구글 버튼이 보여요.
+
+### 3-5. 비밀번호 로그인
+
+동문은 처음에 메일 코드로 로그인하고, 홈 화면이나 **내 프로필 → 비밀번호**에서 비밀번호를 정하면 다음부터 이메일과 비밀번호로 들어와요. 비밀번호를 비워 두면 언제든 코드로 로그인할 수 있어요.
+- **Authentication → Sign In / Providers → Email** 에서 *Minimum password length* 를 8 로 맞춰 주세요(화면 안내와 같게).
 
 ## 4. 명단 이메일 인증 코드 함수(Edge Function)
 

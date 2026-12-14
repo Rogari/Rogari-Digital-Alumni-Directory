@@ -61,3 +61,9 @@ export function useMe(): Member {
   if (!member) throw new Error('로그인이 필요해요')
   return member
 }
+
+/** 비밀번호를 정했는지. 비밀번호를 저장할 때 로그인 정보(user_metadata)에 표시해 둡니다. */
+export function useHasPassword() {
+  const { session } = useContext(SessionContext)
+  return session?.user.user_metadata?.has_password === true
+}
