@@ -1,0 +1,42 @@
+const tz = 'Asia/Seoul'
+
+export function fmtDate(iso: string) {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(iso))
+}
+export function fmtDateTime(iso: string) {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+}
+export function fmtTime(iso: string) {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+}
+export function fmtAgo(iso: string) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000
+  if (s < 60) return '방금'
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}일 전`
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso))
+}
+export function fmtBytes(n: number) {
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)}KB`
+  if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)}MB`
+  return `${(n / 1024 / 1024 / 1024).toFixed(2)}GB`
+}
+/** datetime-local 입력값(한국 시간) <-> ISO */
+export function toLocalInput(iso: string | null) {
+  if (!iso) return ''
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000)
+  return d.toISOString().slice(0, 16)
+}
+export function fromLocalInput(v: string) {
+  return v ? new Date(v + ':00+09:00').toISOString() : null
+}
+export function initials(name: string) {
+  const n = name.trim()
+  if (!n) return '?'
+  return /[가-힣]/.test(n) ? n.slice(-2) : n.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase()
+}
+export function maskEmail(e: string) {
+  const [u, d] = e.split('@')
+  return `${u.slice(0, 1)}***@${d}`
+}

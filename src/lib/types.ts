@@ -1,0 +1,152 @@
+export type MemberStatus = 'pending' | 'approved' | 'rejected' | 'suspended' | 'withdrawn'
+export type Role = 'member' | 'admin'
+export type Visibility = 'all' | 'cohort' | 'private'
+export type Board = 'notice' | 'free' | 'review' | 'jobs' | 'family'
+export type RsvpStatus = 'yes' | 'no' | 'maybe'
+
+export interface Link { label: string; url: string }
+
+export interface Member {
+  id: string
+  roster_id: number | null
+  name: string
+  cohort: number | null
+  email: string | null
+  phone: string | null
+  company: string | null
+  title: string | null
+  fields: string[]
+  bio: string | null
+  links: Link[]
+  photo_path: string | null
+  mentor: boolean
+  status: MemberStatus
+  role: Role
+  verified_via: string | null
+  request_note: string | null
+  consent_at: string | null
+  last_confirmed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface DirectoryEntry {
+  id: string
+  name: string
+  cohort: number | null
+  photo_path: string | null
+  fields: string[]
+  mentor: boolean
+  role: Role
+  last_confirmed_at: string | null
+  updated_at: string
+  company: string | null
+  title: string | null
+  bio: string | null
+  links: Link[] | null
+  email: string | null
+  phone: string | null
+}
+
+export interface Privacy {
+  member_id: string
+  email: Visibility
+  phone: Visibility
+  company: Visibility
+  title: Visibility
+  bio: Visibility
+  links: Visibility
+}
+
+export interface MemberHistory {
+  id: number
+  member_id: string
+  changed_by: string | null
+  changed_at: string
+  old_data: Partial<Member>
+  new_data: Partial<Member>
+}
+
+export interface PostPhoto { id: number; post_id: number; path: string; thumb_path: string; sort: number }
+
+export interface Post {
+  id: number
+  board: Board
+  group_id: number | null
+  author_id: string | null
+  title: string
+  body: string
+  pinned: boolean
+  hidden: boolean
+  created_at: string
+  updated_at: string
+  post_photos?: PostPhoto[]
+  comment_count?: number
+}
+
+export interface Comment {
+  id: number
+  post_id: number
+  author_id: string | null
+  body: string
+  hidden: boolean
+  created_at: string
+}
+
+export interface Rsvp { event_id: number; member_id: string; status: RsvpStatus }
+
+export interface CalendarEvent {
+  id: number
+  title: string
+  starts_at: string
+  ends_at: string | null
+  location: string | null
+  description: string | null
+  cohort: number | null
+  group_id: number | null
+  created_by: string | null
+  created_at?: string
+  event_rsvps?: Rsvp[]
+}
+
+export interface GroupMember { group_id: number; member_id: string; active: boolean; joined_at?: string }
+
+export interface Group {
+  id: number
+  name: string
+  description: string | null
+  leader_id: string | null
+  join_policy: 'open' | 'approval'
+  status: 'pending' | 'active' | 'rejected' | 'closed'
+  created_by: string | null
+  created_at: string
+  group_members?: GroupMember[]
+}
+
+export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null }
+
+export interface Invite { id: number; roster_id: number | null; note: string | null; expires_at: string; used_by: string | null; used_at: string | null; created_at: string }
+
+export interface Report {
+  id: number
+  target_type: 'post' | 'comment'
+  target_id: number
+  reporter_id: string | null
+  reason: string
+  status: 'open' | 'resolved' | 'dismissed'
+  handled_by: string | null
+  handled_at: string | null
+  created_at: string
+}
+
+export interface AdminLog { id: number; actor_id: string | null; action: string; target: string | null; detail: Record<string, unknown>; created_at: string }
+
+export interface Usage { db_bytes: number; storage_bytes: number; member_count: number; pending_count: number; open_reports: number }
+
+export const BOARD_LABEL: Record<Board, string> = {
+  notice: '공지', free: '자유', review: '모임 후기', jobs: '협업·구인', family: '경조사',
+}
+
+export const FIELD_OPTIONS = ['LLM', '컴퓨터 비전', '추천 시스템', '강화학습', '음성', '헬스케어 AI', 'MLOps', '데이터 엔지니어링', '로보틱스', 'AI 정책·윤리']
+
+export const COHORTS = [1, 2, 3, 4, 5, 6, 7, 8]

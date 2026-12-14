@@ -1,0 +1,64 @@
+import { NavLink, Link, Outlet } from 'react-router-dom'
+import { useMe } from '../lib/session'
+import { Avatar } from './ui'
+
+const nav = [
+  { to: '/', label: '홈', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { to: '/directory', label: '동문 찾기', icon: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-3.5-3.5' },
+  { to: '/board', label: '이야기', icon: 'M4 5h16v11H8l-4 4z' },
+  { to: '/calendar', label: '모임 일정', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+  { to: '/groups', label: '소모임', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5' },
+]
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  )
+}
+
+export function Layout() {
+  const me = useMe()
+  return (
+    <div className="min-h-dvh bg-cream pb-24 md:pb-10">
+      <header className="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-transparent">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center gap-4">
+          <Link to="/" className="font-display font-bold text-[19px] md:text-[22px] text-ink no-underline">우리 AI대학원 동문</Link>
+          <nav className="hidden md:flex flex-1 justify-center gap-1 text-base" aria-label="주 메뉴">
+            {nav.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.to === '/'}
+                className={({ isActive }) => `px-4 py-2.5 rounded-full no-underline ${isActive ? 'bg-ink text-cream hover:text-cream' : 'text-ink-soft hover:bg-sand'}`}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2 ml-auto md:ml-0">
+            {me.role === 'admin' && (
+              <NavLink to="/admin" className={({ isActive }) => `px-3 py-2 rounded-full text-sm no-underline ${isActive ? 'bg-forest text-white hover:text-white' : 'text-forest border border-forest/40 hover:bg-forest-soft'}`}>
+                관리자
+              </NavLink>
+            )}
+            <Link to="/me" aria-label="내 프로필" className="rounded-full">
+              <Avatar name={me.name || '나'} path={me.photo_path} size={44} />
+            </Link>
+          </div>
+        </div>
+      </header>
+      <main className="max-w-[1200px] mx-auto px-4 md:px-6 pt-2 md:pt-4">
+        <Outlet />
+      </main>
+      <nav aria-label="하단 메뉴" className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-line pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5">
+          {nav.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.to === '/'}
+              className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] no-underline ${isActive ? 'text-clay' : 'text-muted'}`}>
+              <Icon d={n.icon} />
+              {n.label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  )
+}

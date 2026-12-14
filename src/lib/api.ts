@@ -1,0 +1,358 @@
+// =====================================================================
+// 데이터 접근 모듈
+// Supabase 를 부르는 코드는 이 파일에만 둡니다. 다른 서버로 옮길 때
+// 이 파일과 storage 부분만 고치면 화면 코드는 그대로 씁니다.
+// =====================================================================
+import { createClient, type Session } from '@supabase/supabase-js'
+import type {
+  AdminLog, Board, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
+  Member, MemberHistory, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
+} from './types'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+
+export const isConfigured = Boolean(url && key)
+
+const sb = createClient(url ?? 'http://localhost', key ?? 'missing', {
+  auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true },
+})
+
+const BUCKET = 'photos'
+
+type DataOf<R> = R extends { data: infer D } ? D : undefined
+function check<R extends { error: { message: string } | null }>(res: R): NonNullable<DataOf<R>> {
+  if (res.error) throw new Error(res.error.message)
+  return (res as { data?: unknown }).data as NonNullable<DataOf<R>>
+}
+
+function appUrl() {
+  return window.location.origin + import.meta.env.BASE_URL
+}
+
+// ---------------------------------------------------------------------
+// 로그인
+// ---------------------------------------------------------------------
+export const auth = {
+  async session(): Promise<Session | null> {
+    return check(await sb.auth.getSession()).session
+  },
+  onChange(cb: (s: Session | null) => void) {
+    const { data } = sb.auth.onAuthStateChange((_e, s) => cb(s))
+    return () => data.subscription.unsubscribe()
+  },
+  async google() {
+    check(await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: appUrl() } }))
+  },
+  async sendEmailCode(email: string) {
+    check(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: appUrl() } }))
+  },
+  async verifyEmailCode(email: string, token: string) {
+    check(await sb.auth.verifyOtp({ email, token, type: 'email' }))
+  },
+  async signOut(everywhere = false) {
+    check(await sb.auth.signOut({ scope: everywhere ? 'global' : 'local' }))
+  },
+  async providers(): Promise<string[]> {
+    const { data } = await sb.auth.getUser()
+    return (data.user?.identities ?? []).map((i) => i.provider)
+  },
+}
+
+// ---------------------------------------------------------------------
+// 가입과 본인 확인
+// ---------------------------------------------------------------------
+export const signup = {
+  async bootstrap(): Promise<Member> {
+    return check(await sb.rpc('bootstrap_member')) as Member
+  },
+  async submit(name: string, cohort: number, consent: boolean) {
+    check(await sb.rpc('submit_signup', { p_name: name, p_cohort: cohort, p_consent: consent }))
+  },
+  /** 명단 이메일로 6자리 코드를 보냅니다. 가려진 이메일 주소를 돌려줍니다. */
+  async sendRosterCode(name: string, cohort: number): Promise<string> {
+    const { data, error } = await sb.functions.invoke('send-roster-code', { body: { name, cohort } })
+    if (error) {
+      let msg = error.message
+      try {
+        const body = await (error as { context?: Response }).context?.json()
+        if (body?.error) msg = body.error
+      } catch { /* 본문 없음 */ }
+      throw new Error(msg)
+    }
+    return (data as { masked: string }).masked
+  },
+  async verifyRosterCode(code: string): Promise<boolean> {
+    return check(await sb.rpc('verify_roster_code', { p_code: code })) as boolean
+  },
+  async redeemInvite(code: string): Promise<boolean> {
+    return check(await sb.rpc('redeem_invite', { p_code: code })) as boolean
+  },
+  async requestManual(note: string) {
+    check(await sb.rpc('request_manual_approval', { p_note: note }))
+  },
+}
+
+// ---------------------------------------------------------------------
+// 사진 저장소. 표에는 경로만 저장하고, 볼 때마다 짧게 유효한 주소를 받습니다.
+// ---------------------------------------------------------------------
+const signedCache = new Map<string, { url: string; exp: number }>()
+
+export const storage = {
+  async upload(path: string, blob: Blob) {
+    check(await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false }))
+    return path
+  },
+  async urls(paths: (string | null | undefined)[]): Promise<Record<string, string>> {
+    const now = Date.now()
+    const out: Record<string, string> = {}
+    const need: string[] = []
+    for (const p of new Set(paths.filter((x): x is string => !!x))) {
+      const c = signedCache.get(p)
+      if (c && c.exp > now + 60_000) out[p] = c.url
+      else need.push(p)
+    }
+    if (need.length) {
+      const data = check(await sb.storage.from(BUCKET).createSignedUrls(need, 3600))
+      for (const d of data) {
+        if (d.signedUrl && d.path) {
+          out[d.path] = d.signedUrl
+          signedCache.set(d.path, { url: d.signedUrl, exp: now + 3600_000 })
+        }
+      }
+    }
+    return out
+  },
+  async removeMine(uid: string) {
+    for (const folder of [`profiles/${uid}`, `posts/${uid}`]) {
+      const list = check(await sb.storage.from(BUCKET).list(folder, { limit: 1000 }))
+      if (list.length) check(await sb.storage.from(BUCKET).remove(list.map((f) => `${folder}/${f.name}`)))
+    }
+  },
+}
+
+// ---------------------------------------------------------------------
+// 회원, 명부, 프로필
+// ---------------------------------------------------------------------
+export type ProfilePatch = Partial<Pick<Member,
+  'name' | 'cohort' | 'email' | 'phone' | 'company' | 'title' | 'fields' | 'bio' | 'links' | 'photo_path' | 'mentor' | 'last_confirmed_at'>>
+
+export const members = {
+  async me(uid: string): Promise<Member> {
+    return check(await sb.from('members').select('*').eq('id', uid).single()) as Member
+  },
+  async update(uid: string, patch: ProfilePatch) {
+    check(await sb.from('members').update(patch).eq('id', uid))
+  },
+  async privacy(uid: string): Promise<Privacy> {
+    return check(await sb.from('member_privacy').select('*').eq('member_id', uid).single()) as Privacy
+  },
+  async setPrivacy(uid: string, patch: Partial<Omit<Privacy, 'member_id'>>) {
+    check(await sb.from('member_privacy').update({ ...patch, updated_at: new Date().toISOString() }).eq('member_id', uid))
+  },
+  async history(uid: string): Promise<MemberHistory[]> {
+    return check(await sb.from('member_history').select('*').eq('member_id', uid)
+      .order('changed_at', { ascending: false }).limit(100)) as MemberHistory[]
+  },
+  async directory(f: { cohort?: number; q?: string; field?: string; mentor?: boolean } = {}): Promise<DirectoryEntry[]> {
+    let q = sb.from('directory').select('*').order('cohort').order('name')
+    if (f.cohort) q = q.eq('cohort', f.cohort)
+    if (f.mentor) q = q.eq('mentor', true)
+    if (f.field) q = q.contains('fields', [f.field])
+    if (f.q) {
+      const s = f.q.replace(/[%,()]/g, ' ').trim()
+      if (s) q = q.or(`name.ilike.%${s}%,company.ilike.%${s}%,title.ilike.%${s}%`)
+    }
+    return check(await q.limit(500)) as DirectoryEntry[]
+  },
+  async recent(limit = 6): Promise<DirectoryEntry[]> {
+    return check(await sb.from('directory').select('*').order('updated_at', { ascending: false }).limit(limit)) as DirectoryEntry[]
+  },
+  async get(id: string): Promise<DirectoryEntry | null> {
+    return check(await sb.from('directory').select('*').eq('id', id).maybeSingle()) as DirectoryEntry | null
+  },
+  async byIds(ids: (string | null)[]): Promise<Record<string, DirectoryEntry>> {
+    const uniq = [...new Set(ids.filter((x): x is string => !!x))]
+    if (!uniq.length) return {}
+    const rows = check(await sb.from('directory').select('id,name,cohort,photo_path').in('id', uniq)) as DirectoryEntry[]
+    return Object.fromEntries(rows.map((r) => [r.id, r]))
+  },
+  async withdraw(uid: string) {
+    await storage.removeMine(uid)
+    check(await sb.rpc('withdraw_self'))
+    await sb.auth.signOut({ scope: 'local' })
+  },
+}
+
+// ---------------------------------------------------------------------
+// 게시판
+// ---------------------------------------------------------------------
+export const posts = {
+  async list(f: { board?: Board; groupId?: number | null; q?: string; limit?: number }): Promise<Post[]> {
+    let q = sb.from('posts').select('*, post_photos(*), comments(count)')
+      .order('pinned', { ascending: false }).order('created_at', { ascending: false })
+    if (f.groupId) q = q.eq('group_id', f.groupId)
+    else q = q.is('group_id', null)
+    if (f.board) q = q.eq('board', f.board)
+    if (f.q) {
+      const s = f.q.replace(/[%,()]/g, ' ').trim()
+      if (s) q = q.or(`title.ilike.%${s}%,body.ilike.%${s}%`)
+    }
+    const rows = check(await q.limit(f.limit ?? 50)) as (Post & { comments: { count: number }[] })[]
+    return rows.map((r) => ({ ...r, comment_count: r.comments?.[0]?.count ?? 0 }))
+  },
+  async get(id: number): Promise<Post | null> {
+    return check(await sb.from('posts').select('*, post_photos(*)').eq('id', id).maybeSingle()) as Post | null
+  },
+  async create(p: { board: Board; title: string; body: string; group_id?: number | null; pinned?: boolean; author_id: string }): Promise<number> {
+    const row = check(await sb.from('posts').insert(p).select('id').single()) as { id: number }
+    return row.id
+  },
+  async update(id: number, p: Partial<Pick<Post, 'board' | 'title' | 'body' | 'pinned'>>) {
+    check(await sb.from('posts').update(p).eq('id', id))
+  },
+  async remove(id: number) {
+    check(await sb.from('posts').delete().eq('id', id))
+  },
+  async addPhotos(postId: number, photos: { path: string; thumb_path: string }[], start = 0) {
+    if (!photos.length) return
+    check(await sb.from('post_photos').insert(photos.map((p, i) => ({ ...p, post_id: postId, sort: start + i }))))
+  },
+  async removePhoto(id: number) {
+    check(await sb.from('post_photos').delete().eq('id', id))
+  },
+  async comments(postId: number): Promise<Comment[]> {
+    return check(await sb.from('comments').select('*').eq('post_id', postId).order('created_at')) as Comment[]
+  },
+  async addComment(postId: number, body: string, uid: string) {
+    check(await sb.from('comments').insert({ post_id: postId, body, author_id: uid }))
+  },
+  async removeComment(id: number) {
+    check(await sb.from('comments').delete().eq('id', id))
+  },
+  async report(target_type: 'post' | 'comment', target_id: number, reason: string, uid: string) {
+    check(await sb.from('reports').insert({ target_type, target_id, reason, reporter_id: uid }))
+  },
+}
+
+// ---------------------------------------------------------------------
+// 일정
+// ---------------------------------------------------------------------
+export const events = {
+  async range(fromIso: string, toIso: string, groupId?: number): Promise<CalendarEvent[]> {
+    let q = sb.from('events').select('*, event_rsvps(*)').gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at')
+    if (groupId) q = q.eq('group_id', groupId)
+    return check(await q) as CalendarEvent[]
+  },
+  async upcoming(limit = 5, groupId?: number): Promise<CalendarEvent[]> {
+    let q = sb.from('events').select('*, event_rsvps(*)').gte('starts_at', new Date(Date.now() - 3 * 3600_000).toISOString())
+      .order('starts_at').limit(limit)
+    if (groupId) q = q.eq('group_id', groupId)
+    return check(await q) as CalendarEvent[]
+  },
+  async get(id: number): Promise<CalendarEvent | null> {
+    return check(await sb.from('events').select('*, event_rsvps(*)').eq('id', id).maybeSingle()) as CalendarEvent | null
+  },
+  async create(e: Omit<CalendarEvent, 'id' | 'event_rsvps' | 'created_at'>): Promise<number> {
+    return (check(await sb.from('events').insert(e).select('id').single()) as { id: number }).id
+  },
+  async update(id: number, e: Partial<CalendarEvent>) {
+    const { event_rsvps: _r, id: _i, ...rest } = e
+    void _r; void _i
+    check(await sb.from('events').update(rest).eq('id', id))
+  },
+  async remove(id: number) {
+    check(await sb.from('events').delete().eq('id', id))
+  },
+  async rsvp(eventId: number, uid: string, status: RsvpStatus | null) {
+    if (status === null) check(await sb.from('event_rsvps').delete().eq('event_id', eventId).eq('member_id', uid))
+    else check(await sb.from('event_rsvps').upsert({ event_id: eventId, member_id: uid, status, updated_at: new Date().toISOString() }))
+  },
+}
+
+// ---------------------------------------------------------------------
+// 소모임
+// ---------------------------------------------------------------------
+export const groups = {
+  async list(): Promise<Group[]> {
+    return check(await sb.from('groups').select('*, group_members(member_id, active)').order('created_at')) as Group[]
+  },
+  async get(id: number): Promise<Group | null> {
+    return check(await sb.from('groups').select('*, group_members(*)').eq('id', id).maybeSingle()) as Group | null
+  },
+  async create(g: { name: string; description: string; join_policy: Group['join_policy']; uid: string }) {
+    check(await sb.from('groups').insert({
+      name: g.name, description: g.description, join_policy: g.join_policy, leader_id: g.uid, created_by: g.uid,
+    }))
+  },
+  async update(id: number, patch: Partial<Pick<Group, 'name' | 'description' | 'join_policy' | 'leader_id'>>) {
+    check(await sb.from('groups').update(patch).eq('id', id))
+  },
+  async join(id: number, uid: string, policy: Group['join_policy']) {
+    check(await sb.from('group_members').insert({ group_id: id, member_id: uid, active: policy === 'open' }))
+  },
+  async leave(id: number, uid: string) {
+    check(await sb.from('group_members').delete().eq('group_id', id).eq('member_id', uid))
+  },
+  async approve(id: number, uid: string) {
+    check(await sb.from('group_members').update({ active: true }).eq('group_id', id).eq('member_id', uid))
+  },
+  async mine(uid: string): Promise<GroupMember[]> {
+    return check(await sb.from('group_members').select('*').eq('member_id', uid)) as GroupMember[]
+  },
+}
+
+// ---------------------------------------------------------------------
+// 관리자
+// ---------------------------------------------------------------------
+export const admin = {
+  async members(status?: Member['status']): Promise<Member[]> {
+    let q = sb.from('members').select('*').order('created_at', { ascending: false })
+    if (status) q = q.eq('status', status)
+    return check(await q.limit(1000)) as Member[]
+  },
+  async setStatus(id: string, status: Member['status'], rosterId?: number | null) {
+    check(await sb.rpc('admin_set_status', { p_member: id, p_status: status, p_roster: rosterId ?? null }))
+  },
+  async setRole(id: string, role: Member['role']) {
+    check(await sb.rpc('admin_set_role', { p_member: id, p_role: role }))
+  },
+  async roster(): Promise<RosterEntry[]> {
+    return check(await sb.from('roster').select('*').order('cohort').order('name')) as RosterEntry[]
+  },
+  async addRoster(rows: { name: string; cohort: number; email: string | null }[]) {
+    check(await sb.from('roster').insert(rows))
+  },
+  async removeRoster(id: number) {
+    check(await sb.from('roster').delete().eq('id', id))
+  },
+  async createInvite(rosterId: number | null, note: string): Promise<string> {
+    return check(await sb.rpc('admin_create_invite', { p_roster: rosterId, p_note: note || null })) as string
+  },
+  async invites(): Promise<Invite[]> {
+    return check(await sb.from('invite_codes').select('id, roster_id, note, expires_at, used_by, used_at, created_at')
+      .order('created_at', { ascending: false }).limit(100)) as Invite[]
+  },
+  async reports(): Promise<Report[]> {
+    return check(await sb.from('reports').select('*').order('created_at', { ascending: false }).limit(200)) as Report[]
+  },
+  async handleReport(id: number, hide: boolean) {
+    check(await sb.rpc('admin_handle_report', { p_report: id, p_hide: hide }))
+  },
+  async reportTarget(type: 'post' | 'comment', id: number): Promise<{ title?: string; body: string; post_id?: number } | null> {
+    if (type === 'post') return check(await sb.from('posts').select('title, body').eq('id', id).maybeSingle())
+    return check(await sb.from('comments').select('body, post_id').eq('id', id).maybeSingle())
+  },
+  async setGroupStatus(id: number, status: Group['status']) {
+    check(await sb.rpc('admin_set_group_status', { p_group: id, p_status: status }))
+  },
+  async usage(): Promise<Usage> {
+    const rows = check(await sb.rpc('admin_usage')) as Usage[]
+    return rows[0]
+  },
+  async logs(): Promise<AdminLog[]> {
+    return check(await sb.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(200)) as AdminLog[]
+  },
+}
+
+export type { Session }
