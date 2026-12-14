@@ -1,0 +1,119 @@
+# 설정 안내서 (처음 한 번)
+
+이 순서대로 하면 약 40분 걸려요. 비밀번호나 키는 채팅이나 저장소에 올리지 말고, 아래에 적힌 설정 화면에만 넣어 주세요.
+
+> 브라우저에 공개돼도 되는 값은 **Project URL** 과 **anon(또는 publishable) 키** 두 개뿐이에요. `service_role`(secret) 키와 Gmail 앱 비밀번호는 Supabase 안에만 둡니다.
+
+## 1. Supabase 프로젝트 만들기
+
+1. [supabase.com](https://supabase.com) 에 가입하고 **New project** 를 누릅니다.
+2. 이름은 자유, 지역은 **Northeast Asia (Seoul)**, 요금제는 **Free** 를 고릅니다.
+3. 데이터베이스 비밀번호는 비밀번호 관리자에 저장해 둡니다(백업할 때 씁니다).
+
+## 2. 데이터베이스 만들기
+
+1. 대시보드 왼쪽 **SQL Editor** → **New query**.
+2. 저장소의 `supabase/migrations/0001_init.sql` 내용을 전부 붙여 넣고 **Run**.
+3. "Success" 가 나오면 표 15개, 보안 규칙, 사진 저장소(`photos`, 비공개)가 만들어진 거예요.
+
+## 3. 로그인 설정
+
+### 3-1. 사이트 주소
+
+**Authentication → URL Configuration**
+
+- Site URL: `https://rogari.github.io/Rogari-Digital-Alumni-Directory/`
+- Redirect URLs 에 같은 주소와 `http://localhost:5173/` 를 추가합니다.
+
+### 3-2. 메일 발송(Gmail) 연결
+
+Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 연결해야 해요.
+
+1. 사이트용 Gmail 계정에서 [2단계 인증](https://myaccount.google.com/security)을 켜고 [앱 비밀번호](https://myaccount.google.com/apppasswords)를 만듭니다(16자리).
+2. **Authentication → Emails → SMTP Settings** 에서 Custom SMTP 를 켭니다.
+   - Host `smtp.gmail.com`, Port `465`, Username 은 Gmail 주소, Password 는 앱 비밀번호
+   - Sender email 은 같은 Gmail 주소, Sender name 은 `우리 AI대학원 동문`
+3. **Authentication → Rate Limits** 에서 시간당 메일 수를 `100` 정도로 올립니다(Gmail 은 하루 500통까지 무료).
+
+### 3-3. 메일에 6자리 코드가 보이게 하기
+
+**Authentication → Emails → Templates** 에서 **Magic Link** 와 **Confirm signup** 두 개의 본문을 `supabase/templates/magic_link.html` 내용으로 바꿉니다. 제목은 `로그인 코드` 로 바꿉니다. 이 템플릿에 들어 있는 `{{ .Token }}` 자리에 6자리 코드가 들어가요.
+
+### 3-4. 구글 로그인
+
+1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) 에서 프로젝트를 만들고 **OAuth 동의 화면**을 "외부"로 설정합니다(앱 이름, 지원 이메일만 넣으면 됩니다).
+2. **사용자 인증 정보 → OAuth 클라이언트 ID → 웹 애플리케이션**.
+   - 승인된 리디렉션 URI: Supabase 의 **Authentication → Sign In / Providers → Google** 화면에 보이는 Callback URL(`https://<프로젝트>.supabase.co/auth/v1/callback`)
+3. 만들어진 Client ID 와 Client Secret 을 Supabase 의 Google 공급자 화면에 넣고 켭니다.
+
+## 4. 명단 이메일 인증 코드 함수(Edge Function)
+
+구글 로그인 주소가 명단 이메일과 다를 때, 명단 이메일로 6자리 코드를 보내는 함수예요.
+
+1. **Edge Functions → Secrets** 에 세 개를 추가합니다.
+   - `GMAIL_USER` 사이트용 Gmail 주소
+   - `GMAIL_APP_PASSWORD` 3-2 에서 만든 앱 비밀번호
+   - `SITE_NAME` `우리 AI대학원 동문`
+2. **Edge Functions → Deploy a new function → Via Editor**, 이름을 정확히 `send-roster-code` 로 하고 `supabase/functions/send-roster-code/index.ts` 내용을 붙여 넣어 배포합니다.
+   - 터미널을 쓴다면: `npx supabase login` → `npx supabase link --project-ref <프로젝트ID>` → `npx supabase functions deploy send-roster-code`
+
+## 5. GitHub Pages 배포
+
+1. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
+2. 저장소 **Settings → Secrets and variables → Actions → Variables** 탭에서 두 개를 추가합니다(공개돼도 되는 값이라 Variables 에 둡니다).
+   - `SUPABASE_URL` Supabase 의 **Project Settings → API → Project URL**
+   - `SUPABASE_ANON_KEY` 같은 화면의 **anon public**(또는 publishable) 키
+3. `main` 에 합쳐지면 자동으로 배포됩니다. **Actions → Deploy to GitHub Pages** 를 직접 돌려도 됩니다.
+4. 같은 변수를 쓰는 **Supabase keep-alive** 가 3일마다 돌아 무료 프로젝트가 잠들지 않게 합니다. 처음 한 번은 Actions 화면에서 직접 눌러 성공하는지 확인해 주세요.
+
+## 6. 첫 관리자 정하기
+
+1. 관리자가 될 분이 사이트에서 먼저 로그인하고 동의까지 마칩니다(명단에 없으면 "관리자에게 승인 요청" 화면에서 멈춰도 괜찮아요).
+2. Supabase **SQL Editor** 에서 실행합니다. 이메일만 바꿔 주세요.
+
+```sql
+update public.members
+   set role = 'admin', status = 'approved', verified_via = coalesce(verified_via, 'manual')
+ where email = '관리자@example.com';
+```
+
+3. 두 번째 관리자부터는 사이트의 **관리자 → 회원** 화면에서 역할을 바꾸면 돼요. 관리자는 최소 2명을 권해요.
+
+## 7. 명단 넣기
+
+**관리자 → 명단·초대** 에 엑셀에서 `이름, 기수, 이메일` 세 열을 복사해 붙여 넣습니다.
+
+- 명단 이메일로 로그인한 동문은 바로 승인돼요.
+- 다른 이메일로 로그인한 동문은 "명단 이메일로 코드 받기"를 눌러 확인해요.
+- 명단 이메일을 못 쓰는 동문은 명단 행의 **초대 코드** 버튼으로 1회용 코드(7일 유효)를 만들어 카카오톡으로 보내 주세요.
+- 명단에 없는 사람은 **가입 승인** 탭에 나타나고, 관리자가 승인하거나 거절해요.
+
+## 8. 주 1회 백업 (무료 플랜에는 자동 백업이 없어요)
+
+개인정보가 들어 있으니 결과 파일은 암호화해서 관리자만 접근하는 곳에 두고, 저장소에는 절대 올리지 마세요.
+
+```sh
+# Project Settings → Database → Connection string(Session pooler) 의 주소를 씁니다
+pg_dump "postgresql://postgres.<프로젝트ID>:<DB비밀번호>@<호스트>:5432/postgres" -n public -Fc -f alumni-$(date +%F).dump
+gpg -c alumni-$(date +%F).dump   # 암호를 걸고 원본 .dump 는 지웁니다
+```
+
+## 9. 시범 운영 체크리스트 (동문 5~10명)
+
+- [ ] 명단 이메일로 로그인 → 바로 승인
+- [ ] 다른 이메일(구글)로 로그인 → 명단 이메일 코드로 승인
+- [ ] 초대 코드로 승인, 7일 뒤 만료 확인
+- [ ] 명단에 없는 사람 → 관리자 승인
+- [ ] 사진 올리기와 바꾸기, 변경 이력 보기
+- [ ] 전화번호를 "같은 기수만"으로 두고 다른 기수 동문에게 안 보이는지 확인
+- [ ] 게시판 글, 사진, 댓글, 신고 → 관리자가 숨기기
+- [ ] 일정 등록, 참석 응답, "내 캘린더에 추가"
+- [ ] 소모임 개설 신청 → 관리자 승인 → 가입, 소모임 글
+- [ ] 휴대폰에서 "홈 화면에 추가" 후 앱처럼 열기
+- [ ] 관리자 → 사용량 화면 확인
+
+## 10. 나중에 유료로 옮길 때
+
+- Supabase Pro 로 바꾸는 것은 대시보드에서 요금제만 바꾸면 되고 코드는 그대로예요.
+- 서버를 옮겨야 하면 `src/lib/api.ts` 한 파일만 고치면 돼요. 화면 코드는 이 파일만 통해 데이터를 읽고 써요.
+- 표 구조는 `supabase/migrations/` 의 SQL 파일이 원본이라 어떤 PostgreSQL 에도 다시 만들 수 있어요.

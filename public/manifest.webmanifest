@@ -1,0 +1,9 @@
+{
+  "name": "우리 AI대학원 동문",
+  "short_name": "동문",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF6EE",
+  "theme_color": "#FBF6EE",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

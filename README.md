@@ -1,1 +1,32 @@
-# Rogari-Digital-Alumni-Directory
+# 우리 AI대학원 동문 디렉터리
+
+AI대학원 동문(8기, 약 240명)을 위한 명부와 커뮤니티 사이트예요. 월 0원으로 돌아가도록 Supabase 무료 플랜과 GitHub Pages 만 씁니다.
+
+- 가입: 구글 또는 이메일 코드 로그인 → 명단 이메일 자동 승인, 명단 이메일 6자리 코드, 1회용 초대 코드(7일), 관리자 수동 승인
+- 보안: 승인된 회원만 명부, 사진, 글을 볼 수 있고 이 규칙은 데이터베이스(RLS)가 직접 지켜요. 연락처는 기본 비공개, 항목마다 전체 동문, 같은 기수만, 비공개
+- 프로필: 사진 업로드(브라우저에서 512px 로 자동 축소), 변경 이력 자동 기록, 탈퇴
+- 커뮤니티: 게시판(공지, 자유, 모임 후기, 협업·구인, 경조사, 사진 10장), 일정(달력, 참석 응답, 캘린더 파일), 소모임(개설 승인, 가입 방식, 전용 게시판과 일정)
+- 관리자: 가입 승인, 명단과 초대 코드, 역할, 신고 처리, 소모임 승인, 무료 사용량(70%, 90% 경고), 관리 기록
+
+처음 설정은 [docs/SETUP.md](docs/SETUP.md) 를 따라 해 주세요.
+
+## 구조
+
+| 위치 | 내용 |
+| --- | --- |
+| `src/lib/api.ts` | 데이터 접근 모듈. Supabase 를 부르는 코드는 여기에만 있어요 |
+| `src/pages/` | 화면 (B형 "따뜻한 커뮤니티" 디자인, 휴대폰과 PC) |
+| `supabase/migrations/0001_init.sql` | 표, 보안 규칙(RLS), 서버 함수, 사진 저장소 |
+| `supabase/functions/send-roster-code/` | 명단 이메일로 인증 코드를 보내는 함수 |
+| `supabase/tests/` | 보안 규칙 시험 (`sh supabase/tests/run.sh`, PostgreSQL 16 필요) |
+| `.github/workflows/` | 배포, 3일마다 깨우기, PR 시험 |
+
+## 개발
+
+```sh
+cp .env.example .env.local   # 값 채우기
+npm install
+npm run dev                  # http://localhost:5173/Rogari-Digital-Alumni-Directory/
+```
+
+2차로 미룬 것: SNS 연동(GitHub, ORCID 등), AI 기능, 후원과 운영비 장부.

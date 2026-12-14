@@ -1,0 +1,7 @@
+#!/bin/sh
+# 로컬 PostgreSQL(16+)에서 스키마와 보안 규칙을 시험합니다. 사용법: sh supabase/tests/run.sh
+set -e
+cd "$(dirname "$0")"
+DB=alumni_test
+dropdb --if-exists $DB; createdb $DB
+psql -q -v ON_ERROR_STOP=1 -d $DB -f stubs.sql -f ../migrations/0001_init.sql -f security_test.sql 2>&1 | grep -E 'PASS|FAIL|ERROR|ALL TESTS'
