@@ -50,6 +50,24 @@ export const auth = {
   async verifyEmailCode(email: string, token: string) {
     check(await sb.auth.verifyOtp({ email, token, type: 'email' }))
   },
+  async signInWithPassword(email: string, password: string) {
+    const { error } = await sb.auth.signInWithPassword({ email, password })
+    if (error) {
+      throw new Error(/invalid login credentials/i.test(error.message)
+        ? '이메일 또는 비밀번호가 맞지 않아요. 비밀번호를 정하지 않았거나 잊었다면 로그인 코드를 받아 주세요'
+        : error.message)
+    }
+  },
+  /** 로그인한 상태에서 비밀번호를 정하거나 바꿉니다. 다음부터 코드 없이 로그인할 수 있어요. */
+  async setPassword(password: string) {
+    const { error } = await sb.auth.updateUser({ password, data: { has_password: true } })
+    if (error) {
+      if (/same.*password|different from the old/i.test(error.message)) throw new Error('지금 쓰는 비밀번호와 달라야 해요')
+      if (/weak|at least|characters/i.test(error.message)) throw new Error('비밀번호가 너무 쉬워요. 8자 이상으로 영문과 숫자를 섞어 주세요')
+      if (/reauthenticat/i.test(error.message)) throw new Error('보안을 위해 로그아웃 후 코드로 다시 로그인한 뒤 바꿔 주세요')
+      throw new Error(error.message)
+    }
+  },
   async signOut(everywhere = false) {
     check(await sb.auth.signOut({ scope: everywhere ? 'global' : 'local' }))
   },

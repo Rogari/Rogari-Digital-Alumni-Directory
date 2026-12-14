@@ -5,6 +5,8 @@ import { useSession, useMe } from '../lib/session'
 import { fmtAgo } from '../lib/format'
 import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, type Visibility } from '../lib/types'
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
+import { PasswordForm } from '../components/PasswordForm'
+import { useHasPassword } from '../lib/session'
 
 const VIS: { v: Visibility; label: string }[] = [
   { v: 'all', label: '전체 동문' }, { v: 'cohort', label: '같은 기수만' }, { v: 'private', label: '비공개' },
@@ -29,6 +31,7 @@ function diffKeys(h: MemberHistory) {
 }
 
 export function MyProfile() {
+  const hasPassword = useHasPassword()
   const me = useMe()
   const { refresh } = useSession()
   const [form, setForm] = useState<ProfilePatch>({})
@@ -157,6 +160,14 @@ export function MyProfile() {
           <Button size="lg" variant="dark" disabled={busy} onClick={save} className="flex-1">저장하기</Button>
           {saved && <span className="text-forest text-sm" role="status">저장했어요</span>}
         </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <div className="font-bold">비밀번호</div>
+        <p className="m-0 text-sm text-ink-soft">{hasPassword
+          ? '비밀번호가 설정돼 있어요. 바꾸려면 새 비밀번호를 넣어 주세요.'
+          : '비밀번호를 정하면 다음부터 로그인 코드 없이 이메일과 비밀번호로 들어올 수 있어요.'}</p>
+        <PasswordForm submitLabel={hasPassword ? '비밀번호 바꾸기' : '비밀번호 정하기'} />
       </Card>
 
       <Card tone="sand" className="flex flex-col gap-3">

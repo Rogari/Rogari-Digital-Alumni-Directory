@@ -5,6 +5,8 @@ import { useMe } from '../lib/session'
 import { fmtAgo, fmtDate, fmtTime } from '../lib/format'
 import { BOARD_LABEL } from '../lib/types'
 import { Avatar, Button, Card, Empty, Tag, useAsync } from '../components/ui'
+import { PasswordForm } from '../components/PasswordForm'
+import { useHasPassword } from '../lib/session'
 
 export function Home() {
   const me = useMe()
@@ -13,6 +15,8 @@ export function Home() {
   const recent = useAsync(() => members.recent(6), [])
   const upcoming = useAsync(() => events.upcoming(3), [])
   const latest = useAsync(() => posts.list({ limit: 5 }), [])
+  const hasPassword = useHasPassword()
+  const [pwLater, setPwLater] = useState(() => localStorage.getItem('pw-prompt-later') === '1')
   const next = upcoming.data?.[0]
   const going = next?.event_rsvps?.filter((r) => r.status === 'yes').length ?? 0
 
@@ -33,6 +37,19 @@ export function Home() {
           </label>
         </form>
       </section>
+
+      {!hasPassword && !pwLater && (
+        <Card className="flex flex-col gap-3 border border-line">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-bold">비밀번호를 정해 두세요</div>
+              <p className="m-0 mt-1 text-sm text-ink-soft">다음부터 메일 코드 없이 이메일과 비밀번호로 바로 들어올 수 있어요. 나중에 내 프로필에서도 정할 수 있어요.</p>
+            </div>
+            <Button variant="ghost" size="sm" className="shrink-0 whitespace-nowrap" onClick={() => { localStorage.setItem('pw-prompt-later', '1'); setPwLater(true) }}>나중에</Button>
+          </div>
+          <div className="max-w-[420px]"><PasswordForm submitLabel="비밀번호 정하기" /></div>
+        </Card>
+      )}
 
       <div className="flex flex-wrap gap-7 items-start">
         <section className="flex-[999_1_560px] min-w-0">
