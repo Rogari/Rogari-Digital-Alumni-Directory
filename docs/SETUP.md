@@ -20,6 +20,19 @@
 
 `supabase/migrations/0002_faculty.sql` 도 같은 방법으로 한 번 실행합니다. 교수진 표와 사진 규칙이 생겨요. 여러 번 실행해도 괜찮아요.
 
+### 2-2. 동의 기록과 법적 고지 (0003)
+
+`supabase/migrations/0003_legal.sql` 도 한 번 실행합니다. **새 화면을 배포하기 전에 먼저** 실행해야 해요(안 하면 동의 저장이 실패해 아무도 들어오지 못해요). 실행하면 다음이 생겨요.
+
+- 동의 기록 표(`consent_log`): 약관 버전, 필수·선택 동의, 시각
+- 선택 동의 없이는 사진·전화·직장 등을 저장하지 못하는 규칙
+- 교수진 게시 근거(본인 동의 / 공개 정보) 칸, 동의 없는 교수 사진 금지
+- 프로필 변경 이력 1년 보관
+
+기존 회원은 다음 접속 때 한 번 다시 동의해요. 선택 항목에 동의하지 않으면 입력해 둔 사진·연락처가 지워진다고 화면에 안내돼요. 기존 교수진은 **관리자 → 교수진**에서 하나씩 열어 게시 근거를 골라 저장해 주세요("게시 근거 확인 필요" 표시).
+
+약관이나 처리방침을 고치면 `src/lib/legal.ts` 의 `TERMS_VERSION` 과 SQL 의 `current_terms_version()` 을 같은 새 날짜로 바꿔요.
+
 ## 3. 로그인 설정
 
 ### 3-1. 사이트 주소
@@ -73,6 +86,9 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 2. 저장소 **Settings → Secrets and variables → Actions → Variables** 탭에서 두 개를 추가합니다(공개돼도 되는 값이라 Variables 에 둡니다).
    - `SUPABASE_URL` Supabase 의 **Project Settings → API → Project URL**
    - `SUPABASE_ANON_KEY` 같은 화면의 **anon public**(또는 publishable) 키
+   - `SITE_OPERATOR` 약관에 적힐 운영 주체. 예: `OO대학교 인공지능대학원 동문 디렉터리 운영진`
+   - `PRIVACY_OFFICER` 개인정보 보호책임자 이름(또는 직책). 예: `홍길동(운영진 대표)`
+   - `CONTACT_EMAIL` 문의·권리침해 신고를 받는 이메일. 처리방침과 화면 아래에 공개돼요
 3. `main` 에 합쳐지면 자동으로 배포됩니다. **Actions → Deploy to GitHub Pages** 를 직접 돌려도 됩니다.
 4. 같은 변수를 쓰는 **Supabase keep-alive** 가 3일마다 돌아 무료 프로젝트가 잠들지 않게 합니다. 처음 한 번은 Actions 화면에서 직접 눌러 성공하는지 확인해 주세요.
 

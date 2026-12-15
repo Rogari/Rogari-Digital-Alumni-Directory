@@ -25,6 +25,8 @@ export interface Member {
   verified_via: string | null
   request_note: string | null
   consent_at: string | null
+  consent_version: string | null
+  optional_consent: boolean
   last_confirmed_at: string | null
   created_at: string
   updated_at: string
@@ -163,7 +165,15 @@ export interface Faculty {
   homepage: string | null
   photo_path: string | null
   sort_order: number
+  /** 게시 근거: consent = 교수님 본인 동의, public_info = 학교 홈페이지 등 이미 공개된 정보 */
+  consent_basis: 'consent' | 'public_info' | null
+  consent_note: string | null
+  consent_checked_at: string | null
   created_at: string
   updated_at: string
 }
-export type FacultyInput = Omit<Faculty, 'id' | 'created_at' | 'updated_at'>
+export type FacultyInput = Omit<Faculty, 'id' | 'created_at' | 'updated_at' | 'consent_checked_at'>
+
+export interface ConsentRecord { id: number; version: string; terms: boolean; privacy: boolean; age14: boolean; optional_profile: boolean; agreed_at: string }
+
+export interface ConsentChoice { terms: boolean; privacy: boolean; age14: boolean; optional: boolean }

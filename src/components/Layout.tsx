@@ -1,6 +1,7 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
 import { useMe } from '../lib/session'
 import { Avatar } from './ui'
+import { LegalFooter } from './LegalPage'
 
 const nav = [
   { to: '/', label: '홈', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
@@ -53,6 +54,7 @@ export function Layout() {
       </header>
       <main className="max-w-[1200px] mx-auto px-4 md:px-6 pt-1 md:pt-2">
         <Outlet />
+        <LegalFooter className="mt-10 pb-2 justify-center" />
       </main>
       <nav aria-label="하단 메뉴" className="md:hidden fixed bottom-3 inset-x-3 z-30 bg-night rounded-[22px] shadow-[0_8px_30px_rgba(22,22,29,0.25)] mb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">

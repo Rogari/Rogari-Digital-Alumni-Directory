@@ -5,7 +5,7 @@
 // =====================================================================
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
-  AdminLog, Board, Faculty, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
+  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
   Member, MemberHistory, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
 } from './types'
 
@@ -84,6 +84,14 @@ export const signup = {
   async bootstrap(): Promise<Member> {
     return check(await sb.rpc('bootstrap_member')) as Member
   },
+  /** 약관·처리방침 동의를 버전과 함께 기록합니다. 선택 동의를 빼면 선택 항목이 지워져요. */
+  async consent(version: string, c: ConsentChoice) {
+    check(await sb.rpc('record_consent', { p_version: version, p_terms: c.terms, p_privacy: c.privacy, p_age14: c.age14, p_optional: c.optional }))
+  },
+  async consents(): Promise<ConsentRecord[]> {
+    return check(await sb.from('consent_log').select('id, version, terms, privacy, age14, optional_profile, agreed_at')
+      .order('agreed_at', { ascending: false }).limit(20)) as ConsentRecord[]
+  },
   async submit(name: string, cohort: number, consent: boolean) {
     check(await sb.rpc('submit_signup', { p_name: name, p_cohort: cohort, p_consent: consent }))
   },
@@ -144,8 +152,8 @@ export const storage = {
   async remove(paths: string[]) {
     if (paths.length) check(await sb.storage.from(BUCKET).remove(paths))
   },
-  async removeMine(uid: string) {
-    for (const folder of [`profiles/${uid}`, `posts/${uid}`]) {
+  async removeMine(uid: string, folders: ('profiles' | 'posts')[] = ['profiles', 'posts']) {
+    for (const folder of folders.map((f) => `${f}/${uid}`)) {
       const list = check(await sb.storage.from(BUCKET).list(folder, { limit: 1000 }))
       if (list.length) check(await sb.storage.from(BUCKET).remove(list.map((f) => `${folder}/${f.name}`)))
     }

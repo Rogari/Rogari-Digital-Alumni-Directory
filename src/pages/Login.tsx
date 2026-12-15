@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { auth } from '../lib/api'
 import { Button, ErrorText, Field, Input } from '../components/ui'
+import { LegalFooter } from '../components/LegalPage'
 
 // 구글 로그인은 Supabase에 Google 공급자를 켠 뒤 VITE_GOOGLE_LOGIN=true 로 보이게 합니다.
 const GOOGLE = import.meta.env.VITE_GOOGLE_LOGIN === 'true'
@@ -75,7 +76,8 @@ export function Login() {
           </form>
         )}
         <ErrorText error={error} />
-        <p className="text-xs text-muted text-center">로그인하면 <Link to="/privacy">개인정보 처리 안내</Link>에 동의하는 절차로 이어져요.</p>
+        <p className="text-xs text-muted text-center">처음 로그인하면 <Link to="/terms">이용약관</Link>과 <Link to="/privacy">개인정보 처리방침</Link>을 확인하고 동의하는 단계로 이어져요.</p>
+        <LegalFooter className="justify-center" />
       </div>
       </div>
     </div>

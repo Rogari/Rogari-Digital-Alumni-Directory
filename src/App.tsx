@@ -19,6 +19,9 @@ import { Groups } from './pages/Groups'
 import { GroupDetail } from './pages/GroupDetail'
 import { Admin } from './pages/Admin'
 import { Privacy } from './pages/Privacy'
+import { Terms } from './pages/Terms'
+import { Reconsent } from './pages/Reconsent'
+import { TERMS_VERSION } from './lib/legal'
 import { FacultyDetail, FacultyList } from './pages/Faculty'
 
 function NotConfigured() {
@@ -37,6 +40,7 @@ function Gate() {
     return (
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<Login />} />
       </Routes>
     )
@@ -45,7 +49,17 @@ function Gate() {
     return (
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<Onboarding key={member?.id ?? 'none'} />} />
+      </Routes>
+    )
+  }
+  if (member.consent_version !== TERMS_VERSION) {
+    return (
+      <Routes>
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="*" element={<Reconsent member={member} />} />
       </Routes>
     )
   }
@@ -69,6 +83,7 @@ function Gate() {
         <Route path="groups" element={<Groups />} />
         <Route path="groups/:id" element={<GroupDetail />} />
         <Route path="privacy" element={<Privacy />} />
+        <Route path="terms" element={<Terms />} />
         {member.role === 'admin' && <Route path="admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

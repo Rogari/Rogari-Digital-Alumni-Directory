@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { auth, members, storage, type ProfilePatch } from '../lib/api'
+import { auth, members, signup, storage, type ProfilePatch } from '../lib/api'
+import { TERMS_VERSION } from '../lib/legal'
 import { resizeProfile, newFileName } from '../lib/image'
 import { useSession, useMe } from '../lib/session'
-import { fmtAgo } from '../lib/format'
+import { fmtAgo, fmtDateTime } from '../lib/format'
 import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, type Visibility } from '../lib/types'
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
@@ -42,6 +43,14 @@ export function MyProfile() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [withdrawOpen, setWithdrawOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
+  const [optOutOpen, setOptOutOpen] = useState(false)
+  const opt = me.optional_consent
+  const consents = useAsync(() => signup.consents(), [me.consent_version, me.optional_consent])
+  const setOptional = (on: boolean) => run(async () => {
+    await signup.consent(TERMS_VERSION, { terms: true, privacy: true, age14: true, optional: on })
+    if (!on) await storage.removeMine(me.id, ['profiles']).catch(() => {})
+    await refresh(); setOptOutOpen(false)
+  })
   const history = useAsync(() => (historyOpen ? members.history(me.id) : Promise.resolve([])), [historyOpen])
   const [oldPhotos, setOldPhotos] = useState<Record<string, string>>({})
 
@@ -99,16 +108,29 @@ export function MyProfile() {
         <Avatar name={me.name} path={me.photo_path} size={96} />
         <div className="flex flex-col gap-2">
           <div className="font-display text-2xl">{me.name} <span className="text-base text-muted font-sans">{me.cohort}기</span></div>
-          <label className="inline-flex">
+          {opt && <label className="inline-flex">
             <span className="sr-only">프로필 사진 올리기</span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
             <span className="inline-flex items-center h-10 px-4 rounded-full border border-line-strong cursor-pointer hover:bg-sand text-sm">{busy ? '처리 중…' : '사진 바꾸기'}</span>
-          </label>
+          </label>}
           <span className="text-xs text-muted">올리면 자동으로 512px로 줄여요. 이름과 기수는 관리자에게 요청해 바꿔요.</span>
         </div>
       </Card>
 
+      {!opt && (
+        <Card tone="sand" className="flex flex-col gap-2">
+          <div className="font-bold">사진, 전화, 직장 같은 선택 항목을 넣으려면 동의가 필요해요</div>
+          <p className="m-0 text-sm text-ink-soft leading-relaxed">목적: 동문 간 연락과 교류, 멘토링. 항목: 프로필 사진, 전화번호, 직장, 직함, 연구·관심 분야, 소개, 외부 링크, 멘토 가능 여부. 보유: 동의를 거두거나 탈퇴할 때까지. 동의하지 않아도 이용에 불이익은 없어요.</p>
+          <Button className="self-start" disabled={busy} onClick={() => setOptional(true)}>선택 항목 수집·이용에 동의하기</Button>
+        </Card>
+      )}
+
       <Card className="flex flex-col gap-4">
+        <div className="flex items-end gap-2">
+          <div className="flex-1"><Field label="연락 이메일"><Input type="email" value={form.email ?? ''} onChange={(e) => set('email', e.target.value)} /></Field></div>
+          {vis('email', '이메일')}
+        </div>
+        <fieldset disabled={!opt} className="contents">
         <div className="flex items-end gap-2">
           <div className="flex-1"><Field label="직장"><Input value={form.company ?? ''} onChange={(e) => set('company', e.target.value)} /></Field></div>
           {vis('company', '직장')}
@@ -116,10 +138,6 @@ export function MyProfile() {
         <div className="flex items-end gap-2">
           <div className="flex-1"><Field label="직함"><Input value={form.title ?? ''} onChange={(e) => set('title', e.target.value)} /></Field></div>
           {vis('title', '직함')}
-        </div>
-        <div className="flex items-end gap-2">
-          <div className="flex-1"><Field label="연락 이메일"><Input type="email" value={form.email ?? ''} onChange={(e) => set('email', e.target.value)} /></Field></div>
-          {vis('email', '이메일')}
         </div>
         <div className="flex items-end gap-2">
           <div className="flex-1"><Field label="전화"><Input type="tel" value={form.phone ?? ''} onChange={(e) => set('phone', e.target.value)} placeholder="010-0000-0000" /></Field></div>
@@ -155,6 +173,7 @@ export function MyProfile() {
             {links.length < 6 && <Button variant="outline" size="sm" className="self-start" onClick={() => set('links', [...links, { label: '', url: '' }])}>링크 추가</Button>}
           </div>
         </div>
+        </fieldset>
         <ErrorText error={error} />
         <div className="flex items-center gap-3">
           <Button size="lg" variant="dark" disabled={busy} onClick={save} className="flex-1">저장하기</Button>
@@ -179,6 +198,32 @@ export function MyProfile() {
           <Button variant="danger" size="sm" onClick={() => setWithdrawOpen(true)}>탈퇴하기</Button>
         </div>
       </Card>
+
+      <Card className="flex flex-col gap-2">
+        <div className="font-bold">동의 기록</div>
+        <p className="m-0 text-sm text-ink-soft">
+          이용약관·개인정보 처리방침 {me.consent_version} 버전{me.consent_at ? `, ${fmtDateTime(me.consent_at)}에 동의` : ''} · 선택 항목 {opt ? '동의함' : '동의 안 함'}
+        </p>
+        {consents.data && consents.data.length > 1 && (
+          <details className="text-xs text-muted">
+            <summary className="cursor-pointer">이전 기록 {consents.data.length}건</summary>
+            <ul className="m-0 mt-1 pl-4">
+              {consents.data.map((c) => <li key={c.id}>{fmtDateTime(c.agreed_at)} · {c.version} · 선택 {c.optional_profile ? '동의' : '미동의'}</li>)}
+            </ul>
+          </details>
+        )}
+        <div className="flex flex-wrap gap-2 text-sm">
+          <a href="#/terms" target="_blank" rel="noopener">이용약관</a>
+          <a href="#/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>
+          {opt && <button className="cursor-pointer text-clay-dark ml-auto" onClick={() => setOptOutOpen(true)}>선택 항목 동의 거두기</button>}
+        </div>
+      </Card>
+
+      <Modal open={optOutOpen} onClose={() => setOptOutOpen(false)} title="선택 항목 동의 거두기">
+        <p className="text-ink-soft leading-relaxed">프로필 사진(이전 사진 포함), 전화, 직장, 직함, 분야, 소개, 링크가 바로 지워져요. 이름, 기수, 이메일과 쓴 글은 그대로예요.</p>
+        <ErrorText error={error} />
+        <Button variant="danger" className="mt-2 w-full" disabled={busy} onClick={() => setOptional(false)}>동의 거두고 지우기</Button>
+      </Modal>
 
       <Modal open={historyOpen} onClose={() => setHistoryOpen(false)} title="프로필 변경 이력">
         {history.data?.length === 0 && <p className="text-muted">아직 변경 이력이 없어요.</p>}
