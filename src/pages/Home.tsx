@@ -6,6 +6,7 @@ import { fmtAgo, fmtDate, fmtTime } from '../lib/format'
 import { BOARD_LABEL } from '../lib/types'
 import { Avatar, Button, Empty, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
+import { InstallCard } from '../components/InstallCard'
 import { useHasPassword } from '../lib/session'
 
 export function Home() {
@@ -71,6 +72,8 @@ export function Home() {
           <div className="max-w-[420px]"><PasswordForm submitLabel="비밀번호 정하기" /></div>
         </section>
       )}
+
+      <InstallCard className="md:col-span-12" />
 
       {/* 요즘 소식이 있는 동문 */}
       <section className={`${tile} md:col-span-8 bg-paper`}>
