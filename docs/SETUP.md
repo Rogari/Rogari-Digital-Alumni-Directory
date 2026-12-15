@@ -88,6 +88,18 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 2. 4번과 같은 방법으로 이름을 정확히 `send-faculty-consent` 로 하고 `supabase/functions/send-faculty-consent/index.ts` 를 배포합니다.
    - 터미널: `npx supabase functions deploy send-faculty-consent`
 
+### 4-2. 알림 (휴대폰·PC 푸시, 이메일)
+
+새 공지·일정·소모임 소식, 내 글의 댓글, 가입 결과는 회원에게, 새 가입 신청·신고·교수님 동의 결과는 관리자에게만 알림이 가요. 회원은 **내 프로필 → 알림**에서 종류마다 푸시와 이메일을 켜고 꺼요. 비용은 들지 않아요.
+
+1. `supabase/migrations/0004_notifications.sql` 을 SQL Editor 에서 한 번 실행합니다(여러 번 실행해도 괜찮아요). 서버 함수를 깨우는 `pg_net` 확장도 함께 켜져요. 다른 Supabase 프로젝트를 쓰면 파일 끝의 함수 주소에서 프로젝트 ID 를 바꿔 주세요.
+2. 이름을 정확히 `send-notifications` 로 하고 `supabase/functions/send-notifications/index.ts` 를 배포합니다. 배포 화면에서 **Verify JWT(로그인 확인)를 꺼 주세요**. DB 가 로그인 없이 이 함수를 깨우고, 함수는 대기열에 쌓인 알림만 보내요.
+   - 터미널: `npx supabase functions deploy send-notifications --no-verify-jwt`
+   - 처음 실행될 때 푸시 키(VAPID) 한 쌍을 스스로 만들어 `app_config` 표에 저장해요(회원은 읽을 수 없는 표). 키를 지우거나 바꾸면 모든 기기가 알림을 다시 켜야 하니 그대로 두세요.
+   - 메일은 4번의 `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `SITE_URL` 을 그대로 써요. 알림 메일은 하루 400통까지 보내요(`NOTIFY_EMAIL_DAILY_LIMIT` 로 바꿀 수 있어요).
+3. 배포한 함수를 한 번 깨워 키를 만들어요: **Edge Functions → send-notifications → Test** 로 빈 POST 를 보내거나, 사이트에서 아무 공지를 하나 올리면 돼요.
+4. 사이트에서 **내 프로필 → 알림 → 이 기기에서 알림 켜기** 를 누르고 **시험 알림 보내기** 로 확인합니다. 아이폰은 홈 화면에 추가한 앱에서만 켤 수 있어요(iOS 16.4 이상).
+
 ## 5. GitHub Pages 배포
 
 1. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
@@ -162,6 +174,7 @@ gpg -c alumni-$(date +%F).dump   # 암호를 걸고 원본 .dump 는 지웁니�
 - [ ] 일정 등록, 참석 응답, "내 캘린더에 추가"
 - [ ] 소모임 개설 신청 → 관리자 승인 → 가입, 소모임 글
 - [ ] 휴대폰에서 "홈 화면에 추가" 후 앱처럼 열기
+- [ ] 알림 켜기 → 시험 알림, 공지 올리면 알림, 내 글에 댓글 달리면 알림, 관리자에게 가입 신청 알림
 - [ ] 관리자 → 사용량 화면 확인
 
 ## 10. 나중에 유료로 옮길 때
