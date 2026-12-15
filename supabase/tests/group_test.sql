@@ -1,10 +1,10 @@
--- 소모임 초대·가입 승인·일정 시험 (legal_test.sql 뒤에 이어서 실행)
+-- 소모임 초대·가입 승인·일정 시험 (notify_test.sql 뒤에 이어서 실행)
 -- 사람: a 관리자, c 모임장, d·e 일반 회원
 reset role;
--- 알림 함수 흉내: 0004 가 없을 때도 시험이 돌도록 대기열 대신 표에 적습니다.
+-- 알림 함수 흉내: 보낼 알림을 대기열 대신 시험용 표에 적습니다(0004 가 깔려 있으면 바꿔치기).
 create table public.test_notes (kind text, audience text, title text, target uuid);
 grant all on public.test_notes to authenticated;
-create function public.enqueue_notification(p_kind text, p_audience text, p_title text, p_body text, p_url text,
+create or replace function public.enqueue_notification(p_kind text, p_audience text, p_title text, p_body text, p_url text,
   p_target uuid default null, p_actor uuid default auth.uid()) returns void language sql security definer as $$
   insert into public.test_notes values (p_kind, p_audience, p_title, p_target);
 $$;

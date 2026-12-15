@@ -324,6 +324,7 @@ function UsageView() {
       <Meter label="사진 저장소" used={data.storage_bytes} limit={LIMITS.storage} />
       <Card><div className="font-bold">승인 회원</div><div className="font-display text-3xl mt-1">{data.member_count}명</div></Card>
       <Card><div className="font-bold">승인 대기 · 열린 신고</div><div className="font-display text-3xl mt-1">{data.pending_count} · {data.open_reports}</div></Card>
+      <Card><div className="font-bold">알림 받는 기기 · 오늘 보낸 알림 메일</div><div className="font-display text-3xl mt-1">{data.push_devices ?? 0}대 · {data.emails_today ?? 0}통</div><div className="text-xs text-muted mt-1">알림 메일은 하루 400통까지 보내요(Gmail 무료 한도 500통 중 로그인 코드 몫을 남겨 둬요).</div></Card>
       <Card tone="sand" className="md:col-span-2 text-sm leading-relaxed">
         무료 플랜 한도: DB 500MB, 사진 1GB, 월 전송량 5GB. 전송량은 여기서 셀 수 없어서 Supabase 대시보드의 Usage 화면에서 확인해 주세요. 한도를 넘으면 요금이 나오는 대신 새 업로드가 막혀요.
       </Card>

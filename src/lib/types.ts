@@ -145,7 +145,9 @@ export interface Report {
 
 export interface AdminLog { id: number; actor_id: string | null; action: string; target: string | null; detail: Record<string, unknown>; created_at: string }
 
-export interface Usage { db_bytes: number; storage_bytes: number; member_count: number; pending_count: number; open_reports: number }
+export interface Usage { db_bytes: number; storage_bytes: number; member_count: number; pending_count: number; open_reports: number; push_devices: number; emails_today: number }
+
+export interface NotifyPrefs { push_types: string[]; email_types: string[]; push_consent_at: string | null }
 
 export const BOARD_LABEL: Record<Board, string> = {
   notice: '공지', free: '자유', review: '모임 후기', jobs: '협업·구인', family: '경조사',

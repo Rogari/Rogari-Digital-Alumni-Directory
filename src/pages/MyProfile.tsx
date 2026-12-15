@@ -7,6 +7,7 @@ import { fmtAgo, fmtDateTime } from '../lib/format'
 import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, type Visibility } from '../lib/types'
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
+import { NotificationSettings } from '../components/NotificationSettings'
 import { PrefillCard } from '../components/PrefillCard'
 import { useHasPassword } from '../lib/session'
 
@@ -191,6 +192,8 @@ export function MyProfile() {
           : '비밀번호를 정하면 다음부터 로그인 코드 없이 이메일과 비밀번호로 들어올 수 있어요.'}</p>
         <PasswordForm submitLabel={hasPassword ? '비밀번호 바꾸기' : '비밀번호 정하기'} />
       </Card>
+
+      <NotificationSettings />
 
       <Card tone="sand" className="flex flex-col gap-3">
         <div className="font-bold">계정</div>
