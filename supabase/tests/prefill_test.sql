@@ -1,6 +1,6 @@
 -- 자기소개 자료 보관(roster_prefill) 시험 (legal_test.sql 뒤에 이어서 실행)
 reset role;
-\i ../migrations/0004_roster_prefill.sql
+\i ../migrations/0006_roster_prefill.sql
 -- 박코드(2기, c)는 명단과 연결됨, 최초대(3기, d)도 연결됨. 명단에 가입 안 한 사람 하나 추가
 insert into public.roster (name, cohort, email) values ('미가입', 2, 'nobody@ex.com');
 insert into public.roster_prefill (roster_id, source, phone, company, photo_path)

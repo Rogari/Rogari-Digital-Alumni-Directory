@@ -122,9 +122,9 @@ update public.members
 - 명단 이메일을 못 쓰는 동문은 명단 행의 **초대 코드** 버튼으로 1회용 코드(7일 유효)를 만들어 카카오톡으로 보내 주세요.
 - 명단에 없는 사람은 **가입 승인** 탭에 나타나고, 관리자가 승인하거나 거절해요.
 
-## 7-2. 자기소개 자료 정리본 넣기 (0004)
+## 7-2. 자기소개 자료 정리본 넣기 (0006)
 
-1. `supabase/migrations/0004_roster_prefill.sql` 을 SQL Editor 에서 한 번 실행합니다. 관리자 전용 보관 표(`roster_prefill`)와 `photos/import/…` 사진 규칙이 생겨요.
+1. `supabase/migrations/0006_roster_prefill.sql` 을 SQL Editor 에서 한 번 실행합니다. 관리자 전용 보관 표(`roster_prefill`)와 `photos/import/…` 사진 규칙이 생겨요.
 2. 정리본(`people.json`, `profiles/` 사진 폴더)을 내 컴퓨터에 받아 두고, 저장소 폴더에서 먼저 미리 보기로 실행합니다.
    ```
    node scripts/import-roster.mjs ~/alumni-import/people.json ~/alumni-import
