@@ -2,7 +2,8 @@
 // DB 가 새 알림을 넣을 때마다 이 함수를 깨워요(pg_net). 누가 불러도 대기열에 있는 것만 보내므로
 // 로그인 확인 없이 배포합니다(--no-verify-jwt). 받는 사람과 채널은 DB 함수가 정해요.
 // 필요한 비밀값(Edge Functions > Secrets):
-//   VAPID_PRIVATE_KEY  푸시 개인 키 (공개 키는 DB app_config 의 vapid_public_key)
+// 푸시 키(VAPID)는 처음 실행할 때 이 함수가 만들어 DB app_config 에 저장해요(회원은 읽을 수 없는 표).
+//   VAPID_PRIVATE_KEY 비밀값을 넣으면 그 값을 대신 써요(이때는 app_config 의 공개 키도 같은 쌍으로 넣어 주세요).
 //   GMAIL_USER, GMAIL_APP_PASSWORD, SITE_NAME(선택), SITE_URL  (다른 함수와 같은 값)
 //   NOTIFY_EMAIL_DAILY_LIMIT (선택) 하루 알림 메일 한도. 기본 400 (Gmail 무료 한도 500 중 로그인 코드 몫을 남겨요)
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -25,9 +26,21 @@ Deno.serve(async (req) => {
   const gmail = Deno.env.get('GMAIL_USER')
   const dailyLimit = Number(Deno.env.get('NOTIFY_EMAIL_DAILY_LIMIT') ?? 400)
 
-  const { data: cfg } = await db.from('app_config').select('value').eq('key', 'vapid_public_key').maybeSingle()
-  const vapidPublic = cfg?.value as string | undefined
-  const vapidPrivate = Deno.env.get('VAPID_PRIVATE_KEY')
+  const readKeys = async () => {
+    const { data } = await db.from('app_config').select('key, value').in('key', ['vapid_public_key', 'vapid_private_key'])
+    const m = Object.fromEntries(((data ?? []) as { key: string; value: string }[]).map((r) => [r.key, r.value]))
+    return { pub: m.vapid_public_key as string | undefined, priv: (Deno.env.get('VAPID_PRIVATE_KEY') || m.vapid_private_key) as string | undefined }
+  }
+  let keys = await readKeys()
+  if (!keys.pub && !Deno.env.get('VAPID_PRIVATE_KEY')) {
+    // 처음 한 번: 키 한 쌍을 만들어 저장해요. 동시에 두 번 불려도 먼저 저장된 쌍을 씁니다.
+    const k = webpush.generateVAPIDKeys()
+    const { error } = await db.from('app_config').insert([{ key: 'vapid_public_key', value: k.publicKey }, { key: 'vapid_private_key', value: k.privateKey }])
+    if (error) console.log('키가 이미 있어요', error.message)
+    keys = await readKeys()
+  }
+  const vapidPublic = keys.pub
+  const vapidPrivate = keys.priv
   const canPush = Boolean(vapidPublic && vapidPrivate)
   const transport = gmail && Deno.env.get('GMAIL_APP_PASSWORD')
     ? nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: gmail, pass: Deno.env.get('GMAIL_APP_PASSWORD') } })
