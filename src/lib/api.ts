@@ -5,7 +5,7 @@
 // =====================================================================
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
-  AdminLog, Board, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
+  AdminLog, Board, Faculty, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
   Member, MemberHistory, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
 } from './types'
 
@@ -140,6 +140,9 @@ export const storage = {
       }
     }
     return out
+  },
+  async remove(paths: string[]) {
+    if (paths.length) check(await sb.storage.from(BUCKET).remove(paths))
   },
   async removeMine(uid: string) {
     for (const folder of [`profiles/${uid}`, `posts/${uid}`]) {
@@ -323,6 +326,27 @@ export const groups = {
 // ---------------------------------------------------------------------
 // 관리자
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+// 교수진 (읽기: 승인된 회원, 쓰기: 관리자)
+// ---------------------------------------------------------------------
+export const faculty = {
+  async list(): Promise<Faculty[]> {
+    return check(await sb.from('faculty').select('*').order('sort_order').order('name')) as Faculty[]
+  },
+  async get(id: number): Promise<Faculty | null> {
+    return check(await sb.from('faculty').select('*').eq('id', id).maybeSingle()) as Faculty | null
+  },
+  async create(row: FacultyInput): Promise<Faculty> {
+    return check(await sb.from('faculty').insert(row).select().single()) as Faculty
+  },
+  async update(id: number, row: Partial<FacultyInput>) {
+    check(await sb.from('faculty').update(row).eq('id', id))
+  },
+  async remove(id: number) {
+    check(await sb.from('faculty').delete().eq('id', id))
+  },
+}
+
 export const admin = {
   async members(status?: Member['status']): Promise<Member[]> {
     let q = sb.from('members').select('*').order('created_at', { ascending: false })

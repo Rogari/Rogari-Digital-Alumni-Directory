@@ -150,3 +150,20 @@ export const BOARD_LABEL: Record<Board, string> = {
 export const FIELD_OPTIONS = ['LLM', '컴퓨터 비전', '추천 시스템', '강화학습', '음성', '헬스케어 AI', 'MLOps', '데이터 엔지니어링', '로보틱스', 'AI 정책·윤리']
 
 export const COHORTS = [1, 2, 3, 4, 5, 6, 7, 8]
+
+/** 교수진 프로필. 로그인하지 않고 관리자가 등록합니다. */
+export interface Faculty {
+  id: number
+  name: string
+  position: string | null
+  lab: string | null
+  fields: string[]
+  bio: string | null
+  email: string | null
+  homepage: string | null
+  photo_path: string | null
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+export type FacultyInput = Omit<Faculty, 'id' | 'created_at' | 'updated_at'>

@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { admin, groups } from '../lib/api'
 import { useMe } from '../lib/session'
+import { AdminFaculty } from './AdminFaculty'
 import { fmtAgo, fmtBytes } from '../lib/format'
 import { COHORTS, type Member, type RosterEntry } from '../lib/types'
 import { Button, Card, Chip, Empty, ErrorText, Input, Modal, PageTitle, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
-type Tab = 'pending' | 'roster' | 'members' | 'reports' | 'groups' | 'usage' | 'logs'
+type Tab = 'pending' | 'roster' | 'members' | 'faculty' | 'reports' | 'groups' | 'usage' | 'logs'
 const TABS: { t: Tab; label: string }[] = [
-  { t: 'pending', label: '가입 승인' }, { t: 'roster', label: '명단·초대' }, { t: 'members', label: '회원' },
+  { t: 'pending', label: '가입 승인' }, { t: 'roster', label: '명단·초대' }, { t: 'members', label: '회원' }, { t: 'faculty', label: '교수진' },
   { t: 'reports', label: '신고' }, { t: 'groups', label: '소모임 승인' }, { t: 'usage', label: '사용량' }, { t: 'logs', label: '관리 기록' },
 ]
 
@@ -40,6 +41,7 @@ export function Admin() {
       {tab === 'pending' && <Pending onChange={usage.reload} />}
       {tab === 'roster' && <Roster />}
       {tab === 'members' && <Members />}
+      {tab === 'faculty' && <AdminFaculty />}
       {tab === 'reports' && <Reports onChange={usage.reload} />}
       {tab === 'groups' && <GroupApprovals />}
       {tab === 'usage' && <UsageView />}
