@@ -22,16 +22,16 @@ export function Directory() {
     <div className="flex flex-col gap-5">
       <DirectoryTabs />
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setParams(q ? { q } : {}) }}>
-        <label className="flex-1 flex items-center gap-2.5 bg-paper shadow-card rounded-[14px] px-5 h-14 text-muted">
+        <label className="flex-1 flex items-center gap-2.5 bg-paper rounded-[16px] px-5 h-14 text-muted">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <span className="sr-only">검색</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름, 회사, 직함" className="border-0 outline-0 bg-transparent w-full text-base text-ink" />
         </label>
         <button type="button" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(!showFilters)}
-          className="md:hidden shrink-0 h-14 px-5 rounded-[14px] bg-paper shadow-card text-ink-soft cursor-pointer">필터{activeFilters ? ` ${activeFilters}` : ''}</button>
+          className="md:hidden shrink-0 h-14 px-5 rounded-[16px] bg-paper text-ink-soft cursor-pointer">필터{activeFilters ? ` ${activeFilters}` : ''}</button>
       </form>
     <div className="flex flex-wrap gap-7 items-start">
-      <aside id="filters" className={`${showFilters ? 'flex' : 'hidden'} md:flex flex-[1_1_260px] bg-paper shadow-card rounded-[18px] p-5 flex-col gap-5`}>
+      <aside id="filters" className={`${showFilters ? 'flex' : 'hidden'} md:flex flex-[1_1_260px] bg-paper rounded-[24px] p-5 flex-col gap-5`}>
         <div>
           <div className="font-bold mb-2.5">기수</div>
           <div className="grid grid-cols-5 md:grid-cols-3 gap-1.5">
@@ -56,7 +56,7 @@ export function Directory() {
           <div className="flex flex-col gap-3">
             {list.map((m) => (
               <Link key={m.id} to={`/members/${m.id}`} className="no-underline text-ink">
-                <article className="bg-paper shadow-card rounded-[18px] p-4 md:p-5 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-lg transition">
+                <article className="bg-paper rounded-[24px] p-4 md:p-5 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition">
                   <Avatar name={m.name} path={m.photo_path} size={60} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

@@ -24,41 +24,41 @@ export function Layout() {
   // 교수진 화면도 '동문 찾기' 메뉴에 속해요.
   const on = (n: (typeof nav)[number], isActive: boolean) => isActive || (!!n.also && pathname.startsWith(n.also))
   return (
-    <div className="min-h-dvh bg-cream pb-24 md:pb-10 overflow-x-clip">
-      <header className="sticky top-0 z-30 navy-band">
+    <div className="min-h-dvh bg-cream pb-28 md:pb-10">
+      <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2.5 font-display font-extrabold text-[18px] md:text-[21px] text-white hover:text-white no-underline">
-            <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 L31 10 L17 17 L3 10 Z" fill="#D4AF5A" /><path d="M8 14 V22 C8 25 26 25 26 22 V14" fill="none" stroke="#D4AF5A" strokeWidth="2.4" /></svg>
+          <Link to="/" className="flex items-center gap-2.5 font-extrabold text-[17px] md:text-[19px] text-ink hover:text-ink no-underline tracking-tight">
+            <span aria-hidden="true" className="w-9 h-9 rounded-[11px] bg-clay text-white flex items-center justify-center text-[14px] font-extrabold">AI</span>
             우리 AI대학원 동문
           </Link>
-          <nav className="hidden md:flex flex-1 justify-center gap-1 text-base" aria-label="주 메뉴">
+          <nav className="hidden md:flex mx-auto gap-1 p-1.5 bg-paper rounded-full text-[15px]" aria-label="주 메뉴">
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.to === '/'}
-                className={({ isActive }) => `px-4 py-2.5 rounded-[10px] no-underline ${on(n, isActive) ? 'bg-white/15 text-white font-bold hover:text-white' : 'text-navy-text hover:bg-white/10 hover:text-white'}`}>
+                className={({ isActive }) => `px-[18px] py-2 rounded-full no-underline ${on(n, isActive) ? 'bg-night text-white font-bold hover:text-white' : 'text-ink-soft hover:bg-sand hover:text-ink'}`}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
           <div className="flex items-center gap-2 ml-auto md:ml-0">
             {me.role === 'admin' && (
-              <NavLink to="/admin" className={({ isActive }) => `px-3 py-2 rounded-[10px] text-sm no-underline ${isActive ? 'bg-gold text-navy font-bold hover:text-navy' : 'text-gold border border-gold/60 hover:bg-white/10 hover:text-gold'}`}>
+              <NavLink to="/admin" className={({ isActive }) => `px-3.5 py-2 rounded-full text-sm font-bold no-underline ${isActive ? 'bg-clay text-white hover:text-white' : 'bg-lilac text-ink hover:text-ink hover:brightness-95'}`}>
                 관리자
               </NavLink>
             )}
-            <Link to="/me" aria-label="내 프로필" className="rounded-full ring-2 ring-gold ring-offset-2 ring-offset-navy">
-              <Avatar name={me.name || '나'} path={me.photo_path} size={40} />
+            <Link to="/me" aria-label="내 프로필" className="rounded-full">
+              <Avatar name={me.name || '나'} path={me.photo_path} size={42} />
             </Link>
           </div>
         </div>
       </header>
-      <main className={`max-w-[1200px] mx-auto px-4 md:px-6 ${pathname === '/' ? '' : 'pt-5 md:pt-7'}`}>
+      <main className="max-w-[1200px] mx-auto px-4 md:px-6 pt-1 md:pt-2">
         <Outlet />
       </main>
-      <nav aria-label="하단 메뉴" className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="하단 메뉴" className="md:hidden fixed bottom-3 inset-x-3 z-30 bg-night rounded-[22px] shadow-[0_8px_30px_rgba(22,22,29,0.25)] mb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'}
-              className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] no-underline ${on(n, isActive) ? 'text-clay font-bold' : 'text-muted'}`}>
+              className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[11px] no-underline ${on(n, isActive) ? 'text-white font-bold hover:text-white' : 'text-[#A8A8B8] hover:text-white'}`}>
               <Icon d={n.icon} />
               {n.label}
             </NavLink>

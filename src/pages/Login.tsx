@@ -21,12 +21,12 @@ export function Login() {
 
   return (
     <div className="min-h-dvh bg-cream flex flex-col md:flex-row">
-      <div className="navy-band md:flex-[1_1_45%] px-6 py-10 md:p-14 flex flex-col justify-end">
+      <div className="bg-night text-white m-3 md:m-4 rounded-[28px] md:flex-[1_1_45%] px-6 py-9 md:p-14 flex flex-col justify-end">
         <div className="max-w-[460px]">
-          <svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 L31 10 L17 17 L3 10 Z" fill="#D4AF5A" /><path d="M8 14 V22 C8 25 26 25 26 22 V14" fill="none" stroke="#D4AF5A" strokeWidth="2.4" /></svg>
-          <p className="mt-5 text-sm text-gold font-bold">AI대학원 동문 커뮤니티</p>
-          <h1 className="mt-2 font-display font-extrabold text-[32px] md:text-[44px] leading-snug">다시 만나서<br />반가워요</h1>
-          <p className="mt-3 text-[15px] text-navy-text leading-relaxed">명단에 있는 동문만 들어올 수 있어요. 처음이면 로그인한 뒤 본인 확인을 한 번 거쳐요.</p>
+          <div aria-hidden="true" className="flex gap-2"><span className="w-12 h-12 rounded-[14px] bg-clay flex items-center justify-center font-extrabold">AI</span><span className="w-12 h-12 rounded-full bg-coral" /><span className="w-12 h-12 rounded-[14px] bg-mint" /><span className="w-12 h-12 rounded-full bg-butter" /></div>
+          <p className="mt-5 text-sm text-[#B9B4FF] font-bold">AI대학원 동문 커뮤니티</p>
+          <h1 className="mt-2 font-extrabold text-[32px] md:text-[44px] leading-snug">다시 만나서<br />반가워요</h1>
+          <p className="mt-3 text-[15px] text-[#C9C9D6] leading-relaxed">명단에 있는 동문만 들어올 수 있어요. 처음이면 로그인한 뒤 본인 확인을 한 번 거쳐요.</p>
         </div>
       </div>
       <div className="md:flex-[1_1_55%] flex items-center justify-center p-6 md:p-14">

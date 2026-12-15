@@ -1,46 +1,40 @@
 @import "tailwindcss";
 
-/* 2안 네이비 캠퍼스: 남색 + 금색 포인트. 색 이름은 예전 그대로 두고 값만 바꿨어요. */
+/* 3안 컬러 벤토: 회색 바탕 위에 색깔 타일. 색 이름은 예전 그대로 두고 값만 바꿨어요. */
 @theme {
-  --color-cream: #F3F5F9;      /* 페이지 바탕 */
+  --color-cream: #F1F1F4;      /* 페이지 바탕 */
   --color-paper: #FFFFFF;      /* 카드 */
-  --color-sand: #E9EDF5;       /* 옅은 강조 면 */
-  --color-line: #E1E6F0;
-  --color-line-strong: #CBD3E3;
-  --color-ink: #0F1A33;
-  --color-ink-soft: #3A4660;
-  --color-muted: #5A6680;
-  --color-clay: #1D3E8A;       /* 주 버튼, 링크 */
-  --color-clay-dark: #16316F;
-  --color-clay-soft: #E6ECF8;
-  --color-forest: #0E1A3A;     /* 남색 띠, 모임 카드 */
-  --color-forest-soft: #E6ECF8;
-  --color-peach: #F3E8CF;
-  --color-gold: #D4AF5A;
-  --color-gold-dark: #7A5A12;
-  --color-gold-soft: #FBF3DF;
-  --color-navy: #0E1A3A;
-  --color-navy-text: #C5CDE0;
-  --font-display: "Noto Serif KR", serif;
-  --font-sans: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --radius-card: 18px;
-  --shadow-card: 0 6px 24px rgba(14, 26, 58, 0.08);
+  --color-sand: #F6F6F9;       /* 옅은 면 */
+  --color-line: #E4E4EA;
+  --color-line-strong: #D3D3DC;
+  --color-ink: #16161D;
+  --color-ink-soft: #44444F;
+  --color-muted: #5E5E6B;
+  --color-clay: #5B4CF0;       /* 주 버튼, 선택 */
+  --color-clay-dark: #4B3FD1;  /* 링크 */
+  --color-clay-soft: #EEEBFF;
+  --color-forest: #1F7A4D;     /* 완료, 멘토 가능 */
+  --color-forest-soft: #C6EFD9;
+  --color-peach: #FFC9A8;
+  /* 벤토 타일 색 */
+  --color-coral: #FF7A59;
+  --color-coral-ink: #1A0D08;
+  --color-lilac: #DCD6FF;
+  --color-mint: #C6EFD9;
+  --color-butter: #FFE9A8;
+  --color-pink: #FDD9E5;
+  --color-night: #16161D;
+  --color-night-soft: #2A2A35;
+  --font-display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Gothic A1", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius-card: 24px;
 }
 
 @layer base {
   html, body { background: var(--color-cream); color: var(--color-ink); }
-  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  a { color: var(--color-clay); }
-  a:hover { color: var(--color-clay-dark); }
-  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-radius: 8px; }
-}
-
-@layer components {
-  /* 남색 띠 위의 옅은 점무늬 */
-  .navy-band {
-    background-color: var(--color-navy);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
-    color: #fff;
-  }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+  h1, h2, h3 { letter-spacing: -0.03em; }
+  a { color: var(--color-clay-dark); }
+  a:hover { color: #2F25A0; }
+  :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 10px; }
 }

@@ -13,7 +13,7 @@ export function EventList({ items }: { items: CalendarEvent[] }) {
         return (
           <li key={e.id}>
             <Link to={`/events/${e.id}`} className="no-underline text-ink">
-              <article className="bg-paper shadow-card rounded-[18px] p-4 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-lg transition">
+              <article className="bg-paper rounded-[24px] p-4 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition">
                 <div className="w-14 h-14 rounded-2xl bg-sand flex flex-col items-center justify-center shrink-0">
                   <span className="text-[11px] text-muted">{d.toLocaleDateString('ko-KR', { month: 'short', timeZone: 'Asia/Seoul' })}</span>
                   <span className="font-display text-xl font-bold leading-none">{d.toLocaleDateString('ko-KR', { day: 'numeric', timeZone: 'Asia/Seoul' }).replace('일', '')}</span>

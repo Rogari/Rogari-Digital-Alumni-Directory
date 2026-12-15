@@ -19,7 +19,7 @@ export function PostList({ posts, showBoard = true }: { posts: Post[]; showBoard
         const thumb = p.post_photos?.[0]?.thumb_path
         return (
           <Link key={p.id} to={`/posts/${p.id}`} className="no-underline text-ink">
-            <article className="bg-paper shadow-card rounded-[18px] p-4 md:p-5 flex gap-4 hover:-translate-y-0.5 hover:shadow-lg transition">
+            <article className="bg-paper rounded-[24px] p-4 md:p-5 flex gap-4 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   {p.pinned && <Tag tone="clay">고정</Tag>}
