@@ -8,6 +8,7 @@ import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, ty
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
 import { NotificationSettings } from '../components/NotificationSettings'
+import { PrefillCard } from '../components/PrefillCard'
 import { useHasPassword } from '../lib/session'
 
 const VIS: { v: Visibility; label: string }[] = [
@@ -117,6 +118,8 @@ export function MyProfile() {
           <span className="text-xs text-muted">올리면 자동으로 512px로 줄여요. 이름과 기수는 관리자에게 요청해 바꿔요.</span>
         </div>
       </Card>
+
+      <PrefillCard />
 
       {!opt && (
         <Card tone="sand" className="flex flex-col gap-2">

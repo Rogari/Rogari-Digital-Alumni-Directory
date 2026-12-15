@@ -17,6 +17,7 @@ export function Home() {
   const upcoming = useAsync(() => events.upcoming(3), [])
   const latest = useAsync(() => posts.list({ limit: 5 }), [])
   const hasPassword = useHasPassword()
+  const prefill = useAsync(() => members.myPrefill().catch(() => null), [])
   const [pwLater, setPwLater] = useState(() => localStorage.getItem('pw-prompt-later') === '1')
   const next = upcoming.data?.[0]
   const going = next?.event_rsvps?.filter((r) => r.status === 'yes').length ?? 0
@@ -59,6 +60,16 @@ export function Home() {
           </>
         ) : <div className="font-extrabold text-xl mt-3">예정된 모임이 없어요</div>}
       </section>
+
+      {prefill.data && (
+        <section className={`${tile} md:col-span-12 bg-butter flex flex-col md:flex-row md:items-center gap-3 justify-between`}>
+          <div>
+            <div className="font-extrabold text-lg">자기소개 자료에서 정리해 둔 내 정보가 있어요</div>
+            <p className="m-0 mt-1 text-sm text-ink-soft">아직 아무에게도 보이지 않아요. 내 프로필에서 가져올 항목을 고르거나 지울 수 있어요.</p>
+          </div>
+          <Link to="/me" className="no-underline shrink-0"><span className="inline-block bg-ink text-white rounded-[14px] px-5 py-3 font-bold">확인하기</span></Link>
+        </section>
+      )}
 
       {!hasPassword && !pwLater && (
         <section className={`${tile} md:col-span-12 bg-butter flex flex-col gap-3`}>

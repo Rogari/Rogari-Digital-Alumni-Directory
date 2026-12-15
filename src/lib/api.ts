@@ -6,7 +6,7 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
   AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
-  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
+  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RsvpStatus, Usage,
 } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -206,7 +206,19 @@ export const members = {
     const rows = check(await sb.from('directory').select('id,name,cohort,photo_path').in('id', uniq)) as DirectoryEntry[]
     return Object.fromEntries(rows.map((r) => [r.id, r]))
   },
+  /** 자기소개 자료에서 가져온 내 내용 (가입·승인 후 본인만) */
+  async myPrefill(): Promise<RosterPrefill | null> {
+    const rows = check(await sb.rpc('my_prefill')) as RosterPrefill[]
+    return rows[0] ?? null
+  },
+  /** 가져온 자료를 지웁니다. 사진 파일을 먼저 지우고 보관 줄을 지워요. */
+  async discardPrefill(p: RosterPrefill, used: boolean) {
+    if (p.photo_path) await storage.remove([p.photo_path])
+    check(await sb.rpc('discard_my_prefill', { p_used: used }))
+  },
   async withdraw(uid: string) {
+    const pf = await members.myPrefill().catch(() => null)   // 탈퇴하면 가져온 자료도 함께 지웁니다
+    if (pf) await members.discardPrefill(pf, false).catch(() => {})
     await storage.removeMine(uid)
     check(await sb.rpc('withdraw_self'))
     await sb.auth.signOut({ scope: 'local' })
