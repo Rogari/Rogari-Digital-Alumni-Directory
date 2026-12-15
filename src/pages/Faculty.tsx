@@ -56,6 +56,7 @@ export function FacultyDetail() {
         {f.fields.length > 0 && <div className="flex flex-wrap gap-1.5 justify-center mt-1">{f.fields.map((x) => <Tag key={x}>{x}</Tag>)}</div>}
       </Card>
       {f.bio && <Card><div className="font-bold mb-1.5">소개</div><p className="m-0 whitespace-pre-wrap leading-relaxed">{f.bio}</p></Card>}
+      <p className="m-0 text-xs text-muted text-center">교수님께 이메일로 동의를 받아 올린 정보예요. 동문끼리만 보고, 밖으로 옮기지 말아 주세요.</p>
       {(f.email || home) && (
         <Card>
           <div className="font-bold mb-2">연락처</div>

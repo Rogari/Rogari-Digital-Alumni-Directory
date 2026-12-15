@@ -333,7 +333,7 @@ function UsageView() {
 
 const ACTION: Record<string, string> = {
   set_status: '회원 상태 변경', set_role: '역할 변경', create_invite: '초대 코드 발급', hide_content: '신고 내용 숨김',
-  dismiss_report: '신고 기각', set_group_status: '소모임 상태 변경', withdraw: '회원 탈퇴',
+  dismiss_report: '신고 기각', set_group_status: '소모임 상태 변경', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
 }
 
 function Logs() {

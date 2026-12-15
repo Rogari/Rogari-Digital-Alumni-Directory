@@ -20,6 +20,19 @@
 
 `supabase/migrations/0002_faculty.sql` 도 같은 방법으로 한 번 실행합니다. 교수진 표와 사진 규칙이 생겨요. 여러 번 실행해도 괜찮아요.
 
+### 2-2. 동의 기록과 법적 고지 (0003)
+
+`supabase/migrations/0003_legal.sql` 도 한 번 실행합니다. **새 화면을 배포하기 전에 먼저** 실행해야 해요(안 하면 동의 저장이 실패해 아무도 들어오지 못해요). 실행하면 다음이 생겨요.
+
+- 동의 기록 표(`consent_log`): 약관 버전, 필수·선택 동의, 시각
+- 선택 동의 없이는 사진·전화·직장 등을 저장하지 못하는 규칙
+- 교수진 이메일 동의: 교수님이 메일 링크에서 동의하신 뒤에만 동문에게 보여요
+- 프로필 변경 이력 1년 보관
+
+기존 회원은 다음 접속 때 한 번 다시 동의해요. 선택 항목에 동의하지 않으면 입력해 둔 사진·연락처가 지워진다고 화면에 안내돼요. 기존 교수진은 실행 즉시 동문에게 안 보이게 바뀌어요. **관리자 → 교수진**에서 교수님마다 **동의 메일 보내기**를 눌러 주세요(아래 4-1 함수가 먼저 배포돼 있어야 해요).
+
+약관이나 처리방침을 고치면 `src/lib/legal.ts` 의 `TERMS_VERSION` 과 SQL 의 `current_terms_version()` 을 같은 새 날짜로 바꿔요.
+
 ## 3. 로그인 설정
 
 ### 3-1. 사이트 주소
@@ -67,12 +80,23 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 2. **Edge Functions → Deploy a new function → Via Editor**, 이름을 정확히 `send-roster-code` 로 하고 `supabase/functions/send-roster-code/index.ts` 내용을 붙여 넣어 배포합니다.
    - 터미널을 쓴다면: `npx supabase login` → `npx supabase link --project-ref <프로젝트ID>` → `npx supabase functions deploy send-roster-code`
 
+### 4-1. 교수님 동의 메일 함수
+
+1. **Edge Functions → Secrets** 에 두 개를 더 넣습니다.
+   - `SITE_URL` `https://rogari.github.io/Rogari-Digital-Alumni-Directory/`
+   - `CONTACT_EMAIL` 교수님 문의를 받을 운영진 이메일(없으면 `GMAIL_USER` 로 답장이 가요)
+2. 4번과 같은 방법으로 이름을 정확히 `send-faculty-consent` 로 하고 `supabase/functions/send-faculty-consent/index.ts` 를 배포합니다.
+   - 터미널: `npx supabase functions deploy send-faculty-consent`
+
 ## 5. GitHub Pages 배포
 
 1. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
 2. 저장소 **Settings → Secrets and variables → Actions → Variables** 탭에서 두 개를 추가합니다(공개돼도 되는 값이라 Variables 에 둡니다).
    - `SUPABASE_URL` Supabase 의 **Project Settings → API → Project URL**
    - `SUPABASE_ANON_KEY` 같은 화면의 **anon public**(또는 publishable) 키
+   - `SITE_OPERATOR` 약관에 적힐 운영 주체. 예: `OO대학교 인공지능대학원 동문 디렉터리 운영진`
+   - `PRIVACY_OFFICER` 개인정보 보호책임자 이름(또는 직책). 예: `홍길동(운영진 대표)`
+   - `CONTACT_EMAIL` 문의·권리침해 신고를 받는 이메일(쉼표로 여러 개). 처리방침과 화면 아래에 공개돼요
 3. `main` 에 합쳐지면 자동으로 배포됩니다. **Actions → Deploy to GitHub Pages** 를 직접 돌려도 됩니다.
 4. 같은 변수를 쓰는 **Supabase keep-alive** 가 3일마다 돌아 무료 프로젝트가 잠들지 않게 합니다. 처음 한 번은 Actions 화면에서 직접 눌러 성공하는지 확인해 주세요.
 
@@ -100,7 +124,7 @@ update public.members
 
 ## 7-1. 교수진 올리기
 
-**관리자 → 교수진 → 교수진 추가**에서 이름, 직위, 연구실, 연구 분야, 소개, 이메일, 홈페이지, 사진을 넣어요. 교수님은 로그인하지 않아요. 승인된 동문만 **동문 찾기 → 교수진** 탭에서 볼 수 있어요. 이메일과 홈페이지는 동문 모두에게 보이니 공개해도 되는지 먼저 여쭤 보세요.
+**관리자 → 교수진 → 교수진 추가**에서 이름, 직위, 연구실, 연구 분야, 소개, 이메일, 홈페이지, 사진을 넣고 **동의 메일 보내기**를 눌러요. 교수님은 로그인하지 않고 메일 링크에서 게시될 내용을 확인한 뒤 동의, 거절, 나중에 철회를 할 수 있어요. 동의하신 교수님만 승인된 동문에게 **동문 찾기 → 교수진** 탭에서 보여요. 동의 뒤 내용을 고치면 다시 동의 메일을 보내야 해요.
 
 ## 8. 주 1회 백업 (무료 플랜에는 자동 백업이 없어요)
 

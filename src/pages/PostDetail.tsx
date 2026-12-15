@@ -4,7 +4,9 @@ import { groups, members, posts, storage } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtAgo } from '../lib/format'
 import { BOARD_LABEL, type DirectoryEntry } from '../lib/types'
-import { Avatar, Button, Card, Empty, ErrorText, Modal, Spinner, Tag, Textarea, useAsync } from '../components/ui'
+import { Avatar, Button, Card, Empty, ErrorText, Modal, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
+
+const REPORT_CATEGORIES = ['명예훼손·모욕', '개인정보 노출', '초상권(사진)', '저작권 침해', '음란·불법 정보', '광고·스팸', '기타']
 
 export function PostDetail() {
   const id = Number(useParams().id)
@@ -19,6 +21,7 @@ export function PostDetail() {
   const [body, setBody] = useState('')
   const [report, setReport] = useState<{ type: 'post' | 'comment'; id: number } | null>(null)
   const [reason, setReason] = useState('')
+  const [category, setCategory] = useState(REPORT_CATEGORIES[0])
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
 
@@ -109,9 +112,13 @@ export function PostDetail() {
         {done ? <p className="text-forest">{done}</p> : (
           <form className="flex flex-col gap-3" onSubmit={(e) => {
             e.preventDefault()
-            act(async () => { await posts.report(report!.type, report!.id, reason.trim(), me.id); setReason(''); setDone('신고가 접수됐어요. 관리자가 확인할게요.') })
+            act(async () => { await posts.report(report!.type, report!.id, `[${category}] ${reason.trim()}`.slice(0, 500), me.id); setReason(''); setDone('신고가 접수됐어요. 관리자가 확인할게요.') })
           }}>
+            <Select aria-label="신고 종류" value={category} onChange={(e) => setCategory(e.target.value)}>
+              {REPORT_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </Select>
             <Textarea required value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="어떤 점이 문제인지 알려 주세요" aria-label="신고 사유" />
+            <p className="m-0 text-xs text-muted">명예훼손이나 사생활 침해를 당한 본인이라면 그 사실을 적어 주세요. 운영진이 확인해 가리거나(최대 30일 임시 조치) 지우고, 결과를 알려 드려요.</p>
             <Button disabled={!reason.trim()}>신고 보내기</Button>
           </form>
         )}

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { auth, signup } from '../lib/api'
 import { useSession } from '../lib/session'
-import { COHORTS } from '../lib/types'
+import { COHORTS, type ConsentChoice } from '../lib/types'
+import { NO_CONSENT, TERMS_VERSION, requiredOk } from '../lib/legal'
+import { ConsentForm } from '../components/ConsentForm'
 import { Button, Card, ErrorText, Field, Input, Select, Textarea } from '../components/ui'
 
 type Method = 'choose' | 'code' | 'invite' | 'manual'
@@ -22,7 +23,7 @@ export function Onboarding() {
   const { member, refresh, session } = useSession()
   const [name, setName] = useState(member?.name ?? '')
   const [cohort, setCohort] = useState<number>(member?.cohort ?? 1)
-  const [consent, setConsent] = useState(!!member?.consent_at)
+  const [consent, setConsent] = useState<ConsentChoice>(NO_CONSENT)
   const [method, setMethod] = useState<Method>('choose')
   const [masked, setMasked] = useState<string | null>(null)
   const [code, setCode] = useState('')
@@ -31,7 +32,7 @@ export function Onboarding() {
   const [error, setError] = useState<unknown>(null)
   const [info, setInfo] = useState<string | null>(null)
 
-  const step1Done = !!member?.consent_at && !!member?.name && !!member?.cohort
+  const step1Done = member?.consent_version === TERMS_VERSION && !!member?.name && !!member?.cohort
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setError(null); setInfo(null)
@@ -62,7 +63,7 @@ export function Onboarding() {
 
   if (!step1Done) {
     return shell(1, (
-      <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.submit(name, cohort, consent); await refresh() }) }}>
+      <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.consent(TERMS_VERSION, consent); await signup.submit(name, cohort, true); await refresh() }) }}>
         <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">처음 오셨군요.<br />이름과 기수를 알려 주세요</h1>
         <Field label="이름 (명단에 올라간 이름)"><Input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         <Field label="기수">
@@ -70,14 +71,8 @@ export function Onboarding() {
             {COHORTS.map((c) => <option key={c} value={c}>{c}기</option>)}
           </Select>
         </Field>
-        <Card tone="sand" className="text-sm leading-relaxed">
-          <b>개인정보 수집 동의 (필수)</b>
-          <p className="mt-1 text-ink-soft">동문 확인과 명부 제공을 위해 이름, 기수, 이메일을 모아요. 연락처는 기본 비공개예요. 탈퇴하면 바로 지워요. <Link to="/privacy">자세히 보기</Link></p>
-          <label className="flex items-center gap-2 mt-3 text-[15px] cursor-pointer">
-            <input type="checkbox" className="w-5 h-5 accent-forest" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> 동의해요
-          </label>
-        </Card>
-        <Button size="lg" variant="dark" disabled={busy || !consent || !name.trim()}>다음</Button>
+        <ConsentForm value={consent} onChange={setConsent} />
+        <Button size="lg" variant="dark" disabled={busy || !requiredOk(consent) || !name.trim()}>동의하고 다음</Button>
       </form>
     ))
   }

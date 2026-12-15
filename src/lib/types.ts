@@ -25,6 +25,8 @@ export interface Member {
   verified_via: string | null
   request_note: string | null
   consent_at: string | null
+  consent_version: string | null
+  optional_consent: boolean
   last_confirmed_at: string | null
   created_at: string
   updated_at: string
@@ -163,7 +165,24 @@ export interface Faculty {
   homepage: string | null
   photo_path: string | null
   sort_order: number
+  /** 교수님 이메일 동의 상태. agreed 일 때만 동문에게 보여요. */
+  consent_status: FacultyConsentStatus
+  consent_requested_at: string | null
+  consent_expires_at: string | null
+  consent_responded_at: string | null
+  consent_version: string | null
+  consent_note: string | null
   created_at: string
   updated_at: string
 }
-export type FacultyInput = Omit<Faculty, 'id' | 'created_at' | 'updated_at'>
+export type FacultyConsentStatus = 'pending' | 'requested' | 'agreed' | 'declined' | 'withdrawn'
+export type FacultyInput = Omit<Faculty, 'id' | 'created_at' | 'updated_at' | 'consent_status' | 'consent_requested_at' | 'consent_expires_at' | 'consent_responded_at' | 'consent_version'>
+
+export interface FacultyConsentView {
+  name: string; position: string | null; lab: string | null; fields: string[]; bio: string | null
+  email: string | null; homepage: string | null; has_photo: boolean; status: FacultyConsentStatus; expires_at: string | null; version: string | null
+}
+
+export interface ConsentRecord { id: number; version: string; terms: boolean; privacy: boolean; age14: boolean; optional_profile: boolean; agreed_at: string }
+
+export interface ConsentChoice { terms: boolean; privacy: boolean; age14: boolean; optional: boolean }

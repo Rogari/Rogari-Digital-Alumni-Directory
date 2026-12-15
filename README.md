@@ -10,6 +10,8 @@ AI대학원 동문(8기, 약 240명)을 위한 명부와 커뮤니티 사이트�
 
 처음 설정은 [docs/SETUP.md](docs/SETUP.md) 를 따라 해 주세요.
 
+- 법적 고지: 이용약관(`#/terms`), 개인정보 처리방침(`#/privacy`), 가입 때 필수·선택 동의를 나눠 받고 버전과 시각을 기록해요. 점검 내용은 [docs/LEGAL_REVIEW.md](docs/LEGAL_REVIEW.md)
+
 ## 구조
 
 | 위치 | 내용 |
@@ -17,6 +19,8 @@ AI대학원 동문(8기, 약 240명)을 위한 명부와 커뮤니티 사이트�
 | `src/lib/api.ts` | 데이터 접근 모듈. Supabase 를 부르는 코드는 여기에만 있어요 |
 | `src/pages/` | 화면 (B형 "따뜻한 커뮤니티" 디자인, 휴대폰과 PC) |
 | `supabase/migrations/0001_init.sql` | 표, 보안 규칙(RLS), 서버 함수, 사진 저장소 |
+| `supabase/migrations/0003_legal.sql` | 동의 기록, 선택 항목 보호, 교수진 게시 근거 |
+| `src/lib/legal.ts` | 약관 버전, 운영 주체, 보호책임자, 연락 이메일 |
 | `supabase/functions/send-roster-code/` | 명단 이메일로 인증 코드를 보내는 함수 |
 | `supabase/tests/` | 보안 규칙 시험 (`sh supabase/tests/run.sh`, PostgreSQL 16 필요) |
 | `.github/workflows/` | 배포, 3일마다 깨우기, PR 시험 |
