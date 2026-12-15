@@ -122,6 +122,20 @@ update public.members
 - 명단 이메일을 못 쓰는 동문은 명단 행의 **초대 코드** 버튼으로 1회용 코드(7일 유효)를 만들어 카카오톡으로 보내 주세요.
 - 명단에 없는 사람은 **가입 승인** 탭에 나타나고, 관리자가 승인하거나 거절해요.
 
+## 7-2. 자기소개 자료 정리본 넣기 (0004)
+
+1. `supabase/migrations/0004_roster_prefill.sql` 을 SQL Editor 에서 한 번 실행합니다. 관리자 전용 보관 표(`roster_prefill`)와 `photos/import/…` 사진 규칙이 생겨요.
+2. 정리본(`people.json`, `profiles/` 사진 폴더)을 내 컴퓨터에 받아 두고, 저장소 폴더에서 먼저 미리 보기로 실행합니다.
+   ```
+   node scripts/import-roster.mjs ~/alumni-import/people.json ~/alumni-import
+   ```
+3. 숫자가 맞으면 Supabase **Project Settings → API** 의 URL 과 `service_role` 키를 넣고 `--run` 을 붙여 실행합니다. 키는 저장소에 넣지 마세요.
+   ```
+   SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=… node scripts/import-roster.mjs ~/alumni-import/people.json ~/alumni-import --run
+   ```
+
+명단(이름·기수·이메일)은 바로 본인 확인에 쓰이고, 나머지는 아무에게도 안 보여요. 동문이 가입해 승인되면 홈과 **내 프로필**에 "자기소개 자료에서 정리해 둔 내용" 카드가 뜨고, 선택 동의 후 고른 항목만 가져오거나 지울 수 있어요. 가져온 직장·직함·소개·링크는 **같은 기수만**, 전화는 **비공개**로 시작해요.
+
 ## 7-1. 교수진 올리기
 
 **관리자 → 교수진 → 교수진 추가**에서 이름, 직위, 연구실, 연구 분야, 소개, 이메일, 홈페이지, 사진을 넣고 **동의 메일 보내기**를 눌러요. 교수님은 로그인하지 않고 메일 링크에서 게시될 내용을 확인한 뒤 동의, 거절, 나중에 철회를 할 수 있어요. 동의하신 교수님만 승인된 동문에게 **동문 찾기 → 교수진** 탭에서 보여요. 동의 뒤 내용을 고치면 다시 동의 메일을 보내야 해요.
