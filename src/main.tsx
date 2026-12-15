@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { autoOpenExternal } from './lib/platform'
+
+autoOpenExternal()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
