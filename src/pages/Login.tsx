@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { auth } from '../lib/api'
 import { Button, ErrorText, Field, Input } from '../components/ui'
 import { LegalFooter } from '../components/LegalPage'
+import { InAppNotice } from '../components/InstallCard'
 
 // 구글 로그인은 Supabase에 Google 공급자를 켠 뒤 VITE_GOOGLE_LOGIN=true 로 보이게 합니다.
 const GOOGLE = import.meta.env.VITE_GOOGLE_LOGIN === 'true'
@@ -33,6 +34,7 @@ export function Login() {
       </div>
       <div className="md:flex-[1_1_55%] flex items-center justify-center p-6 md:p-14">
       <div className="w-full max-w-[420px] flex flex-col gap-6">
+        <InAppNotice />
 
         {GOOGLE && <>
         <Button size="lg" variant="outline" className="bg-paper" disabled={busy} onClick={() => run(auth.google)}>
