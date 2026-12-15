@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { members } from '../lib/api'
 import { COHORTS, FIELD_OPTIONS } from '../lib/types'
+import { DirectoryTabs } from '../components/DirectoryTabs'
 import { Avatar, Chip, Empty, ErrorText, PageTitle, Spinner, Tag, useAsync } from '../components/ui'
 
 export function Directory() {
@@ -19,6 +20,7 @@ export function Directory() {
 
   return (
     <div className="flex flex-col gap-5">
+      <DirectoryTabs />
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setParams(q ? { q } : {}) }}>
         <label className="flex-1 flex items-center gap-2.5 bg-paper rounded-full px-5 h-14 text-muted">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>

@@ -19,6 +19,7 @@ import { Groups } from './pages/Groups'
 import { GroupDetail } from './pages/GroupDetail'
 import { Admin } from './pages/Admin'
 import { Privacy } from './pages/Privacy'
+import { FacultyDetail, FacultyList } from './pages/Faculty'
 
 function NotConfigured() {
   return (
@@ -54,6 +55,8 @@ function Gate() {
         <Route index element={<Home />} />
         <Route path="directory" element={<Directory />} />
         <Route path="members/:id" element={<MemberDetail />} />
+        <Route path="faculty" element={<FacultyList />} />
+        <Route path="faculty/:id" element={<FacultyDetail />} />
         <Route path="me" element={<MyProfile />} />
         <Route path="board" element={<BoardPage />} />
         <Route path="posts/new" element={<PostEditor />} />
