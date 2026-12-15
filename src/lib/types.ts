@@ -188,3 +188,21 @@ export interface FacultyConsentView {
 export interface ConsentRecord { id: number; version: string; terms: boolean; privacy: boolean; age14: boolean; optional_profile: boolean; agreed_at: string }
 
 export interface ConsentChoice { terms: boolean; privacy: boolean; age14: boolean; optional: boolean }
+
+/** 기수별 자기소개 자료에서 관리자가 정리해 둔 내용 (본인 가입 전엔 관리자만 봄) */
+export interface RosterPrefill {
+  roster_id: number
+  source: string
+  student_id: string | null
+  program: string | null
+  phone: string | null
+  company: string | null
+  title: string | null
+  advisor: string | null
+  lab: string | null
+  career: string | null
+  bio: string | null
+  links: Link[]
+  photo_path: string | null
+  imported_at: string
+}
