@@ -5,7 +5,7 @@
 // =====================================================================
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
-  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
+  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupInvite, GroupMember, Invite,
   Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RsvpStatus, Usage,
 } from './types'
 
@@ -335,8 +335,26 @@ export const groups = {
   async leave(id: number, uid: string) {
     check(await sb.from('group_members').delete().eq('group_id', id).eq('member_id', uid))
   },
-  async approve(id: number, uid: string) {
-    check(await sb.from('group_members').update({ active: true }).eq('group_id', id).eq('member_id', uid))
+  /** 모임장이 가입 신청을 승인(true) 또는 거절(false) */
+  async decide(id: number, uid: string, approve: boolean) {
+    check(await sb.rpc('decide_group_join', { p_group: id, p_member: uid, p_approve: approve }))
+  },
+  /** 모임장이 동문을 초대. 이미 가입 신청한 사람이면 바로 승인돼요. */
+  async invite(id: number, uid: string) {
+    check(await sb.rpc('invite_to_group', { p_group: id, p_member: uid }))
+  },
+  async cancelInvite(id: number, uid: string) {
+    check(await sb.from('group_invites').delete().eq('group_id', id).eq('member_id', uid))
+  },
+  /** 모임장은 그 소모임의 초대 전체, 회원은 자기가 받은 초대만 보여요. */
+  async invites(id: number): Promise<GroupInvite[]> {
+    return check(await sb.from('group_invites').select('*').eq('group_id', id).order('created_at')) as GroupInvite[]
+  },
+  async myInvites(uid: string): Promise<(GroupInvite & { groups: Pick<Group, 'id' | 'name'> | null })[]> {
+    return check(await sb.from('group_invites').select('*, groups(id, name)').eq('member_id', uid).order('created_at', { ascending: false })) as (GroupInvite & { groups: Pick<Group, 'id' | 'name'> | null })[]
+  },
+  async respondInvite(id: number, accept: boolean) {
+    check(await sb.rpc('respond_group_invite', { p_group: id, p_accept: accept }))
   },
   async mine(uid: string): Promise<GroupMember[]> {
     return check(await sb.from('group_members').select('*').eq('member_id', uid)) as GroupMember[]
