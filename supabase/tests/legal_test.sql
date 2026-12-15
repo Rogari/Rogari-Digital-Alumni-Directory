@@ -20,12 +20,40 @@ select pg_temp.check((select phone is null and company is null from public.membe
 select pg_temp.check((select count(*) from public.consent_log) = 3, '본인 동의 기록만 보임');
 select pg_temp.expect_error($$insert into public.consent_log (member_id, version, terms, privacy, age14, optional_profile) values (auth.uid(), 'x', true, true, true, true)$$, '동의 기록 직접 추가');
 
--- 교수진 게시 근거
+-- 교수진 이메일 동의
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');  -- 관리자
-select pg_temp.expect_error($$insert into public.faculty (name) values ('근거없음')$$, '게시 근거 없이 교수진 등록');
-select pg_temp.expect_error($$insert into public.faculty (name, consent_basis, photo_path) values ('사진교수', 'public_info', 'faculty/a/x.jpg')$$, '동의 없이 교수 사진');
-insert into public.faculty (name, consent_basis, photo_path) values ('동의교수', 'consent', 'faculty/a/y.jpg');
-select pg_temp.check((select consent_checked_at is not null from public.faculty where name = '동의교수'), '교수진 게시 근거 기록');
+insert into public.faculty (name, position, email, consent_status) values ('동의교수', '교수', 'prof@ex.com', 'agreed');
+select pg_temp.check((select consent_status from public.faculty where name = '동의교수') = 'pending', '관리자가 동의 상태를 정할 수 없음');
+select pg_temp.expect_error($$update public.faculty set consent_status = 'agreed' where name = '동의교수'$$, '관리자 동의 상태 직접 수정');
+select pg_temp.expect_error($$select * from public.issue_faculty_consent((select id from public.faculty where name = '동의교수'), auth.uid())$$, '관리자가 토큰 직접 발급');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.check((select count(*) from public.faculty) = 0, '동의 전 교수님은 동문에게 안 보임');
+reset role;
+create temp table tok as select token from public.issue_faculty_consent((select id from public.faculty where name = '동의교수'), '00000000-0000-0000-0000-00000000000a');
+grant select on tok to anon, authenticated;
+select pg_temp.expect_error($$select * from public.issue_faculty_consent((select id from public.faculty where name = '동의교수'), '00000000-0000-0000-0000-00000000000c')$$, '일반 회원 id 로 발급');
+set role anon; select pg_temp.as_user(null);
+select pg_temp.check((select name from public.faculty_consent_view((select token from tok))) = '동의교수', '링크로 미리 보기');
+select pg_temp.check((select count(*) from public.faculty_consent_view('x')) = 0, '틀린 토큰은 빈 결과');
+select pg_temp.check(public.faculty_consent_respond((select token from tok), true) = 'agreed', '교수님 동의');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.check((select count(*) from public.faculty) = 1, '동의 후 동문에게 보임');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update public.faculty set sort_order = 5 where name = '동의교수';
+select pg_temp.check((select consent_status from public.faculty where name = '동의교수') = 'agreed', '순서만 바꾸면 동의 유지');
+update public.faculty set bio = '새 소개' where name = '동의교수';
+select pg_temp.check((select consent_status from public.faculty where name = '동의교수') = 'pending', '내용 바꾸면 다시 동의 필요');
+reset role;
+select pg_temp.expect_error($$select * from public.issue_faculty_consent((select id from public.faculty where name = '동의교수'), '00000000-0000-0000-0000-00000000000a')$$, '10분 안에 다시 보내기');
+select set_config('app.trusted', 'on', false); update public.faculty set consent_requested_at = now() - interval '1 hour'; select set_config('app.trusted', 'off', false);
+truncate tok; insert into tok select token from public.issue_faculty_consent((select id from public.faculty where name = '동의교수'), '00000000-0000-0000-0000-00000000000a');
+set role anon;
+select pg_temp.check(public.faculty_consent_respond((select token from tok), true) = 'agreed', '다시 동의');
+select pg_temp.check(public.faculty_consent_respond((select token from tok), false) = 'withdrawn', '교수님 동의 철회');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.check((select count(*) from public.faculty) = 0, '철회 후 동문에게 안 보임');
 reset role;
 select pg_temp.check(public.keepalive() = 'ok', '이력 1년 정리 keepalive');
 \echo LEGAL TESTS PASSED

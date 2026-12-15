@@ -20,6 +20,7 @@ import { GroupDetail } from './pages/GroupDetail'
 import { Admin } from './pages/Admin'
 import { Privacy } from './pages/Privacy'
 import { Terms } from './pages/Terms'
+import { FacultyConsent } from './pages/FacultyConsent'
 import { Reconsent } from './pages/Reconsent'
 import { TERMS_VERSION } from './lib/legal'
 import { FacultyDetail, FacultyList } from './pages/Faculty'
@@ -41,6 +42,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Login />} />
       </Routes>
     )
@@ -50,6 +52,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Onboarding key={member?.id ?? 'none'} />} />
       </Routes>
     )
@@ -59,6 +62,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Reconsent member={member} />} />
       </Routes>
     )
@@ -84,6 +88,7 @@ function Gate() {
         <Route path="groups/:id" element={<GroupDetail />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
+        <Route path="faculty-consent/:token" element={<FacultyConsent />} />
         {member.role === 'admin' && <Route path="admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

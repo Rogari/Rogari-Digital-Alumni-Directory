@@ -5,7 +5,7 @@
 // =====================================================================
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
-  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
+  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
   Member, MemberHistory, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
 } from './types'
 
@@ -352,6 +352,26 @@ export const faculty = {
   },
   async remove(id: number) {
     check(await sb.from('faculty').delete().eq('id', id))
+  },
+  /** 교수님께 동의 링크 메일을 보냅니다(관리자). */
+  async requestConsent(id: number) {
+    const { error } = await sb.functions.invoke('send-faculty-consent', { body: { facultyId: id } })
+    if (error) {
+      let msg = error.message
+      try {
+        const body = await (error as { context?: Response }).context?.json()
+        if (body?.error) msg = body.error
+      } catch { /* 본문 없음 */ }
+      throw new Error(msg)
+    }
+  },
+  /** 교수님이 메일 링크로 여는 화면(로그인 없음) */
+  async consentView(token: string): Promise<FacultyConsentView | null> {
+    const rows = check(await sb.rpc('faculty_consent_view', { p_token: token })) as FacultyConsentView[]
+    return rows[0] ?? null
+  },
+  async consentRespond(token: string, agree: boolean): Promise<FacultyConsentStatus> {
+    return check(await sb.rpc('faculty_consent_respond', { p_token: token, p_agree: agree })) as FacultyConsentStatus
   },
 }
 

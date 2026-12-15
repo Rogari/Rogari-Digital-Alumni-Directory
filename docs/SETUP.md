@@ -26,10 +26,10 @@
 
 - 동의 기록 표(`consent_log`): 약관 버전, 필수·선택 동의, 시각
 - 선택 동의 없이는 사진·전화·직장 등을 저장하지 못하는 규칙
-- 교수진 게시 근거(본인 동의 / 공개 정보) 칸, 동의 없는 교수 사진 금지
+- 교수진 이메일 동의: 교수님이 메일 링크에서 동의하신 뒤에만 동문에게 보여요
 - 프로필 변경 이력 1년 보관
 
-기존 회원은 다음 접속 때 한 번 다시 동의해요. 선택 항목에 동의하지 않으면 입력해 둔 사진·연락처가 지워진다고 화면에 안내돼요. 기존 교수진은 **관리자 → 교수진**에서 하나씩 열어 게시 근거를 골라 저장해 주세요("게시 근거 확인 필요" 표시).
+기존 회원은 다음 접속 때 한 번 다시 동의해요. 선택 항목에 동의하지 않으면 입력해 둔 사진·연락처가 지워진다고 화면에 안내돼요. 기존 교수진은 실행 즉시 동문에게 안 보이게 바뀌어요. **관리자 → 교수진**에서 교수님마다 **동의 메일 보내기**를 눌러 주세요(아래 4-1 함수가 먼저 배포돼 있어야 해요).
 
 약관이나 처리방침을 고치면 `src/lib/legal.ts` 의 `TERMS_VERSION` 과 SQL 의 `current_terms_version()` 을 같은 새 날짜로 바꿔요.
 
@@ -80,6 +80,14 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 2. **Edge Functions → Deploy a new function → Via Editor**, 이름을 정확히 `send-roster-code` 로 하고 `supabase/functions/send-roster-code/index.ts` 내용을 붙여 넣어 배포합니다.
    - 터미널을 쓴다면: `npx supabase login` → `npx supabase link --project-ref <프로젝트ID>` → `npx supabase functions deploy send-roster-code`
 
+### 4-1. 교수님 동의 메일 함수
+
+1. **Edge Functions → Secrets** 에 두 개를 더 넣습니다.
+   - `SITE_URL` `https://rogari.github.io/Rogari-Digital-Alumni-Directory/`
+   - `CONTACT_EMAIL` 교수님 문의를 받을 운영진 이메일(없으면 `GMAIL_USER` 로 답장이 가요)
+2. 4번과 같은 방법으로 이름을 정확히 `send-faculty-consent` 로 하고 `supabase/functions/send-faculty-consent/index.ts` 를 배포합니다.
+   - 터미널: `npx supabase functions deploy send-faculty-consent`
+
 ## 5. GitHub Pages 배포
 
 1. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
@@ -116,7 +124,7 @@ update public.members
 
 ## 7-1. 교수진 올리기
 
-**관리자 → 교수진 → 교수진 추가**에서 이름, 직위, 연구실, 연구 분야, 소개, 이메일, 홈페이지, 사진을 넣어요. 교수님은 로그인하지 않아요. 승인된 동문만 **동문 찾기 → 교수진** 탭에서 볼 수 있어요. 이메일과 홈페이지는 동문 모두에게 보이니 공개해도 되는지 먼저 여쭤 보세요.
+**관리자 → 교수진 → 교수진 추가**에서 이름, 직위, 연구실, 연구 분야, 소개, 이메일, 홈페이지, 사진을 넣고 **동의 메일 보내기**를 눌러요. 교수님은 로그인하지 않고 메일 링크에서 게시될 내용을 확인한 뒤 동의, 거절, 나중에 철회를 할 수 있어요. 동의하신 교수님만 승인된 동문에게 **동문 찾기 → 교수진** 탭에서 보여요. 동의 뒤 내용을 고치면 다시 동의 메일을 보내야 해요.
 
 ## 8. 주 1회 백업 (무료 플랜에는 자동 백업이 없어요)
 

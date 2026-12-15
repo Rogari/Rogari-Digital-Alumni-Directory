@@ -5,29 +5,43 @@ import { newFileName, resizeProfile } from '../lib/image'
 import { FIELD_OPTIONS, type Faculty, type FacultyInput } from '../lib/types'
 import { Avatar, Button, Card, Chip, Empty, ErrorText, Field, Input, Modal, Spinner, Textarea, useAsync } from '../components/ui'
 
-const EMPTY: FacultyInput = { name: '', position: '교수', lab: null, fields: [], bio: null, email: null, homepage: null, photo_path: null, sort_order: 100, consent_basis: null, consent_note: null }
+const EMPTY: FacultyInput = { name: '', position: '교수', lab: null, fields: [], bio: null, email: null, homepage: null, photo_path: null, sort_order: 100, consent_note: null }
 
 /** 관리자: 교수진 프로필 등록·수정·삭제. 교수님은 로그인하지 않아요. */
 export function AdminFaculty() {
   const list = useAsync(() => faculty.list(), [])
   const [editing, setEditing] = useState<Faculty | 'new' | null>(null)
+  const [sending, setSending] = useState<number | null>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  async function send(id: number) {
+    setSending(id); setMsg(null)
+    try { await faculty.requestConsent(id); setMsg({ ok: true, text: '동의 메일을 보냈어요. 링크는 14일 동안 유효해요.' }); list.reload() }
+    catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
+    finally { setSending(null) }
+  }
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center gap-3">
-        <p className="m-0 flex-1 text-sm text-muted min-w-[240px]">교수님은 로그인하지 않고, 여기서 올린 프로필이 명부의 <b>교수진</b> 탭에 보여요. 승인된 동문만 볼 수 있어요. 교수님 동의를 받았거나 학교에 공개된 정보만 올리고, 정정·삭제 요청이 오면 바로 처리해 주세요.</p>
+        <p className="m-0 flex-1 text-sm text-muted min-w-[240px]">교수님은 로그인하지 않아요. 여기서 등록한 뒤 <b>동의 메일 보내기</b>를 누르면, 교수님이 메일 링크에서 내용을 확인하고 동의하신 뒤에만 동문에게 보여요. 동의 뒤 내용을 고치면 다시 동의를 받아야 해요.</p>
         <Button onClick={() => setEditing('new')}>교수진 추가</Button>
       </Card>
       <ErrorText error={list.error} />
+      {msg && (msg.ok ? <p className="m-0 text-sm text-forest bg-forest-soft rounded-xl px-3 py-2">{msg.text}</p> : <ErrorText error={msg.text} />)}
       {list.loading ? <Spinner /> : !list.data?.length ? <Empty>아직 등록된 교수진이 없어요.</Empty> : (
         <div className="flex flex-col gap-2">
           {list.data.map((f) => (
             <Card key={f.id} className="flex items-center gap-3 py-3">
               <Avatar name={f.name} path={f.photo_path} size={44} />
               <div className="flex-1 min-w-0">
-                <div className="font-bold">{f.name} <span className="text-sm text-muted font-normal">{f.position}</span>{!f.consent_basis && <span className="ml-2 text-xs text-clay-dark">게시 근거 확인 필요</span>}</div>
+                <div className="font-bold">{f.name} <span className="text-sm text-muted font-normal">{f.position}</span></div>
                 <div className="text-sm text-muted truncate">{[f.lab, f.fields.join(', ')].filter(Boolean).join(' · ') || '-'}</div>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setEditing(f)}>수정</Button>
+              <ConsentBadge f={f} />
+              {f.consent_status !== 'agreed' && f.consent_status !== 'declined' && f.consent_status !== 'withdrawn' && (
+                <Button size="sm" disabled={!f.email || sending === f.id} title={f.email ? undefined : '이메일을 먼저 넣어 주세요'}
+                  onClick={() => send(f.id)}>{f.consent_status === 'requested' ? '다시 보내기' : '동의 메일 보내기'}</Button>
+              )}
+              <Button variant="outline" size="sm" onClick={() => setEditing(f)}>{f.consent_status === 'declined' || f.consent_status === 'withdrawn' ? '정보 지우기' : '수정'}</Button>
             </Card>
           ))}
         </div>
@@ -45,7 +59,7 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
   const [f, setF] = useState<FacultyInput>(() => initial ? {
     name: initial.name, position: initial.position, lab: initial.lab, fields: initial.fields, bio: initial.bio,
     email: initial.email, homepage: initial.homepage, photo_path: initial.photo_path, sort_order: initial.sort_order,
-    consent_basis: initial.consent_basis, consent_note: initial.consent_note,
+    consent_note: initial.consent_note,
   } : EMPTY)
   const [extraField, setExtraField] = useState('')
   const [busy, setBusy] = useState(false)
@@ -101,24 +115,12 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
   return (
     <Modal open onClose={cancel} title={initial ? '교수진 수정' : '교수진 추가'}>
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save() }}>
-        <fieldset className="border border-line rounded-2xl p-3 m-0 flex flex-col gap-2">
-          <legend className="text-sm font-bold px-1">게시 근거 (필수)</legend>
-          <label className="flex items-start gap-2 text-sm cursor-pointer">
-            <input type="radio" name="basis" className="mt-1 accent-forest" checked={f.consent_basis === 'consent'} onChange={() => set('consent_basis', 'consent')} />
-            <span><b>교수님께 게시 동의를 받았어요.</b> 사진, 소개, 연락처를 올려도 돼요.</span>
-          </label>
-          <label className="flex items-start gap-2 text-sm cursor-pointer">
-            <input type="radio" name="basis" className="mt-1 accent-forest" checked={f.consent_basis === 'public_info'} onChange={() => { set('consent_basis', 'public_info'); set('photo_path', null) }} />
-            <span><b>학교 홈페이지 등에 이미 공개된 직무 정보만 옮겨요.</b> 이름, 직위, 연구실, 분야, 학교 이메일, 홈페이지만 넣고 사진은 올리지 않아요(초상권). 소개 글은 그대로 복사하지 말고 짧게 요약해 주세요(저작권).</span>
-          </label>
-          <Input aria-label="근거 메모" placeholder="예: 2026-12 이메일로 동의 받음 / 출처 https://ai.univ.ac.kr/faculty" value={f.consent_note ?? ''} onChange={(e) => set('consent_note', txt(e.target.value))} />
-        </fieldset>
         <div className="flex items-center gap-4">
           <Avatar name={f.name || '교수'} path={f.photo_path} size={72} />
-          {f.consent_basis === 'consent' ? <label className="cursor-pointer text-clay-dark text-sm">
+          <label className="cursor-pointer text-clay-dark text-sm">
             <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
             {f.photo_path ? '사진 바꾸기' : '사진 올리기'}
-          </label> : <span className="text-xs text-muted">사진은 교수님 동의를 받은 경우에만 올릴 수 있어요.</span>}
+          </label>
           {f.photo_path && <button type="button" className="text-sm text-muted cursor-pointer" onClick={() => set('photo_path', null)}>사진 빼기</button>}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -144,10 +146,11 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
         <Field label="보이는 순서" hint="숫자가 작을수록 앞에 보여요. 같으면 이름순이에요.">
           <Input type="number" className="w-28" value={f.sort_order} onChange={(e) => set('sort_order', Number(e.target.value) || 0)} />
         </Field>
-        <p className="m-0 text-xs text-muted">여기 넣은 이메일과 홈페이지는 승인된 동문 모두에게 보여요. 교수님께 공개해도 되는지 먼저 확인해 주세요.</p>
+        <Field label="관리자 메모 (동문에게 안 보여요)"><Input value={f.consent_note ?? ''} placeholder="예: 학과 사무실 통해 이메일 확인" onChange={(e) => set('consent_note', txt(e.target.value))} /></Field>
+        <p className="m-0 text-xs text-muted">동의 메일은 위 이메일로 가요. 교수님이 동의하신 뒤에만 승인된 동문에게 보이고, 동의 뒤에 내용을 고치면 다시 동의 메일을 보내야 해요. 거절·철회하시면 이 정보를 지워 주세요.</p>
         <ErrorText error={error} />
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="dark" disabled={busy || !f.name.trim() || !f.consent_basis}>{initial ? '저장' : '추가'}</Button>
+          <Button variant="dark" disabled={busy || !f.name.trim()}>{initial ? '저장' : '추가'}</Button>
           <Button type="button" variant="ghost" onClick={cancel}>취소</Button>
           <span className="flex-1" />
           {initial && (confirmDelete
@@ -157,4 +160,18 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
       </form>
     </Modal>
   )
+}
+
+const BADGE: Record<Faculty['consent_status'], [string, string]> = {
+  pending: ['동의 전', 'bg-sand text-ink-soft'],
+  requested: ['메일 보냄', 'bg-butter text-ink'],
+  agreed: ['동의함 · 게시 중', 'bg-mint text-[#14532F]'],
+  declined: ['거절 · 지워 주세요', 'bg-[#FFD2C4] text-coral-ink'],
+  withdrawn: ['철회 · 지워 주세요', 'bg-[#FFD2C4] text-coral-ink'],
+}
+
+function ConsentBadge({ f }: { f: Faculty }) {
+  const [label, cls] = BADGE[f.consent_status] ?? BADGE.pending
+  const when = f.consent_status === 'requested' ? f.consent_requested_at : f.consent_responded_at
+  return <span title={when ? new Date(when).toLocaleString('ko-KR') : undefined} className={`text-xs font-bold rounded-full px-2.5 py-1 whitespace-nowrap ${cls}`}>{label}</span>
 }
