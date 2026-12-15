@@ -57,13 +57,13 @@ export function Onboarding() {
   if (!member) return shell(1, <ErrorText error="회원 정보를 불러오지 못했어요. 새로고침해 주세요." />)
 
   if (member.status === 'suspended' || member.status === 'withdrawn') {
-    return shell(3, <Card tone="sand"><h1 className="font-display text-2xl m-0">이용이 정지된 계정이에요</h1><p className="mt-2 text-muted">관리자에게 문의해 주세요.</p></Card>)
+    return shell(3, <Card tone="sand"><h1 className="font-display font-extrabold text-2xl m-0">이용이 정지된 계정이에요</h1><p className="mt-2 text-muted">관리자에게 문의해 주세요.</p></Card>)
   }
 
   if (!step1Done) {
     return shell(1, (
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.submit(name, cohort, consent); await refresh() }) }}>
-        <h1 className="m-0 font-display text-[28px] leading-snug">처음 오셨군요.<br />이름과 기수를 알려 주세요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">처음 오셨군요.<br />이름과 기수를 알려 주세요</h1>
         <Field label="이름 (명단에 올라간 이름)"><Input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         <Field label="기수">
           <Select value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
@@ -85,7 +85,7 @@ export function Onboarding() {
   if (member.request_note && member.status === 'pending' && method === 'choose') {
     return shell(3, (
       <>
-        <h1 className="m-0 font-display text-[28px] leading-snug">관리자 확인을<br />기다리고 있어요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">관리자 확인을<br />기다리고 있어요</h1>
         <p className="text-[15px] text-muted leading-relaxed">{member.name}님({member.cohort}기)의 승인 요청이 접수됐어요. 승인되면 이 화면이 자동으로 바뀌어요. 그사이 초대 코드를 받았다면 바로 입력할 수 있어요.</p>
         <Card tone="sand"><p className="m-0 text-sm text-ink-soft">남긴 메모: {member.request_note}</p></Card>
         <Button variant="outline" onClick={() => setMethod('invite')}>초대 코드 입력</Button>
@@ -97,7 +97,7 @@ export function Onboarding() {
   if (member.status === 'rejected' && method === 'choose') {
     return shell(3, (
       <>
-        <h1 className="m-0 font-display text-[28px] leading-snug">가입이 승인되지 않았어요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">가입이 승인되지 않았어요</h1>
         <p className="text-muted">동문이 맞다면 관리자에게 초대 코드를 요청해 주세요.</p>
         <Button variant="outline" onClick={() => setMethod('invite')}>초대 코드 입력</Button>
       </>
@@ -107,7 +107,7 @@ export function Onboarding() {
   if (method === 'choose') {
     return shell(2, (
       <>
-        <h1 className="m-0 font-display text-[28px] leading-snug">동문이 맞는지<br />확인할게요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">동문이 맞는지<br />확인할게요</h1>
         <p className="text-[15px] text-muted leading-relaxed">{member.name}님({member.cohort}기), 아래 방법 중 하나를 골라 주세요.</p>
         <Button size="lg" variant="dark" disabled={busy}
           onClick={() => run(async () => { setMasked(await signup.sendRosterCode(member.name, member.cohort!)); setMethod('code') })}>
@@ -133,7 +133,7 @@ export function Onboarding() {
           await refresh()
         })
       }}>
-        <h1 className="m-0 font-display text-[28px] leading-snug">인증 코드를<br />입력해 주세요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">인증 코드를<br />입력해 주세요</h1>
         <p className="text-[15px] text-muted">명단에 등록된 <b>{masked}</b>으로 6자리 코드를 보냈어요. 10분 동안 유효해요.</p>
         <Field label="인증 코드">
           <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code}
@@ -160,7 +160,7 @@ export function Onboarding() {
           await refresh()
         })
       }}>
-        <h1 className="m-0 font-display text-[28px] leading-snug">초대 코드를<br />입력해 주세요</h1>
+        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">초대 코드를<br />입력해 주세요</h1>
         <p className="text-[15px] text-muted">관리자에게 받은 8자리 코드예요. 예: ABCD-2345</p>
         <Field label="초대 코드">
           <Input required value={code} autoCapitalize="characters" maxLength={9}
@@ -174,7 +174,7 @@ export function Onboarding() {
 
   return shell(2, (
     <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.requestManual(note); await refresh(); setMethod('choose') }) }}>
-      <h1 className="m-0 font-display text-[28px] leading-snug">관리자에게<br />승인을 요청할게요</h1>
+      <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">관리자에게<br />승인을 요청할게요</h1>
       <p className="text-[15px] text-muted">관리자가 동문인지 확인할 수 있도록 짧게 적어 주세요.</p>
       <Field label="메모" hint="예: 3기 김OO입니다. 졸업 후 이메일이 바뀌었어요.">
         <Textarea required value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />

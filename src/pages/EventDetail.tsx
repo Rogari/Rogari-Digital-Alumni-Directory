@@ -40,7 +40,7 @@ export function EventDetail() {
         <div className="grid grid-cols-3 gap-2 mt-5">
           {RSVP.map((r) => (
             <button key={r.s} onClick={() => act(() => events.rsvp(e.id, me.id, mine === r.s ? null : r.s))} aria-pressed={mine === r.s}
-              className={`h-12 rounded-full cursor-pointer text-[15px] ${mine === r.s ? 'bg-[#F4EFE6] text-forest font-bold' : 'border border-[#F4EFE6]/50 text-[#F4EFE6] hover:bg-white/10'}`}>
+              className={`h-12 rounded-full cursor-pointer text-[15px] ${mine === r.s ? 'bg-gold text-navy font-bold' : 'border border-white/40 text-white hover:bg-white/10'}`}>
               {r.label} {count(r.s)}
             </button>
           ))}

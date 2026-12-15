@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#B4532A"/><text x="32" y="43" font-family="serif" font-size="30" font-weight="700" text-anchor="middle" fill="#FBF6EE">동</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0E1A3A"/><path d="M32 12 L54 23 L32 34 L10 23 Z" fill="#D4AF5A"/><path d="M18 29 V41 C18 47 46 47 46 41 V29" fill="none" stroke="#D4AF5A" stroke-width="4"/></svg>

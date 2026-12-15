@@ -20,13 +20,17 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream flex items-center justify-center p-6">
-      <div className="w-full max-w-[420px] flex flex-col gap-6">
-        <div>
-          <p className="text-sm text-clay-dark">AI대학원 동문 커뮤니티</p>
-          <h1 className="mt-2 font-display text-[32px] leading-snug">다시 만나서<br />반가워요</h1>
-          <p className="mt-3 text-[15px] text-muted leading-relaxed">명단에 있는 동문만 들어올 수 있어요. 처음이면 로그인한 뒤 본인 확인을 한 번 거쳐요.</p>
+    <div className="min-h-dvh bg-cream flex flex-col md:flex-row">
+      <div className="navy-band md:flex-[1_1_45%] px-6 py-10 md:p-14 flex flex-col justify-end">
+        <div className="max-w-[460px]">
+          <svg width="44" height="44" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 L31 10 L17 17 L3 10 Z" fill="#D4AF5A" /><path d="M8 14 V22 C8 25 26 25 26 22 V14" fill="none" stroke="#D4AF5A" strokeWidth="2.4" /></svg>
+          <p className="mt-5 text-sm text-gold font-bold">AI대학원 동문 커뮤니티</p>
+          <h1 className="mt-2 font-display font-extrabold text-[32px] md:text-[44px] leading-snug">다시 만나서<br />반가워요</h1>
+          <p className="mt-3 text-[15px] text-navy-text leading-relaxed">명단에 있는 동문만 들어올 수 있어요. 처음이면 로그인한 뒤 본인 확인을 한 번 거쳐요.</p>
         </div>
+      </div>
+      <div className="md:flex-[1_1_55%] flex items-center justify-center p-6 md:p-14">
+      <div className="w-full max-w-[420px] flex flex-col gap-6">
 
         {GOOGLE && <>
         <Button size="lg" variant="outline" className="bg-paper" disabled={busy} onClick={() => run(auth.google)}>
@@ -53,7 +57,7 @@ export function Login() {
             </Field>
             <Button size="lg" variant="dark" disabled={busy || !email}>{password ? '로그인' : '로그인 코드 받기'}</Button>
             {password && (
-              <button type="button" className="text-sm text-clay-dark cursor-pointer" disabled={busy || !email}
+              <button type="button" className="text-sm text-clay cursor-pointer" disabled={busy || !email}
                 onClick={() => run(async () => { setPassword(''); await auth.sendEmailCode(email.trim()); setSent(true) })}>
                 비밀번호를 잊었어요. 코드로 로그인할게요
               </button>
@@ -67,11 +71,12 @@ export function Login() {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center text-2xl tracking-[0.4em]" />
             </Field>
             <Button size="lg" variant="dark" disabled={busy || code.length < 6}>로그인</Button>
-            <button type="button" className="text-sm text-clay-dark cursor-pointer" onClick={() => { setSent(false); setCode('') }}>이메일 다시 입력</button>
+            <button type="button" className="text-sm text-clay cursor-pointer" onClick={() => { setSent(false); setCode('') }}>이메일 다시 입력</button>
           </form>
         )}
         <ErrorText error={error} />
         <p className="text-xs text-muted text-center">로그인하면 <Link to="/privacy">개인정보 처리 안내</Link>에 동의하는 절차로 이어져요.</p>
+      </div>
       </div>
     </div>
   )

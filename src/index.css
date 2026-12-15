@@ -1,29 +1,46 @@
 @import "tailwindcss";
 
+/* 2안 네이비 캠퍼스: 남색 + 금색 포인트. 색 이름은 예전 그대로 두고 값만 바꿨어요. */
 @theme {
-  --color-cream: #FBF6EE;
-  --color-paper: #FFFDF9;
-  --color-sand: #F3E6D3;
-  --color-line: #E6D8C4;
-  --color-line-strong: #D8C6B0;
-  --color-ink: #2B2520;
-  --color-ink-soft: #4A3F36;
-  --color-muted: #6B5B4D;
-  --color-clay: #B4532A;
-  --color-clay-dark: #9A3F1C;
-  --color-clay-soft: #FBEDE4;
-  --color-forest: #2F5D50;
-  --color-forest-soft: #E3ECE8;
-  --color-peach: #E9C9A8;
-  --font-display: "Gowun Batang", serif;
-  --font-sans: "Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --radius-card: 20px;
+  --color-cream: #F3F5F9;      /* 페이지 바탕 */
+  --color-paper: #FFFFFF;      /* 카드 */
+  --color-sand: #E9EDF5;       /* 옅은 강조 면 */
+  --color-line: #E1E6F0;
+  --color-line-strong: #CBD3E3;
+  --color-ink: #0F1A33;
+  --color-ink-soft: #3A4660;
+  --color-muted: #5A6680;
+  --color-clay: #1D3E8A;       /* 주 버튼, 링크 */
+  --color-clay-dark: #16316F;
+  --color-clay-soft: #E6ECF8;
+  --color-forest: #0E1A3A;     /* 남색 띠, 모임 카드 */
+  --color-forest-soft: #E6ECF8;
+  --color-peach: #F3E8CF;
+  --color-gold: #D4AF5A;
+  --color-gold-dark: #7A5A12;
+  --color-gold-soft: #FBF3DF;
+  --color-navy: #0E1A3A;
+  --color-navy-text: #C5CDE0;
+  --font-display: "Noto Serif KR", serif;
+  --font-sans: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius-card: 18px;
+  --shadow-card: 0 6px 24px rgba(14, 26, 58, 0.08);
 }
 
 @layer base {
   html, body { background: var(--color-cream); color: var(--color-ink); }
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  a { color: var(--color-clay-dark); }
-  a:hover { color: #6E2B12; }
-  :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 8px; }
+  a { color: var(--color-clay); }
+  a:hover { color: var(--color-clay-dark); }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-radius: 8px; }
+}
+
+@layer components {
+  /* 남색 띠 위의 옅은 점무늬 */
+  .navy-band {
+    background-color: var(--color-navy);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #fff;
+  }
 }
