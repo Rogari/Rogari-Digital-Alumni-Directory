@@ -13,8 +13,12 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
   )
 }
 
+const EMAILS = CONTACT_EMAIL.split(',').map((e) => e.trim()).filter(Boolean)
+
+/** 운영진 연락 이메일. 쉼표로 여러 개를 넣을 수 있어요. */
 export function Contact() {
-  return CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : <b>(운영진 이메일 준비 중)</b>
+  if (!EMAILS.length) return <b>(운영진 이메일 준비 중)</b>
+  return <>{EMAILS.map((e, i) => <span key={e}>{i > 0 && ', '}<a href={`mailto:${e}`}>{e}</a></span>)}</>
 }
 
 /** 화면 아래에 붙는 법적 고지 링크 */
@@ -23,7 +27,7 @@ export function LegalFooter({ className = '' }: { className?: string }) {
     <footer className={`text-xs text-muted flex flex-wrap gap-x-3 gap-y-1 ${className}`}>
       <Link to="/terms" className="text-muted">이용약관</Link>
       <Link to="/privacy" className="text-muted font-bold">개인정보 처리방침</Link>
-      {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`} className="text-muted">문의·권리침해 신고 {CONTACT_EMAIL}</a>}
+      {EMAILS.length > 0 && <span>문의·권리침해 신고 {EMAILS.map((e, i) => <span key={e}>{i > 0 && ', '}<a href={`mailto:${e}`} className="text-muted">{e}</a></span>)}</span>}
     </footer>
   )
 }

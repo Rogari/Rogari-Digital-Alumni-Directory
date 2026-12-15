@@ -96,7 +96,7 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
    - `SUPABASE_ANON_KEY` 같은 화면의 **anon public**(또는 publishable) 키
    - `SITE_OPERATOR` 약관에 적힐 운영 주체. 예: `OO대학교 인공지능대학원 동문 디렉터리 운영진`
    - `PRIVACY_OFFICER` 개인정보 보호책임자 이름(또는 직책). 예: `홍길동(운영진 대표)`
-   - `CONTACT_EMAIL` 문의·권리침해 신고를 받는 이메일. 처리방침과 화면 아래에 공개돼요
+   - `CONTACT_EMAIL` 문의·권리침해 신고를 받는 이메일(쉼표로 여러 개). 처리방침과 화면 아래에 공개돼요
 3. `main` 에 합쳐지면 자동으로 배포됩니다. **Actions → Deploy to GitHub Pages** 를 직접 돌려도 됩니다.
 4. 같은 변수를 쓰는 **Supabase keep-alive** 가 3일마다 돌아 무료 프로젝트가 잠들지 않게 합니다. 처음 한 번은 Actions 화면에서 직접 눌러 성공하는지 확인해 주세요.
 

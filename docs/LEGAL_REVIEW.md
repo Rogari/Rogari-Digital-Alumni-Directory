@@ -23,7 +23,7 @@
 
 ## 운영진이 해야 할 일
 
-1. **보호책임자와 연락 이메일 정하기**: GitHub 저장소 Settings → Secrets and variables → Actions → Variables 에 `SITE_OPERATOR`, `PRIVACY_OFFICER`, `CONTACT_EMAIL` 추가. 사이트용 Gmail 을 써도 됩니다.
+1. **보호책임자와 연락 이메일**: 노재환, 김배진 두 관리자로 정해 `src/lib/legal.ts` 에 넣음(완료). 바꿀 때는 GitHub Variables 로 덮어쓰기.
 2. **0003 SQL 먼저 실행** 후 PR 합치기(docs/SETUP.md 2-2).
 3. **교수님 동의 받기**: `send-faculty-consent` 함수를 배포하고(SETUP 4-1), 관리자 → 교수진에서 교수님마다 동의 메일 보내기. 거절·철회하신 분의 정보는 지우기.
 4. **명단 원본 관리**: 학교·동문회에서 받은 명단 파일은 암호화해 보관하고, 가입하지 않은 분이 삭제를 요청하면 지우기.
