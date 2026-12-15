@@ -5,12 +5,12 @@ import { initials } from '../lib/format'
 type Variant = 'primary' | 'dark' | 'outline' | 'ghost' | 'forest' | 'danger' | 'light'
 const variants: Record<Variant, string> = {
   primary: 'bg-clay text-white hover:bg-clay-dark',
-  dark: 'bg-ink text-cream hover:bg-black',
+  dark: 'bg-night text-white hover:bg-black',
   outline: 'border border-line-strong text-ink bg-transparent hover:bg-sand',
   ghost: 'text-ink-soft hover:bg-sand',
-  forest: 'bg-forest text-white hover:brightness-110',
+  forest: 'bg-night text-white hover:bg-black',
   danger: 'border border-red-300 text-red-700 hover:bg-red-50',
-  light: 'bg-[#F4EFE6] text-forest hover:bg-white',
+  light: 'bg-coral-ink text-white font-bold hover:bg-black',
 }
 
 export function Button({ variant = 'primary', size = 'md', className = '', ...p }:
@@ -19,14 +19,14 @@ export function Button({ variant = 'primary', size = 'md', className = '', ...p 
   return (
     <button
       {...p}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-sans transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${sz} ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[14px] font-sans font-bold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${sz} ${variants[variant]} ${className}`}
     />
   )
 }
 
 export function Card({ children, className = '', tone = 'paper' }: { children: ReactNode; className?: string; tone?: 'paper' | 'sand' | 'forest' }) {
-  const t = tone === 'sand' ? 'bg-sand' : tone === 'forest' ? 'bg-forest text-[#F4EFE6]' : 'bg-paper'
-  return <div className={`rounded-[20px] p-5 ${t} ${className}`}>{children}</div>
+  const t = tone === 'sand' ? 'bg-sand' : tone === 'forest' ? 'bg-coral text-coral-ink' : 'bg-paper'
+  return <div className={`rounded-[24px] p-5 md:p-6 ${t} ${className}`}>{children}</div>
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
@@ -52,18 +52,18 @@ export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
 }
 
 export function Chip({ active, children, onClick, className = '' }: { active?: boolean; children: ReactNode; onClick?: () => void; className?: string }) {
-  const cls = `inline-flex items-center h-9 px-3.5 rounded-full text-sm transition ${active ? 'bg-clay text-white' : 'border border-line-strong text-ink-soft hover:bg-sand'} ${className}`
+  const cls = `inline-flex items-center h-9 px-3.5 rounded-full text-sm transition ${active ? 'bg-clay text-white font-bold' : 'bg-paper text-ink-soft hover:bg-clay-soft'} ${className}`
   return onClick
     ? <button type="button" onClick={onClick} className={`${cls} cursor-pointer`} aria-pressed={active}>{children}</button>
     : <span className={cls}>{children}</span>
 }
 
 export function Tag({ children, tone = 'sand' }: { children: ReactNode; tone?: 'sand' | 'clay' | 'forest' }) {
-  const t = tone === 'clay' ? 'bg-clay-soft text-clay-dark' : tone === 'forest' ? 'bg-forest-soft text-forest' : 'bg-sand text-ink-soft'
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs ${t}`}>{children}</span>
+  const t = tone === 'clay' ? 'bg-[#FFD2C4] text-coral-ink' : tone === 'forest' ? 'bg-mint text-[#14532F]' : 'bg-clay-soft text-ink-soft'
+  return <span className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-bold ${t}`}>{children}</span>
 }
 
-const bgs = ['#E9C9A8', '#D8E3D5', '#F1D3C2', '#E5DCC8', '#D9D3E6', '#F3E1B8']
+const bgs = ['#FFC9A8', '#C9C1FF', '#A9E5C4', '#FFE08A', '#F9B9CF', '#AFD3FF']
 function bgFor(name: string) {
   let h = 0
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -92,7 +92,7 @@ export function PageTitle({ children, sub, action }: { children: ReactNode; sub?
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
       <div>
-        <h1 className="m-0 font-display text-[26px] md:text-[30px] leading-tight">{children}</h1>
+        <h1 className="m-0 font-display font-extrabold text-[26px] md:text-[30px] leading-tight">{children}</h1>
         {sub && <p className="mt-1.5 text-[15px] text-muted">{sub}</p>}
       </div>
       {action}
@@ -101,7 +101,7 @@ export function PageTitle({ children, sub, action }: { children: ReactNode; sub?
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-[20px] border border-dashed border-line-strong p-8 text-center text-muted">{children}</div>
+  return <div className="rounded-[24px] border border-dashed border-line-strong p-8 text-center text-muted">{children}</div>
 }
 
 export function ErrorText({ error }: { error: unknown }) {
@@ -125,9 +125,9 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end md:items-center justify-center p-0 md:p-6" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title}
-        className="bg-cream w-full md:max-w-lg rounded-t-[24px] md:rounded-[24px] p-6 max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+        className="bg-paper w-full md:max-w-lg rounded-t-[28px] md:rounded-[28px] p-6 max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="m-0 font-display text-xl">{title}</h2>
+          <h2 className="m-0 font-display font-extrabold text-xl">{title}</h2>
           <button onClick={onClose} aria-label="닫기" className="w-11 h-11 rounded-full hover:bg-sand cursor-pointer text-xl">×</button>
         </div>
         {children}

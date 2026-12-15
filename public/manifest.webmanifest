@@ -3,7 +3,7 @@
   "short_name": "동문",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FBF6EE",
-  "theme_color": "#FBF6EE",
+  "background_color": "#F1F1F4",
+  "theme_color": "#F1F1F4",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

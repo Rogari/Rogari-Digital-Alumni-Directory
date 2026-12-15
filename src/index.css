@@ -1,29 +1,40 @@
 @import "tailwindcss";
 
+/* 3안 컬러 벤토: 회색 바탕 위에 색깔 타일. 색 이름은 예전 그대로 두고 값만 바꿨어요. */
 @theme {
-  --color-cream: #FBF6EE;
-  --color-paper: #FFFDF9;
-  --color-sand: #F3E6D3;
-  --color-line: #E6D8C4;
-  --color-line-strong: #D8C6B0;
-  --color-ink: #2B2520;
-  --color-ink-soft: #4A3F36;
-  --color-muted: #6B5B4D;
-  --color-clay: #B4532A;
-  --color-clay-dark: #9A3F1C;
-  --color-clay-soft: #FBEDE4;
-  --color-forest: #2F5D50;
-  --color-forest-soft: #E3ECE8;
-  --color-peach: #E9C9A8;
-  --font-display: "Gowun Batang", serif;
-  --font-sans: "Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --radius-card: 20px;
+  --color-cream: #F1F1F4;      /* 페이지 바탕 */
+  --color-paper: #FFFFFF;      /* 카드 */
+  --color-sand: #F6F6F9;       /* 옅은 면 */
+  --color-line: #E4E4EA;
+  --color-line-strong: #D3D3DC;
+  --color-ink: #16161D;
+  --color-ink-soft: #44444F;
+  --color-muted: #5E5E6B;
+  --color-clay: #5B4CF0;       /* 주 버튼, 선택 */
+  --color-clay-dark: #4B3FD1;  /* 링크 */
+  --color-clay-soft: #EEEBFF;
+  --color-forest: #1F7A4D;     /* 완료, 멘토 가능 */
+  --color-forest-soft: #C6EFD9;
+  --color-peach: #FFC9A8;
+  /* 벤토 타일 색 */
+  --color-coral: #FF7A59;
+  --color-coral-ink: #1A0D08;
+  --color-lilac: #DCD6FF;
+  --color-mint: #C6EFD9;
+  --color-butter: #FFE9A8;
+  --color-pink: #FDD9E5;
+  --color-night: #16161D;
+  --color-night-soft: #2A2A35;
+  --font-display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Gothic A1", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius-card: 24px;
 }
 
 @layer base {
   html, body { background: var(--color-cream); color: var(--color-ink); }
-  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+  h1, h2, h3 { letter-spacing: -0.03em; }
   a { color: var(--color-clay-dark); }
-  a:hover { color: #6E2B12; }
-  :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 8px; }
+  a:hover { color: #2F25A0; }
+  :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 10px; }
 }
