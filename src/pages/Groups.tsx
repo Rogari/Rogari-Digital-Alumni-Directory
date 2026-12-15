@@ -8,9 +8,9 @@ import { Button, Card, Empty, ErrorText, Field, Input, Modal, PageTitle, Select,
 export function Groups() {
   const me = useMe()
   const list = useAsync(async () => {
-    const gs = await groups.list()
+    const [gs, invites] = await Promise.all([groups.list(), groups.myInvites(me.id)])
     const leaders = await members.byIds(gs.map((g) => g.leader_id))
-    return { gs, leaders }
+    return { gs, leaders, invites }
   }, [])
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -25,6 +25,14 @@ export function Groups() {
   return (
     <div className="max-w-4xl mx-auto">
       <PageTitle sub="관심사가 같은 동문끼리 모여요" action={<Button onClick={() => { setOpen(true); setDone(false) }}>소모임 개설 신청</Button>}>소모임</PageTitle>
+      {(list.data?.invites.length ?? 0) > 0 && (
+        <Card tone="forest" className="mb-4 flex flex-col gap-1.5">
+          <div className="font-bold">받은 초대</div>
+          {list.data?.invites.map((i) => (
+            <Link key={i.group_id} to={`/groups/${i.group_id}`} className="text-sm">{i.groups?.name ?? '소모임'} 소모임에서 초대했어요 →</Link>
+          ))}
+        </Card>
+      )}
       {mineWaiting.length > 0 && <Card tone="sand" className="mb-4 text-sm">개설 승인을 기다리는 소모임: {mineWaiting.map((g) => g.name).join(', ')}</Card>}
       {list.loading ? <Spinner /> : active.length === 0 ? <Empty>아직 소모임이 없어요. 첫 소모임을 열어 보세요.</Empty> : (
         <div className="grid md:grid-cols-2 gap-4">

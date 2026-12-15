@@ -21,6 +21,7 @@
 | `src/pages/` | 화면 (B형 "따뜻한 커뮤니티" 디자인, 휴대폰과 PC) |
 | `supabase/migrations/0001_init.sql` | 표, 보안 규칙(RLS), 서버 함수, 사진 저장소 |
 | `supabase/migrations/0003_legal.sql` | 동의 기록, 선택 항목 보호, 교수진 게시 근거 |
+| `supabase/migrations/0005_group_invites.sql` | 소모임 초대, 가입 승인·거절, 소모임 일정 권한 |
 | `src/lib/legal.ts` | 약관 버전, 운영 주체, 보호책임자, 연락 이메일 |
 | `supabase/functions/send-roster-code/` | 명단 이메일로 인증 코드를 보내는 함수 |
 | `supabase/tests/` | 보안 규칙 시험 (`sh supabase/tests/run.sh`, PostgreSQL 16 필요) |

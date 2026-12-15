@@ -111,6 +111,8 @@ export interface CalendarEvent {
   event_rsvps?: Rsvp[]
 }
 
+export interface GroupInvite { group_id: number; member_id: string; invited_by: string | null; created_at: string }
+
 export interface GroupMember { group_id: number; member_id: string; active: boolean; joined_at?: string }
 
 export interface Group {

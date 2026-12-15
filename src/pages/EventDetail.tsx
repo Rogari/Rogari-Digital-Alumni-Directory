@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { events, members } from '../lib/api'
+import { events, groups, members } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtDateTime, fmtTime } from '../lib/format'
 import { downloadIcs } from '../lib/ics'
@@ -15,14 +15,32 @@ export function EventDetail() {
   const nav = useNavigate()
   const { data: e, loading, reload } = useAsync(() => events.get(id), [id])
   const [people, setPeople] = useState<Record<string, DirectoryEntry>>({})
+  const [groupMembers, setGroupMembers] = useState<string[] | null>(null)
+  const [leaderId, setLeaderId] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
 
-  useEffect(() => { if (e) members.byIds((e.event_rsvps ?? []).map((r) => r.member_id)).then(setPeople).catch(() => {}) }, [e])
+  useEffect(() => {
+    if (!e) return
+    let alive = true
+    ;(async () => {
+      // 소모임 일정이면 아직 답하지 않은 멤버도 보여 줘요.
+      const g = e.group_id ? await groups.get(e.group_id) : null
+      const gm = g ? (g.group_members ?? []).filter((m) => m.active).map((m) => m.member_id) : null
+      const ppl = await members.byIds([...(e.event_rsvps ?? []).map((r) => r.member_id), ...(gm ?? [])])
+      if (alive) { setGroupMembers(gm); setLeaderId(g?.leader_id ?? null); setPeople(ppl) }
+    })().catch(() => {})
+    return () => { alive = false }
+  }, [e])
   if (loading) return <Spinner />
   if (!e) return <Empty>일정을 찾지 못했어요.</Empty>
   const mine = e.event_rsvps?.find((r) => r.member_id === me.id)?.status ?? null
   const count = (s: RsvpStatus) => e.event_rsvps?.filter((r) => r.status === s).length ?? 0
-  const canEdit = e.created_by === me.id || me.role === 'admin'
+  const canEdit = e.created_by === me.id || me.role === 'admin' || (!!e.group_id && leaderId === me.id)
+  const answered = new Set(e.event_rsvps?.map((r) => r.member_id))
+  const lists: { key: string; label: string; ids: string[] }[] = [
+    ...RSVP.map((r) => ({ key: r.s, label: r.label, ids: (e.event_rsvps ?? []).filter((x) => x.status === r.s).map((x) => x.member_id) })),
+    ...(groupMembers ? [{ key: 'none', label: '아직 응답 안 함', ids: groupMembers.filter((m) => !answered.has(m)) }] : []),
+  ]
 
   async function act(fn: () => Promise<void>) {
     setError(null)
@@ -48,14 +66,20 @@ export function EventDetail() {
       </Card>
       <ErrorText error={error} />
       {e.description && <Card><p className="m-0 whitespace-pre-wrap leading-relaxed">{e.description}</p></Card>}
-      <Card>
-        <div className="font-bold mb-3">참석하는 동문 {count('yes')}명</div>
-        <div className="flex flex-wrap gap-3">
-          {e.event_rsvps?.filter((r) => r.status === 'yes').map((r) => {
-            const p = people[r.member_id]
-            return p && <Link key={r.member_id} to={`/members/${p.id}`} className="flex flex-col items-center gap-1 w-16 no-underline text-ink text-xs"><Avatar name={p.name} path={p.photo_path} size={48} />{p.name}</Link>
-          })}
-        </div>
+      <Card className="flex flex-col gap-5">
+        {lists.filter((l) => l.key === 'yes' || l.key === 'no' || l.ids.length > 0).map((l) => (
+          <section key={l.key}>
+            <h2 className="m-0 mb-3 text-base font-bold">{l.label} {l.ids.length}명</h2>
+            {l.ids.length === 0 ? <p className="m-0 text-sm text-muted">아직 없어요.</p> : (
+              <div className="flex flex-wrap gap-3">
+                {l.ids.map((uid) => {
+                  const p = people[uid]
+                  return p && <Link key={uid} to={`/members/${p.id}`} className="flex flex-col items-center gap-1 w-16 no-underline text-ink text-xs text-center"><Avatar name={p.name} path={p.photo_path} size={48} />{p.name}</Link>
+                })}
+              </div>
+            )}
+          </section>
+        ))}
       </Card>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => downloadIcs(e)}>내 캘린더에 추가</Button>
