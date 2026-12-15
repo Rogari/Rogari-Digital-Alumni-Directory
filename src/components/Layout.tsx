@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
+import { syncPush } from '../lib/notify'
 import { useMe } from '../lib/session'
 import { Avatar } from './ui'
 import { LegalFooter } from './LegalPage'
@@ -22,6 +24,7 @@ function Icon({ d }: { d: string }) {
 export function Layout() {
   const me = useMe()
   const { pathname } = useLocation()
+  useEffect(() => { void syncPush() }, [me.id])
   // 교수진 화면도 '동문 찾기' 메뉴에 속해요.
   const on = (n: (typeof nav)[number], isActive: boolean) => isActive || (!!n.also && pathname.startsWith(n.also))
   return (

@@ -6,7 +6,7 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
   AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupMember, Invite,
-  Member, MemberHistory, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
+  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RsvpStatus, Usage,
 } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -422,6 +422,33 @@ export const admin = {
   },
   async logs(): Promise<AdminLog[]> {
     return check(await sb.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(200)) as AdminLog[]
+  },
+}
+
+// ---------------------------------------------------------------------
+// 알림 (푸시 구독과 종류별 설정)
+// ---------------------------------------------------------------------
+export const notify = {
+  async prefs(uid: string): Promise<NotifyPrefs | null> {
+    return check(await sb.from('notification_prefs').select('push_types, email_types, push_consent_at').eq('member_id', uid).maybeSingle()) as NotifyPrefs | null
+  },
+  async setPrefs(uid: string, p: Pick<NotifyPrefs, 'push_types' | 'email_types'>) {
+    check(await sb.from('notification_prefs').upsert({ member_id: uid, ...p, updated_at: new Date().toISOString() }))
+  },
+  async vapidKey(): Promise<string | null> {
+    return check(await sb.rpc('vapid_public_key')) as string | null
+  },
+  async saveSubscription(s: { endpoint: string; p256dh: string; auth: string; device: string }) {
+    check(await sb.rpc('save_push_subscription', { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_device: s.device }))
+  },
+  async removeSubscription(endpoint: string) {
+    check(await sb.rpc('remove_push_subscription', { p_endpoint: endpoint }))
+  },
+  async devices(): Promise<{ id: number; endpoint: string; device: string | null; created_at: string }[]> {
+    return check(await sb.from('push_subscriptions').select('id, endpoint, device, created_at').order('created_at', { ascending: false })) as { id: number; endpoint: string; device: string | null; created_at: string }[]
+  },
+  async test() {
+    check(await sb.rpc('notify_test'))
   },
 }
 
