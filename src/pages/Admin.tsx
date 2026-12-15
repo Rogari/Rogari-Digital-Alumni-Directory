@@ -190,7 +190,7 @@ function Roster() {
           <div className="flex flex-col gap-3">
             <p className="m-0 text-ink-soft">{invite.who}님에게 카카오톡으로 보내 주세요. 이 코드는 지금 한 번만 보여요. 1회용이고 7일 뒤 만료돼요.</p>
             <div className="font-mono text-3xl text-center tracking-widest bg-paper rounded-2xl py-5 select-all">{invite.code}</div>
-            <Button onClick={() => navigator.clipboard?.writeText(`우리 AI대학원 동문 사이트 초대 코드: ${invite.code}\n${window.location.origin}${import.meta.env.BASE_URL}\n로그인 후 '초대 코드 입력'에 넣어 주세요. (7일 안에 1회 사용)`)}>안내 문구와 함께 복사</Button>
+            <Button onClick={() => navigator.clipboard?.writeText(`인공지능학과 동문 사이트 초대 코드: ${invite.code}\n${window.location.origin}${import.meta.env.BASE_URL}\n로그인 후 '초대 코드 입력'에 넣어 주세요. (7일 안에 1회 사용)`)}>안내 문구와 함께 복사</Button>
           </div>
         )}
       </Modal>

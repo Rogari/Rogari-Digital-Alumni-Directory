@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     const { facultyId } = await req.json()
     if (!Number.isInteger(facultyId)) return json({ error: '교수님을 골라 주세요' }, 400)
 
-    const site = Deno.env.get('SITE_NAME') ?? '우리 AI대학원 동문'
+    const site = Deno.env.get('SITE_NAME') ?? '인공지능학과 동문'
     const siteUrl = Deno.env.get('SITE_URL')
     if (!siteUrl) return json({ error: 'SITE_URL 비밀값을 먼저 넣어 주세요(docs/SETUP.md 4번)' }, 500)
 

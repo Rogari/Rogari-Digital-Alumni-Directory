@@ -24,8 +24,9 @@ export function Login() {
     <div className="min-h-dvh bg-cream flex flex-col md:flex-row">
       <div className="bg-night text-white m-3 md:m-4 rounded-[28px] md:flex-[1_1_45%] px-6 py-9 md:p-14 flex flex-col justify-end">
         <div className="max-w-[460px]">
+          <div className="inline-flex bg-white rounded-[18px] px-4 py-3 mb-6"><img src={`${import.meta.env.BASE_URL}deu-logo.png`} alt="동의대학교 DONG-EUI UNIVERSITY" width={200} height={64} className="h-12 md:h-14 w-auto" /></div>
           <div aria-hidden="true" className="flex gap-2"><span className="w-12 h-12 rounded-[14px] bg-clay flex items-center justify-center font-extrabold">AI</span><span className="w-12 h-12 rounded-full bg-coral" /><span className="w-12 h-12 rounded-[14px] bg-mint" /><span className="w-12 h-12 rounded-full bg-butter" /></div>
-          <p className="mt-5 text-sm text-[#B9B4FF] font-bold">AI대학원 동문 커뮤니티</p>
+          <p className="mt-5 text-sm text-[#B9B4FF] font-bold">인공지능학과 동문 커뮤니티</p>
           <h1 className="mt-2 font-extrabold text-[32px] md:text-[44px] leading-snug">다시 만나서<br />반가워요</h1>
           <p className="mt-3 text-[15px] text-[#C9C9D6] leading-relaxed">명단에 있는 동문만 들어올 수 있어요. 처음이면 로그인한 뒤 본인 확인을 한 번 거쳐요.</p>
         </div>
