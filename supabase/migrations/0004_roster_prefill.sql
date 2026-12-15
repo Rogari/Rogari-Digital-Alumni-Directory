@@ -92,3 +92,8 @@ create policy photos_obj_delete on storage.objects for delete to authenticated
       or ((storage.foldername(name))[1] = 'import' and public.owns_import_photo(name))
     )
   );
+
+-- 처리방침에 정리본 안내를 더했으므로 버전을 올립니다. 화면 src/lib/legal.ts 의 TERMS_VERSION 과 같아야 해요.
+-- 기존 회원은 다음 접속 때 한 번 다시 동의해요.
+create or replace function public.current_terms_version() returns text
+language sql immutable as $$ select '2026-12-15.2'::text $$;

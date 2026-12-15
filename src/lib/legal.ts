@@ -6,7 +6,7 @@ import type { ConsentChoice } from './types'
 // supabase 의 current_terms_version() 도 같은 값으로 바꿔 주세요.
 // 버전이 바뀌면 모든 회원이 다음 접속 때 다시 동의해요.
 // =====================================================================
-export const TERMS_VERSION = '2026-12-15'
+export const TERMS_VERSION = '2026-12-15.2'
 export const EFFECTIVE_DATE = '2026년 12월 15일'
 
 const env = import.meta.env
