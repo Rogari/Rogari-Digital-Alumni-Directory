@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     const row = (data as { code: string; email: string }[])[0]
 
     // 3) Gmail(SSL 465 포트)로 보냅니다. Edge Function은 25, 587 포트를 막아 둡니다.
-    const site = Deno.env.get('SITE_NAME') ?? '우리 AI대학원 동문'
+    const site = Deno.env.get('SITE_NAME') ?? '인공지능학과 동문'
     const transport = nodemailer.createTransport({
       host: 'smtp.gmail.com', port: 465, secure: true,
       auth: { user: Deno.env.get('GMAIL_USER'), pass: Deno.env.get('GMAIL_APP_PASSWORD') },

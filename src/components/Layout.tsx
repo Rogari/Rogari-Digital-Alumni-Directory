@@ -29,8 +29,8 @@ export function Layout() {
       <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2.5 font-extrabold text-[17px] md:text-[19px] text-ink hover:text-ink no-underline tracking-tight">
-            <span aria-hidden="true" className="w-9 h-9 rounded-[11px] bg-clay text-white flex items-center justify-center text-[14px] font-extrabold">AI</span>
-            우리 AI대학원 동문
+            <img src={`${import.meta.env.BASE_URL}deu-emblem.png`} alt="동의대학교" width={36} height={37} className="w-9 h-9 object-contain" />
+            인공지능학과 동문
           </Link>
           <nav className="hidden md:flex mx-auto gap-1 p-1.5 bg-paper rounded-full text-[15px]" aria-label="주 메뉴">
             {nav.map((n) => (

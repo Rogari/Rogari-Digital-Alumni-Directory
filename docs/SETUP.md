@@ -49,7 +49,7 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 1. 사이트용 Gmail 계정에서 [2단계 인증](https://myaccount.google.com/security)을 켜고 [앱 비밀번호](https://myaccount.google.com/apppasswords)를 만듭니다(16자리).
 2. **Authentication → Emails → SMTP Settings** 에서 Custom SMTP 를 켭니다.
    - Host `smtp.gmail.com`, Port `465`, Username 은 Gmail 주소, Password 는 앱 비밀번호
-   - Sender email 은 같은 Gmail 주소, Sender name 은 `우리 AI대학원 동문`
+   - Sender email 은 같은 Gmail 주소, Sender name 은 `인공지능학과 동문`
 3. **Authentication → Rate Limits** 에서 시간당 메일 수를 `100` 정도로 올립니다(Gmail 은 하루 500통까지 무료).
 
 ### 3-3. 메일에 6자리 코드가 보이게 하기
@@ -76,7 +76,7 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 1. **Edge Functions → Secrets** 에 세 개를 추가합니다.
    - `GMAIL_USER` 사이트용 Gmail 주소
    - `GMAIL_APP_PASSWORD` 3-2 에서 만든 앱 비밀번호
-   - `SITE_NAME` `우리 AI대학원 동문`
+   - `SITE_NAME` `인공지능학과 동문`
 2. **Edge Functions → Deploy a new function → Via Editor**, 이름을 정확히 `send-roster-code` 로 하고 `supabase/functions/send-roster-code/index.ts` 내용을 붙여 넣어 배포합니다.
    - 터미널을 쓴다면: `npx supabase login` → `npx supabase link --project-ref <프로젝트ID>` → `npx supabase functions deploy send-roster-code`
 
