@@ -211,7 +211,7 @@ export const members = {
     const rows = check(await sb.rpc('my_prefill')) as RosterPrefill[]
     return rows[0] ?? null
   },
-  /** 아직 가입하지 않은 같은 기수 동문 (이름·기수·사진만) */
+  /** 아직 가입하지 않은 동문 (이름·기수·사진만) */
   async rosterPreview(): Promise<RosterPreview[]> {
     return check(await sb.rpc('roster_preview')) as RosterPreview[]
   },
