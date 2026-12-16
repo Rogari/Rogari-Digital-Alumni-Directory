@@ -1,5 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// 글꼴은 사이트에 직접 올려요 (font-display: swap). DESIGN.md 3절
+import '@fontsource/noto-sans-kr/400.css'
+import '@fontsource/noto-sans-kr/700.css'
+import '@fontsource/ibm-plex-sans-kr/700.css'
 import './index.css'
 import App from './App.tsx'
 

@@ -57,7 +57,7 @@ export function PostDetail() {
     <div className="max-w-3xl mx-auto flex flex-col gap-4">
       <Link to={p.group_id ? `/groups/${p.group_id}` : '/board'}>← {p.group_id ? group.data?.name ?? '소모임' : '이야기'}로</Link>
       <Card className="p-6 md:p-8">
-        <div className="flex gap-1.5 mb-2">{p.pinned && <Tag tone="clay">고정</Tag>}<Tag tone={p.board === 'notice' ? 'clay' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>{p.hidden && <Tag>신고로 숨김</Tag>}</div>
+        <div className="flex gap-1.5 mb-2">{p.pinned && <Tag tone="coral">고정</Tag>}<Tag tone={p.board === 'notice' || p.board === 'family' ? 'coral' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>{p.hidden && <Tag>신고로 숨김</Tag>}</div>
         <h1 className="m-0 font-display text-[26px] leading-snug">{p.title}</h1>
         <div className="flex items-center gap-2.5 mt-3 text-sm text-muted">
           <Avatar name={author?.name ?? '?'} path={author?.photo_path} size={32} />
@@ -69,7 +69,7 @@ export function PostDetail() {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4">
             {sorted.map((ph) => photos[ph.thumb_path] && (
               <button key={ph.id} onClick={() => openFull(ph.path)} className="cursor-pointer p-0 border-0 bg-transparent" aria-label="사진 크게 보기">
-                <img src={photos[ph.thumb_path]} alt="" className="w-full aspect-square object-cover rounded-xl" />
+                <img src={photos[ph.thumb_path]} alt="" className="w-full aspect-square object-cover rounded-[12px]" />
               </button>
             ))}
           </div>
@@ -126,7 +126,7 @@ export function PostDetail() {
 
       {viewer && (
         <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onClick={() => setViewer(null)}>
-          <img src={viewer} alt="" className="max-w-full max-h-full rounded-lg" />
+          <img src={viewer} alt="" className="max-w-full max-h-full rounded-[6px]" />
           <button aria-label="닫기" className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/20 text-white text-2xl cursor-pointer">×</button>
         </div>
       )}

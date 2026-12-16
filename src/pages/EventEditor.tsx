@@ -67,7 +67,7 @@ export function EventEditor() {
         <ErrorText error={error} />
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => nav(-1)}>취소</Button>
-          <Button variant="dark" className="flex-1" disabled={busy || !title.trim() || !start} onClick={submit}>저장</Button>
+          <Button className="flex-1" disabled={busy || !title.trim() || !start} onClick={submit}>저장</Button>
         </div>
       </Card>
     </div>

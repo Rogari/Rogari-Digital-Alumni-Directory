@@ -26,7 +26,7 @@ export function Groups() {
     <div className="max-w-4xl mx-auto">
       <PageTitle sub="관심사가 같은 동문끼리 모여요" action={<Button onClick={() => { setOpen(true); setDone(false) }}>소모임 개설 신청</Button>}>소모임</PageTitle>
       {(list.data?.invites.length ?? 0) > 0 && (
-        <Card tone="forest" className="mb-4 flex flex-col gap-1.5">
+        <Card tone="sand" className="mb-4 flex flex-col gap-1.5">
           <div className="font-bold">받은 초대</div>
           {list.data?.invites.map((i) => (
             <Link key={i.group_id} to={`/groups/${i.group_id}`} className="text-sm">{i.groups?.name ?? '소모임'} 소모임에서 초대했어요 →</Link>
@@ -41,7 +41,7 @@ export function Groups() {
             const mine = g.group_members?.find((m) => m.member_id === me.id)
             return (
               <Link key={g.id} to={`/groups/${g.id}`} className="no-underline text-ink">
-                <Card className="h-full flex flex-col gap-2 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition">
+                <Card className="h-full flex flex-col gap-2 transition">
                   <div className="flex items-center gap-2">
                     <h2 className="m-0 font-display text-xl flex-1">{g.name}</h2>
                     {mine?.active && <Tag tone="forest">가입함</Tag>}

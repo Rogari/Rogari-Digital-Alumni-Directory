@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { notify } from '../lib/api'
 import { useMe } from '../lib/session'
 import { DEFAULT_EMAIL, DEFAULT_PUSH, NOTIFY_TYPES, disablePush, enablePush, pushState, type PushState } from '../lib/notify'
-import { Button, Card, ErrorText, useAsync } from './ui'
+import { Button, Card, ErrorText, Switch, useAsync } from './ui'
 
 const STATE_TEXT: Record<PushState, string> = {
   on: '이 기기에서 알림을 받고 있어요.',
@@ -75,18 +75,18 @@ export function NotificationSettings() {
           <tbody>
             {types.map((x) => (
               <tr key={x.t} className="border-t border-line">
-                <td className="py-2">{x.label}{x.admin && <span className="ml-1.5 text-xs text-clay-dark">관리자</span>}</td>
-                <td className="text-center"><input type="checkbox" aria-label={`${x.label} 푸시`} className="w-5 h-5 accent-forest" disabled={busy || prefs.loading}
-                  checked={push.includes(x.t)} onChange={(e) => toggle('push', x.t, e.target.checked)} /></td>
-                <td className="text-center"><input type="checkbox" aria-label={`${x.label} 이메일`} className="w-5 h-5 accent-forest" disabled={busy || prefs.loading}
-                  checked={email.includes(x.t)} onChange={(e) => toggle('email', x.t, e.target.checked)} /></td>
+                <td className="py-2.5">{x.label}{x.admin && <span className="ml-1.5 text-xs text-clay-dark">관리자</span>}</td>
+                <td className="text-center"><span className="inline-flex"><Switch label={`${x.label} 푸시`} disabled={busy || prefs.loading}
+                  checked={push.includes(x.t)} onChange={(on) => toggle('push', x.t, on)} /></span></td>
+                <td className="text-center"><span className="inline-flex"><Switch label={`${x.label} 이메일`} disabled={busy || prefs.loading}
+                  checked={email.includes(x.t)} onChange={(on) => toggle('email', x.t, on)} /></span></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <ErrorText error={error ?? prefs.error} />
-      {msg && <p className="m-0 text-sm text-forest" role="status">{msg}</p>}
+      {msg && <p className="m-0 text-sm text-ink-soft" role="status">{msg}</p>}
     </Card>
   )
 }

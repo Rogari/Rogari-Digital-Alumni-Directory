@@ -50,15 +50,15 @@ export function EventDetail() {
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-4">
       <Link to={e.group_id ? `/groups/${e.group_id}` : '/calendar'}>← 일정으로</Link>
-      <Card tone="forest" className="p-6 md:p-8">
+      <Card tone="night" className="p-6 md:p-8">
         <div className="flex gap-1.5">{e.cohort && <Tag>{e.cohort}기 대상</Tag>}{e.group_id && <Tag>소모임 일정</Tag>}</div>
-        <h1 className="m-0 mt-2 font-display font-extrabold text-[28px]">{e.title}</h1>
+        <h1 className="m-0 mt-2 font-display font-bold text-[30px]">{e.title}</h1>
         <p className="mt-2 mb-0">{fmtDateTime(e.starts_at)}{e.ends_at ? ` ~ ${fmtTime(e.ends_at)}` : ''}</p>
         {e.location && <p className="mt-1 mb-0">{e.location}</p>}
         <div className="grid grid-cols-3 gap-2 mt-5">
           {RSVP.map((r) => (
             <button key={r.s} onClick={() => act(() => events.rsvp(e.id, me.id, mine === r.s ? null : r.s))} aria-pressed={mine === r.s}
-              className={`h-12 rounded-[14px] cursor-pointer text-[15px] font-bold ${mine === r.s ? 'bg-coral-ink text-white' : 'bg-white/35 text-coral-ink hover:bg-white/60'}`}>
+              className={`h-12 rounded-[12px] cursor-pointer text-[15px] font-bold ${mine === r.s ? 'bg-paper text-ink' : 'bg-night-soft text-white hover:bg-paper/20'}`}>
               {r.label} {count(r.s)}
             </button>
           ))}

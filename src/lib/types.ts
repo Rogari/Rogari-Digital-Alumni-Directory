@@ -48,6 +48,10 @@ export interface DirectoryEntry {
   links: Link[] | null
   email: string | null
   phone: string | null
+  /** 그 값이 나에게 보일 때만 오는 공개 범위 (0008). 적용 전이면 비어 있어요. */
+  company_scope?: Visibility | null
+  email_scope?: Visibility | null
+  phone_scope?: Visibility | null
 }
 
 export interface Privacy {

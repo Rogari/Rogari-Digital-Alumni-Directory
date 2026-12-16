@@ -26,7 +26,7 @@ export function AdminFaculty() {
         <Button onClick={() => setEditing('new')}>교수진 추가</Button>
       </Card>
       <ErrorText error={list.error} />
-      {msg && (msg.ok ? <p className="m-0 text-sm text-forest bg-forest-soft rounded-xl px-3 py-2">{msg.text}</p> : <ErrorText error={msg.text} />)}
+      {msg && (msg.ok ? <p className="m-0 text-sm text-forest bg-forest-soft rounded-[12px] px-3 py-2">{msg.text}</p> : <ErrorText error={msg.text} />)}
       {list.loading ? <Spinner /> : !list.data?.length ? <Empty>아직 등록된 교수진이 없어요.</Empty> : (
         <div className="flex flex-col gap-2">
           {list.data.map((f) => (
@@ -150,7 +150,7 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
         <p className="m-0 text-xs text-muted">동의 메일은 위 이메일로 가요. 교수님이 동의하신 뒤에만 승인된 동문에게 보이고, 동의 뒤에 내용을 고치면 다시 동의 메일을 보내야 해요. 거절·철회하시면 이 정보를 지워 주세요.</p>
         <ErrorText error={error} />
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="dark" disabled={busy || !f.name.trim()}>{initial ? '저장' : '추가'}</Button>
+          <Button disabled={busy || !f.name.trim()}>{initial ? '저장' : '추가'}</Button>
           <Button type="button" variant="ghost" onClick={cancel}>취소</Button>
           <span className="flex-1" />
           {initial && (confirmDelete
@@ -164,10 +164,10 @@ function FacultyForm({ initial, onClose, onSaved }: { initial: Faculty | null; o
 
 const BADGE: Record<Faculty['consent_status'], [string, string]> = {
   pending: ['동의 전', 'bg-sand text-ink-soft'],
-  requested: ['메일 보냄', 'bg-butter text-ink'],
-  agreed: ['동의함 · 게시 중', 'bg-mint text-[#14532F]'],
-  declined: ['거절 · 지워 주세요', 'bg-[#FFD2C4] text-coral-ink'],
-  withdrawn: ['철회 · 지워 주세요', 'bg-[#FFD2C4] text-coral-ink'],
+  requested: ['메일 보냄', 'bg-sand text-ink'],
+  agreed: ['동의함 · 게시 중', 'bg-forest-soft text-forest'],
+  declined: ['거절 · 지워 주세요', 'bg-peach text-coral-ink'],
+  withdrawn: ['철회 · 지워 주세요', 'bg-peach text-coral-ink'],
 }
 
 function ConsentBadge({ f }: { f: Faculty }) {

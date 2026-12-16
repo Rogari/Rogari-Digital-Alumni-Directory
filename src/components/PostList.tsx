@@ -19,11 +19,11 @@ export function PostList({ posts, showBoard = true }: { posts: Post[]; showBoard
         const thumb = p.post_photos?.[0]?.thumb_path
         return (
           <Link key={p.id} to={`/posts/${p.id}`} className="no-underline text-ink">
-            <article className="bg-paper rounded-[24px] p-4 md:p-5 flex gap-4 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition">
+            <article className="bg-paper rounded-[16px] p-4 md:p-5 flex gap-4 transition">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  {p.pinned && <Tag tone="clay">고정</Tag>}
-                  {showBoard && <Tag tone={p.board === 'notice' ? 'clay' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>}
+                  {p.pinned && <Tag tone="coral">고정</Tag>}
+                  {showBoard && <Tag tone={p.board === 'notice' || p.board === 'family' ? 'coral' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>}
                   {p.hidden && <Tag>숨김</Tag>}
                 </div>
                 <h3 className="m-0 text-[17px] font-bold truncate">{p.title}</h3>
@@ -32,7 +32,7 @@ export function PostList({ posts, showBoard = true }: { posts: Post[]; showBoard
                   {(p.author_id && authors[p.author_id]?.name) || '탈퇴한 동문'} · {fmtAgo(p.created_at)} · 댓글 {p.comment_count ?? 0}
                 </div>
               </div>
-              {thumb && thumbs[thumb] && <img src={thumbs[thumb]} alt="" className="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover shrink-0" />}
+              {thumb && thumbs[thumb] && <img src={thumbs[thumb]} alt="" className="w-20 h-20 md:w-24 md:h-24 rounded-[12px] object-cover shrink-0" />}
             </article>
           </Link>
         )

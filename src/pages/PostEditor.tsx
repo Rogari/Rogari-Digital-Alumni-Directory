@@ -83,7 +83,7 @@ export function PostEditor() {
           {existingCount > 0 && <p className="text-xs text-muted mt-1">이미 붙은 사진 {existingCount}장</p>}
           <div className="mt-2"><PhotoPicker files={files} onChange={setFiles} max={MAX_PHOTOS - existingCount} /></div>
         </div>
-        <p className="m-0 text-xs text-muted leading-relaxed bg-sand rounded-xl px-3 py-2">
+        <p className="m-0 text-xs text-muted leading-relaxed bg-sand rounded-[12px] px-3 py-2">
           올리기 전에 확인해 주세요. 사진에 얼굴이 나온 동문에게는 올려도 되는지 먼저 물어봐 주세요. 다른 사람이 만든 글, 사진, 자료는 허락받은 것만 올려 주세요.
           다른 사람의 연락처 같은 개인정보나 명예를 해치는 내용은 신고되면 가려질 수 있고, 책임은 올린 사람에게 있어요. <a href="#/terms" target="_blank" rel="noopener">이용약관</a>
         </p>
@@ -92,7 +92,7 @@ export function PostEditor() {
         {progress && <p className="text-sm text-muted" role="status">{progress}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => nav(-1)}>취소</Button>
-          <Button variant="dark" className="flex-1" disabled={busy || !title.trim()} onClick={submit}>{editId ? '저장' : '올리기'}</Button>
+          <Button className="flex-1" disabled={busy || !title.trim()} onClick={submit}>{editId ? '저장' : '올리기'}</Button>
         </div>
       </Card>
     </div>

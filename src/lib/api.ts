@@ -188,11 +188,12 @@ export const members = {
     if (f.cohort) q = q.eq('cohort', f.cohort)
     if (f.mentor) q = q.eq('mentor', true)
     if (f.field) q = q.contains('fields', [f.field])
-    if (f.q) {
-      const s = f.q.replace(/[%,()]/g, ' ').trim()
-      if (s) q = q.or(`name.ilike.%${s}%,company.ilike.%${s}%,title.ilike.%${s}%`)
-    }
-    return check(await q.limit(500)) as DirectoryEntry[]
+    const rows = check(await q.limit(500)) as DirectoryEntry[]
+    // 검색어는 이름·회사·직함·연구 분야에서 찾아요. 명부가 작아서 받은 뒤 걸러요(공개 범위를 넘은 값은 처음부터 안 와요).
+    const s = (f.q ?? '').replace(/\s/g, '').toLowerCase()
+    if (!s) return rows
+    const hit = (v: string | null | undefined) => !!v && v.replace(/\s/g, '').toLowerCase().includes(s)
+    return rows.filter((m) => hit(m.name) || hit(m.company) || hit(m.title) || m.fields.some(hit))
   },
   async recent(limit = 6): Promise<DirectoryEntry[]> {
     return check(await sb.from('directory').select('*').order('updated_at', { ascending: false }).limit(limit)) as DirectoryEntry[]

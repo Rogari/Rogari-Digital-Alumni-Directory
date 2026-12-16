@@ -20,7 +20,7 @@ export function FacultyList() {
         <div className="grid gap-3 md:grid-cols-2">
           {list.map((f) => (
             <Link key={f.id} to={`/faculty/${f.id}`} className="no-underline text-ink">
-              <article className="bg-paper rounded-[24px] p-4 md:p-5 flex items-center gap-4 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(22,22,29,0.08)] transition h-full">
+              <article className="bg-paper rounded-[16px] p-4 md:p-5 flex items-center gap-4 transition h-full">
                 <Avatar name={f.name} path={f.photo_path} size={60} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

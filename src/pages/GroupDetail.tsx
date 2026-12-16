@@ -60,9 +60,9 @@ export function GroupDetail() {
         </div>
       </Card>
       {myInvite && !mine?.active && (
-        <Card tone="forest" className="flex items-center gap-3 flex-wrap">
+        <Card tone="sand" className="flex items-center gap-3 flex-wrap">
           <span className="flex-1 font-bold">{myInvite.invited_by ? name(myInvite.invited_by) : '모임장'}님이 이 소모임에 초대했어요.</span>
-          <Button variant="dark" size="sm" onClick={() => act(() => groups.respondInvite(id, true))}>수락하고 가입</Button>
+          <Button size="sm" onClick={() => act(() => groups.respondInvite(id, true))}>수락하고 가입</Button>
           <Button variant="ghost" size="sm" onClick={() => act(() => groups.respondInvite(id, false))}>거절</Button>
         </Card>
       )}
