@@ -1,3 +1,5 @@
+import { DEGREE_LABEL, type Degree, type Program } from './types'
+
 const tz = 'Asia/Seoul'
 
 export function fmtDate(iso: string) {
@@ -39,4 +41,15 @@ export function initials(name: string) {
 export function maskEmail(e: string) {
   const [u, d] = e.split('@')
   return `${u.slice(0, 1)}***@${d}`
+}
+
+/** "석사 2기 · 박사 4기". 과정 정보가 없으면 "2기". */
+export function fmtPrograms(programs: Program[] | null | undefined, cohort: number | null) {
+  if (!programs?.length) return cohort ? `${cohort}기` : ''
+  return programs.map((p) => `${DEGREE_LABEL[p.degree]} ${p.cohort}기`).join(' · ')
+}
+/** 기수·학위 거르기. 기수와 학위를 같이 고르면 그 기수의 그 학위만 (예: 4기 박사). */
+export function matchProgram(programs: Program[] | null | undefined, cohort: number | null, f: { cohort?: number; degree?: Degree }) {
+  const list = programs?.length ? programs : cohort ? [{ cohort, degree: 'master' as Degree }] : []
+  return list.some((p) => (!f.cohort || p.cohort === f.cohort) && (!f.degree || p.degree === f.degree))
 }

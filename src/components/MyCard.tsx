@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import type { Member, Privacy, Visibility } from '../lib/types'
+import type { Member, Privacy, Program, Visibility } from '../lib/types'
+import { fmtPrograms } from '../lib/format'
 import { Button, Modal, Tag } from './ui'
 
 const SCOPE: Record<Visibility, string> = { all: '전체 동문 공개', cohort: '같은 기수', private: '' }
@@ -14,7 +15,7 @@ export function profileUrl(id: string) {
  * 내 명함 (DESIGN.md 4.1, 결정 3B): QR에는 회원 전용 프로필 링크만 담아요.
  * 연락처 파일(vCard)은 담지 않아요. 상대가 링크를 열면 내 공개 범위대로만 보여요.
  */
-export function MyCard({ me, privacy, open, onClose }: { me: Member; privacy: Privacy | null; open: boolean; onClose: () => void }) {
+export function MyCard({ me, programs, privacy, open, onClose }: { me: Member; programs?: Program[] | null; privacy: Privacy | null; open: boolean; onClose: () => void }) {
   const url = profileUrl(me.id)
   const [qr, setQr] = useState('')
   const [copied, setCopied] = useState(false)
@@ -35,7 +36,7 @@ export function MyCard({ me, privacy, open, onClose }: { me: Member; privacy: Pr
       <div className="flex flex-col gap-4">
         <div className="bg-night text-white rounded-[16px] p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3 text-sm text-night-muted">
-            <span>인공지능학과 동문</span><span>{me.cohort}기</span>
+            <span>인공지능학과 동문</span><span>{fmtPrograms(programs, me.cohort)}</span>
           </div>
           <div>
             <div className="font-display font-bold text-[23px]">{me.name}</div>

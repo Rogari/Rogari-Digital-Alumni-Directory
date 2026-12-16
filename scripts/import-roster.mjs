@@ -25,6 +25,10 @@ const MERGE = { 'c6-138': 'c1-003', 'c4-074': 'c1-013', 'c5-105': 'c2-022', 'c6-
 const NO_EMAIL = new Set(['c7-146', 'c7-184', ...no_email])
 
 const byId = Object.fromEntries(people.map((p) => [p.id, p]))
+// 석사·박사: 과정에 '박사'가 있거나 학번 5~6번째 자리가 65 (0009 enrollments)
+const degreeOf = (p) => (/박사/.test(p.program ?? '') || /^\d{4}65/.test(p.student_id ?? '') ? 'phd' : 'master')
+// 두 번째 기수의 과정. 자료에 과정이 없으면 석사 뒤 다시 들어온 것으로 보고 박사로 넣고 확인 필요 표시를 남겨요.
+const laterDegree = (p) => (p.program || /^\d{4}6[15]/.test(p.student_id ?? '') ? degreeOf(p) : 'phd')
 const rows = people.filter((p) => !MERGE[p.id]).map((p) => {
   const others = Object.entries(MERGE).filter(([, to]) => to === p.id).map(([from]) => byId[from])
   let source = `${p.cohort}기 자기소개 PPT, 슬라이드 ${p.slides.join(',')}`
@@ -38,6 +42,11 @@ const rows = people.filter((p) => !MERGE[p.id]).map((p) => {
       career: p.career ? p.career.slice(0, 4000) : null, bio: p.bio ? p.bio.slice(0, 4000) : null, links: p.links || [],
     },
     photo: p.photo ? join(dir, p.photo) : null,
+    programs: [
+      { cohort: p.cohort, degree: degreeOf(p), student_id: p.student_id || null, note: null },
+      ...others.map((o) => ({ cohort: o.cohort, degree: laterDegree(o), student_id: o.student_id || null,
+        note: o.program && !/확인/.test(o.program) ? null : '자기소개 자료로 추정, 확인 필요' })),
+    ],
   }
 })
 
@@ -52,6 +61,7 @@ let made = 0, skipped = 0
 
 for (const r of rows) {
   let { data: found } = await sb.from('roster').select('id').eq('cohort', r.roster.cohort).eq('name', r.roster.name).maybeSingle()
+  const fresh = !found   // 이번에 새로 넣은 명단 줄일 때만 첫 과정의 학위를 맞춰요(관리자가 고친 값은 그대로)
   if (!found) {
     const res = await sb.from('roster').insert(r.roster).select('id').single()
     if (res.error && /duplicate key/.test(res.error.message)) {
@@ -61,6 +71,15 @@ for (const r of rows) {
       found = again.data
     } else if (res.error) throw res.error
     else found = res.data
+  }
+  // 과정: 명단 줄을 넣으면 첫 기수 석사 한 줄이 자동으로 생겨요. 학위를 맞추고 두 번째 기수를 더해요.
+  for (const g of r.programs) {
+    const { data: ex } = await sb.from('enrollments').select('id').eq('roster_id', found.id).eq('cohort', g.cohort).maybeSingle()
+    if (ex && !fresh) continue
+    const res = ex
+      ? await sb.from('enrollments').update({ degree: g.degree, student_id: g.student_id }).eq('id', ex.id)
+      : await sb.from('enrollments').insert({ roster_id: found.id, ...g })
+    if (res.error) throw res.error
   }
   const { data: has } = await sb.from('roster_prefill').select('roster_id').eq('roster_id', found.id).maybeSingle()
   if (has) { skipped++; continue }

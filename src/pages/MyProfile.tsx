@@ -4,7 +4,7 @@ import { auth, members, signup, storage, type ProfilePatch } from '../lib/api'
 import { TERMS_VERSION } from '../lib/legal'
 import { resizeProfile, newFileName } from '../lib/image'
 import { useSession, useMe } from '../lib/session'
-import { fmtAgo, fmtDateTime } from '../lib/format'
+import { fmtAgo, fmtDateTime, fmtPrograms } from '../lib/format'
 import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, type Visibility } from '../lib/types'
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
@@ -57,6 +57,7 @@ export function MyProfile() {
   const [params, setParams] = useSearchParams()
   const [cardOpen, setCardOpen] = useState(() => params.get('card') === '1')
   const opt = me.optional_consent
+  const programs = useAsync(() => members.myPrograms(me.id), [me.id])
   const consents = useAsync(() => signup.consents(), [me.consent_version, me.optional_consent])
   const setOptional = (on: boolean) => run(async () => {
     await signup.consent(TERMS_VERSION, { terms: true, privacy: true, age14: true, optional: on })
@@ -115,12 +116,12 @@ export function MyProfile() {
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-4">
       <PageTitle sub="항목 옆에서 누구에게 보일지 고를 수 있어요." action={<div className="flex gap-2"><Button size="sm" onClick={() => setCardOpen(true)}>내 명함</Button><Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>변경 이력</Button></div>}>내 프로필</PageTitle>
-      <MyCard me={me} privacy={privacy} open={cardOpen} onClose={() => { setCardOpen(false); if (params.has('card')) setParams({}, { replace: true }) }} />
+      <MyCard me={me} programs={programs.data} privacy={privacy} open={cardOpen} onClose={() => { setCardOpen(false); if (params.has('card')) setParams({}, { replace: true }) }} />
 
       <Card className="flex items-center gap-5">
         <Avatar name={me.name} path={me.photo_path} size={96} />
         <div className="flex flex-col gap-2">
-          <div className="font-display text-2xl">{me.name} <span className="text-base text-muted font-sans">{me.cohort}기</span></div>
+          <div className="font-display text-2xl">{me.name} <span className="text-base text-muted font-sans">{fmtPrograms(programs.data, me.cohort)}</span></div>
           {opt && <label className="inline-flex">
             <span className="sr-only">프로필 사진 올리기</span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />

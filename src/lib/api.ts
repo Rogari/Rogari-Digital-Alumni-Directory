@@ -7,6 +7,7 @@ import { createClient, type Session } from '@supabase/supabase-js'
 import type {
   AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupInvite, GroupMember, Invite,
   Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RosterPreview, RsvpStatus, Usage,
+  Degree, Enrollment, Program,
 } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -92,8 +93,8 @@ export const signup = {
     return check(await sb.from('consent_log').select('id, version, terms, privacy, age14, optional_profile, agreed_at')
       .order('agreed_at', { ascending: false }).limit(20)) as ConsentRecord[]
   },
-  async submit(name: string, cohort: number, consent: boolean) {
-    check(await sb.rpc('submit_signup', { p_name: name, p_cohort: cohort, p_consent: consent }))
+  async submit(name: string, cohort: number, consent: boolean, degree: Degree = 'master') {
+    check(await sb.rpc('submit_signup', { p_name: name, p_cohort: cohort, p_consent: consent, p_degree: degree }))
   },
   /** 명단 이메일로 6자리 코드를 보냅니다. 가려진 이메일 주소를 돌려줍니다. */
   async sendRosterCode(name: string, cohort: number): Promise<string> {
@@ -185,7 +186,7 @@ export const members = {
   },
   async directory(f: { cohort?: number; q?: string; field?: string; mentor?: boolean } = {}): Promise<DirectoryEntry[]> {
     let q = sb.from('directory').select('*').order('cohort').order('name')
-    if (f.cohort) q = q.eq('cohort', f.cohort)
+    if (f.cohort) q = q.contains('cohorts', [f.cohort])   // 석사 2기·박사 4기면 2기와 4기 탭 모두에
     if (f.mentor) q = q.eq('mentor', true)
     if (f.field) q = q.contains('fields', [f.field])
     const rows = check(await q.limit(500)) as DirectoryEntry[]
@@ -206,6 +207,11 @@ export const members = {
     if (!uniq.length) return {}
     const rows = check(await sb.from('directory').select('id,name,cohort,photo_path').in('id', uniq)) as DirectoryEntry[]
     return Object.fromEntries(rows.map((r) => [r.id, r]))
+  },
+  /** 내 과정 (석사·박사, 기수). 0009 적용 전이면 빈 목록 */
+  async myPrograms(uid: string): Promise<Program[]> {
+    const { data } = await sb.from('enrollments').select('cohort, degree').eq('member_id', uid).order('cohort')
+    return (data ?? []) as Program[]
   },
   /** 자기소개 자료에서 가져온 내 내용 (가입·승인 후 본인만) */
   async myPrefill(): Promise<RosterPrefill | null> {
@@ -427,6 +433,19 @@ export const admin = {
   },
   async addRoster(rows: { name: string; cohort: number; email: string | null }[]) {
     check(await sb.from('roster').insert(rows))
+  },
+  /** 명단 줄들의 과정 (석사·박사, 기수) */
+  async enrollments(): Promise<Enrollment[]> {
+    return check(await sb.from('enrollments').select('*').not('roster_id', 'is', null).order('cohort')) as Enrollment[]
+  },
+  async addEnrollment(r: RosterEntry, cohort: number, degree: Degree) {
+    check(await sb.from('enrollments').insert({ roster_id: r.id, member_id: r.claimed_by, cohort, degree }))
+  },
+  async setEnrollmentDegree(id: number, degree: Degree) {
+    check(await sb.from('enrollments').update({ degree, note: null }).eq('id', id))
+  },
+  async removeEnrollment(id: number) {
+    check(await sb.from('enrollments').delete().eq('id', id))
   },
   async setPreviewHidden(id: number, hidden: boolean) {
     check(await sb.from('roster').update({ preview_hidden: hidden }).eq('id', id))

@@ -4,7 +4,7 @@ import { admin, groups } from '../lib/api'
 import { useMe } from '../lib/session'
 import { AdminFaculty } from './AdminFaculty'
 import { fmtAgo, fmtBytes } from '../lib/format'
-import { COHORTS, type Member, type RosterEntry } from '../lib/types'
+import { COHORTS, DEGREE_LABEL, type Degree, type Enrollment, type Member, type RosterEntry } from '../lib/types'
 import { Button, Card, Chip, Empty, ErrorText, Input, Modal, PageTitle, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
 type Tab = 'pending' | 'roster' | 'members' | 'faculty' | 'reports' | 'groups' | 'usage' | 'logs'
@@ -114,12 +114,15 @@ function parseCsv(text: string) {
 function Roster() {
   const list = useAsync(() => admin.roster(), [])
   const invites = useAsync(() => admin.invites(), [])
+  // 과정(석사·박사, 기수). 한 사람이 석사 2기·박사 4기처럼 여러 과정을 가질 수 있어요.
+  const progs = useAsync(() => admin.enrollments().catch(() => [] as Enrollment[]), [])
+  const progsOf = (id: number) => (progs.data ?? []).filter((e) => e.roster_id === id)
   const [csv, setCsv] = useState('')
   const [cohort, setCohort] = useState<number | 0>(0)
   const [invite, setInvite] = useState<{ code: string; who: string } | null>(null)
   const { error, busy, run } = useRun()
   const parsed = useMemo(() => parseCsv(csv), [csv])
-  const shown = (list.data ?? []).filter((r) => !cohort || r.cohort === cohort)
+  const shown = (list.data ?? []).filter((r) => !cohort || r.cohort === cohort || progsOf(r.id).some((e) => e.cohort === cohort))
   const rosterName = (id: number | null) => list.data?.find((r) => r.id === id)?.name ?? '명단 없음'
 
   async function makeInvite(r: RosterEntry | null) {
@@ -152,12 +155,32 @@ function Roster() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
-            <thead><tr className="text-left text-muted"><th className="py-2 pr-3">기수</th><th className="pr-3">이름</th><th className="pr-3">이메일</th><th className="pr-3">상태</th><th /></tr></thead>
+            <thead><tr className="text-left text-muted"><th className="py-2 pr-3">기수</th><th className="pr-3">이름</th><th className="pr-3">과정</th><th className="pr-3">이메일</th><th className="pr-3">상태</th><th /></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id} className="border-t border-line">
                   <td className="py-2 pr-3">{r.cohort}기</td>
                   <td className="pr-3">{r.name}</td>
+                  <td className="pr-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {progsOf(r.id).map((e) => (
+                        <span key={e.id} className="inline-flex items-center gap-0.5">
+                          <button type="button" title="눌러서 석사·박사 바꾸기" className="cursor-pointer bg-transparent border-0 p-0"
+                            onClick={() => run(async () => { await admin.setEnrollmentDegree(e.id, e.degree === 'phd' ? 'master' : 'phd'); progs.reload() })}>
+                            <Tag>{DEGREE_LABEL[e.degree]} {e.cohort}기</Tag>
+                          </button>
+                          {e.note && <span className="text-xs text-muted" title={e.note}>확인 필요</span>}
+                          {progsOf(r.id).length > 1 && <button type="button" aria-label={`${DEGREE_LABEL[e.degree]} ${e.cohort}기 지우기`} className="cursor-pointer bg-transparent border-0 text-muted hover:text-ink px-1"
+                            onClick={() => { if (window.confirm(`${r.name}님의 ${DEGREE_LABEL[e.degree]} ${e.cohort}기 과정을 지울까요?`)) run(async () => { await admin.removeEnrollment(e.id); progs.reload(); list.reload() }) }}>×</button>}
+                        </span>
+                      ))}
+                      <Select aria-label={`${r.name}님 과정 추가`} className="w-28 !h-9 text-sm" value=""
+                        onChange={(ev) => { const [d, c] = ev.target.value.split(':'); if (d) run(async () => { await admin.addEnrollment(r, Number(c), d as Degree); progs.reload(); list.reload() }) }}>
+                        <option value="">+ 과정</option>
+                        {COHORTS.flatMap((c) => (['master', 'phd'] as const).map((d) => <option key={`${d}${c}`} value={`${d}:${c}`}>{DEGREE_LABEL[d]} {c}기</option>))}
+                      </Select>
+                    </div>
+                  </td>
                   <td className="pr-3 text-muted">{r.email ?? '-'}</td>
                   <td className="pr-3">{r.claimed_by ? <Tag tone="forest">가입함</Tag> : <Tag>미가입{r.preview_hidden ? ' · 숨김' : ''}</Tag>}</td>
                   <td className="text-right whitespace-nowrap">

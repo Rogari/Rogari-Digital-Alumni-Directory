@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { IconSearch } from '@tabler/icons-react'
 import { events, members, posts } from '../lib/api'
 import { useMe } from '../lib/session'
-import { fmtAgo, fmtDate, fmtTime } from '../lib/format'
+import { fmtAgo, fmtDate, fmtPrograms, fmtTime } from '../lib/format'
 import { BOARD_LABEL, FIELD_OPTIONS, type Post } from '../lib/types'
 import { Avatar, Button, Empty, Tag, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
@@ -146,7 +146,7 @@ export function Home() {
               <Link to={`/members/${m.id}`} className="no-underline text-ink hover:text-clay-dark flex flex-col items-center text-center gap-1 rounded-[12px] py-2">
                 <Avatar name={m.name} path={m.photo_path} size={60} />
                 <span className="font-bold text-[15px] mt-1.5">{m.name}</span>
-                <span className="text-[13px] text-ink-soft truncate max-w-full">{m.cohort}기{m.company ? `, ${m.company}` : ''}</span>
+                <span className="text-[13px] text-ink-soft truncate max-w-full">{fmtPrograms(m.programs, m.cohort)}{m.company ? `, ${m.company}` : ''}</span>
                 <span className="text-xs text-muted">{fmtAgo(m.updated_at)}</span>
               </Link>
             </li>
