@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { auth, signup } from '../lib/api'
 import { useSession } from '../lib/session'
-import { COHORTS, type ConsentChoice } from '../lib/types'
+import { COHORTS, type ConsentChoice, type Degree } from '../lib/types'
 import { NO_CONSENT, TERMS_VERSION, requiredOk } from '../lib/legal'
 import { ConsentForm } from '../components/ConsentForm'
-import { Button, Card, ErrorText, Field, Input, Select, Textarea } from '../components/ui'
+import { Button, Card, ErrorText, Field, Input, Segmented, Select, Textarea } from '../components/ui'
 
 type Method = 'choose' | 'code' | 'invite' | 'manual'
 
@@ -23,6 +23,7 @@ export function Onboarding() {
   const { member, refresh, session } = useSession()
   const [name, setName] = useState(member?.name ?? '')
   const [cohort, setCohort] = useState<number>(member?.cohort ?? 1)
+  const [degree, setDegree] = useState<Degree>('master')
   const [consent, setConsent] = useState<ConsentChoice>(NO_CONSENT)
   const [method, setMethod] = useState<Method>('choose')
   const [masked, setMasked] = useState<string | null>(null)
@@ -63,7 +64,7 @@ export function Onboarding() {
 
   if (!step1Done) {
     return shell(1, (
-      <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.consent(TERMS_VERSION, consent); await signup.submit(name, cohort, true); await refresh() }) }}>
+      <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(async () => { await signup.consent(TERMS_VERSION, consent); await signup.submit(name, cohort, true, degree); await refresh() }) }}>
         <h1 className="m-0 font-display font-bold text-[28px] leading-snug">처음 오셨군요.<br />이름과 기수를 알려 주세요</h1>
         <Field label="이름 (명단에 올라간 이름)"><Input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         <Field label="기수">
@@ -71,6 +72,11 @@ export function Onboarding() {
             {COHORTS.map((c) => <option key={c} value={c}>{c}기</option>)}
           </Select>
         </Field>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm text-ink-soft">과정</span>
+          <Segmented label="과정" value={degree} onChange={setDegree} options={[{ value: 'master', label: '석사' }, { value: 'phd', label: '박사' }]} />
+          <span className="text-[13px] text-muted">석사 뒤 박사를 하셨다면 박사 기수와 박사를 골라 주세요. 석사 기수는 운영진이 함께 이어 드려요.</span>
+        </div>
         <ConsentForm value={consent} onChange={setConsent} />
         <Button size="lg" disabled={busy || !requiredOk(consent) || !name.trim()}>동의하고 다음</Button>
       </form>

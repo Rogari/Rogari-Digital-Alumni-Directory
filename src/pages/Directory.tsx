@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconSearch } from '@tabler/icons-react'
 import { members } from '../lib/api'
-import { COHORTS, FIELD_OPTIONS, type DirectoryEntry, type Visibility } from '../lib/types'
+import { COHORTS, DEGREE_LABEL, FIELD_OPTIONS, type Degree, type DirectoryEntry, type Visibility } from '../lib/types'
+import { fmtPrograms, matchProgram } from '../lib/format'
 import { DirectoryTabs } from '../components/DirectoryTabs'
 import { Avatar, Chip, Empty, ErrorText, Segmented, Spinner, Tag, useAsync } from '../components/ui'
 
@@ -21,19 +22,21 @@ export function Directory() {
   // 홈의 '자주 찾는 분야'에서 넘어오면 그 조건으로 시작해요.
   const [cohort, setCohort] = useState<number | undefined>(() => Number(params.get('cohort')) || undefined)
   const [field, setField] = useState<string | undefined>(() => params.get('field') ?? undefined)
+  const [degree, setDegree] = useState<Degree | undefined>(() => (params.get('degree') as Degree | null) ?? undefined)
   const [mentor, setMentor] = useState(() => params.get('mentor') === '1')
   const [contact, setContact] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [view, setView] = useState<View>(() => (localStorage.getItem('directory-view') as View | null) ?? 'card')
-  const activeFilters = [field, mentor, contact].filter(Boolean).length
+  const activeFilters = [degree, field, mentor, contact].filter(Boolean).length
   const query = params.get('q') ?? ''
   const { data, loading, error } = useAsync(() => members.directory({ cohort, field, mentor, q: query }), [cohort, field, mentor, query])
-  const list = (data ?? []).filter((m) => !contact || m.phone || m.email)
+  // 학위를 고르면 그 학위로 다닌 기수만 봐요. 4기 탭에서 박사를 고르면 4기 박사만이에요.
+  const list = (data ?? []).filter((m) => (!contact || m.phone || m.email) && (!degree || matchProgram(m.programs, m.cohort, { cohort, degree })))
   // 아직 가입하지 않은 동문: 이름·사진만. 분야·멘토·연락처 조건이 걸리면 숨깁니다.
   const preview = useAsync(() => members.rosterPreview().catch(() => []), [])
   const waiting = (field || mentor || contact) ? [] : (preview.data ?? [])
-    .filter((p) => (!cohort || p.cohort === cohort) && (!query || norm(p.name).includes(norm(query))))
-  const summary = [cohort ? `${cohort}기에서` : '', query ? `"${query}" 검색` : '', field, mentor ? '멘토 가능' : '', contact ? '연락처 공개' : ''].filter(Boolean).join(', ')
+    .filter((p) => matchProgram(p.programs, p.cohort, { cohort, degree }) && (!query || norm(p.name).includes(norm(query))))
+  const summary = [cohort ? `${cohort}기${degree ? ` ${DEGREE_LABEL[degree]}` : ''}에서` : degree ? `${DEGREE_LABEL[degree]}에서` : '', query ? `"${query}" 검색` : '', field, mentor ? '멘토 가능' : '', contact ? '연락처 공개' : ''].filter(Boolean).join(', ')
 
   const changeView = (v: View) => { setView(v); localStorage.setItem('directory-view', v) }
   const tab = (active: boolean) => `shrink-0 h-11 px-3 md:px-4 -mb-px border-b-[3px] cursor-pointer text-[15px] ${active ? 'border-clay text-clay-dark font-bold' : 'border-transparent text-ink-soft hover:text-ink'}`
@@ -69,6 +72,7 @@ export function Directory() {
           {FIELD_OPTIONS.map((f) => <Chip key={f} active={field === f} onClick={() => setField(field === f ? undefined : f)}>{f}</Chip>)}
         </div>
         <div className="flex flex-wrap gap-2">
+          {(['master', 'phd'] as const).map((d) => <Chip key={d} active={degree === d} onClick={() => setDegree(degree === d ? undefined : d)}>{DEGREE_LABEL[d]}</Chip>)}
           <Chip active={mentor} onClick={() => setMentor(!mentor)}>멘토 가능</Chip>
           <Chip active={contact} onClick={() => setContact(!contact)}>연락처 공개만</Chip>
         </div>
@@ -91,7 +95,7 @@ export function Directory() {
               <Link to={`/members/${m.id}`} className="no-underline text-ink hover:text-clay-dark flex items-center gap-3 min-h-14 py-2">
                 <Avatar name={m.name} path={m.photo_path} size={40} />
                 <span className="font-bold shrink-0">{m.name}</span>
-                <span className="text-sm text-muted shrink-0">{m.cohort}기</span>
+                <span className="text-sm text-muted shrink-0">{fmtPrograms(m.programs, m.cohort)}</span>
                 <span className="text-sm text-ink-soft truncate flex-1">{[m.company, m.title].filter(Boolean).join(', ')}</span>
                 {m.mentor && <Tag>멘토 가능</Tag>}
               </Link>
@@ -111,7 +115,7 @@ export function Directory() {
               <li key={p.roster_id} className="bg-paper rounded-[16px] p-3 flex flex-col items-center gap-2 text-center">
                 <Avatar name={p.name} path={p.photo_path} size={64} />
                 <div className="text-sm font-bold leading-tight">{p.name}</div>
-                <div className="text-[13px] text-muted">{p.cohort}기, 가입 전</div>
+                <div className="text-[13px] text-muted">{fmtPrograms(p.programs, p.cohort)}, 가입 전</div>
               </li>
             ))}
           </ul>
@@ -133,7 +137,7 @@ function MemberCard({ m, query, field }: { m: DirectoryEntry; query: string; fie
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[17px] font-bold">{m.name}</span>
-              <span className="text-sm text-muted">{m.cohort}기</span>
+              <span className="text-sm text-muted">{fmtPrograms(m.programs, m.cohort)}</span>
               {m.mentor && <Tag>멘토 가능</Tag>}
             </div>
             <div className="text-sm text-ink-soft truncate">{[m.company, m.title].filter(Boolean).join(', ') || ' '}</div>

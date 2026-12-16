@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { members } from '../lib/api'
-import { fmtAgo } from '../lib/format'
+import { fmtAgo, fmtPrograms } from '../lib/format'
 import { Avatar, Card, Empty, Spinner, Tag, useAsync } from '../components/ui'
 
 function safeUrl(u: string) {
@@ -18,7 +18,7 @@ export function MemberDetail() {
       <Card className="flex flex-col items-center text-center gap-2 p-8">
         <Avatar name={m.name} path={m.photo_path} size={112} />
         <h1 className="m-0 mt-2 font-display text-[28px]">{m.name}</h1>
-        <div className="text-muted">{m.cohort}기{m.role === 'admin' ? ' · 운영진' : ''}</div>
+        <div className="text-muted">{fmtPrograms(m.programs, m.cohort)}{m.role === 'admin' ? ' · 운영진' : ''}</div>
         {(m.company || m.title) && <div className="text-ink-soft">{[m.company, m.title].filter(Boolean).join(' · ')}</div>}
         <div className="flex flex-wrap gap-1.5 justify-center mt-1">
           {m.mentor && <Tag>멘토 가능</Tag>}

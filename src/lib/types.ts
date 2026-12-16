@@ -3,6 +3,12 @@ export type Role = 'member' | 'admin'
 export type Visibility = 'all' | 'cohort' | 'private'
 export type Board = 'notice' | 'free' | 'review' | 'jobs' | 'family'
 export type RsvpStatus = 'yes' | 'no' | 'maybe'
+export type Degree = 'master' | 'phd'
+export const DEGREE_LABEL: Record<Degree, string> = { master: '석사', phd: '박사' }
+
+/** 과정 하나 (석사 2기, 박사 4기 …). 한 사람이 여러 개를 가질 수 있어요 (0009). */
+export interface Program { cohort: number; degree: Degree }
+export interface Enrollment extends Program { id: number; roster_id: number | null; member_id: string | null; student_id: string | null; note: string | null }
 
 export interface Link { label: string; url: string }
 
@@ -52,6 +58,9 @@ export interface DirectoryEntry {
   company_scope?: Visibility | null
   email_scope?: Visibility | null
   phone_scope?: Visibility | null
+  /** 다닌 과정, 기수 순 (0009). 적용 전이면 비어 있어요. */
+  programs?: Program[]
+  cohorts?: number[]
 }
 
 export interface Privacy {
@@ -134,7 +143,7 @@ export interface Group {
 export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null; preview_hidden: boolean }
 
 /** 가입 전 동문 미리 보기 (이름·기수·사진만) */
-export interface RosterPreview { roster_id: number; name: string; cohort: number; photo_path: string | null }
+export interface RosterPreview { roster_id: number; name: string; cohort: number; photo_path: string | null; programs?: Program[] }
 
 export interface Invite { id: number; roster_id: number | null; note: string | null; expires_at: string; used_by: string | null; used_at: string | null; created_at: string }
 
