@@ -21,7 +21,7 @@ export function MemberDetail() {
         <div className="text-muted">{m.cohort}기{m.role === 'admin' ? ' · 운영진' : ''}</div>
         {(m.company || m.title) && <div className="text-ink-soft">{[m.company, m.title].filter(Boolean).join(' · ')}</div>}
         <div className="flex flex-wrap gap-1.5 justify-center mt-1">
-          {m.mentor && <Tag tone="forest">멘토 가능</Tag>}
+          {m.mentor && <Tag>멘토 가능</Tag>}
           {m.fields.map((f) => <Tag key={f}>{f}</Tag>)}
         </div>
       </Card>

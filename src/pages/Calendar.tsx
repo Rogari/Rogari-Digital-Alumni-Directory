@@ -48,7 +48,7 @@ export function CalendarPage() {
           <div className="grid grid-cols-7 gap-1">
             {cells.map((d, i) => d === null ? <div key={i} /> : (
               <button key={i} onClick={() => setSelected(selected === d ? null : d)} aria-pressed={selected === d}
-                className={`h-12 md:h-14 rounded-xl flex flex-col items-center justify-center text-sm cursor-pointer transition
+                className={`h-12 md:h-14 rounded-[12px] flex flex-col items-center justify-center text-sm cursor-pointer transition
                   ${selected === d ? 'bg-ink text-cream' : now.y === ym.y && now.m === ym.m && now.day === d ? 'bg-clay-soft text-clay-dark font-bold' : 'hover:bg-sand'}`}>
                 {d}
                 {byDay.get(d) && <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${selected === d ? 'bg-cream' : 'bg-clay'}`} aria-label={`일정 ${byDay.get(d)}개`} />}

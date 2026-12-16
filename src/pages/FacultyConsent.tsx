@@ -39,7 +39,7 @@ export function FacultyConsent() {
           <Card><p className="m-0">링크가 맞지 않거나, 내용이 바뀌어 새 링크가 보내졌을 수 있어요. 운영진(<Contact />)에게 문의해 주세요.</p></Card>
         ) : (
           <>
-            <h1 className="m-0 font-display font-extrabold text-[26px] leading-snug">{v.name} 교수님,<br />아래 내용을 게시해도 될까요?</h1>
+            <h1 className="m-0 font-display font-bold text-[26px] leading-snug">{v.name} 교수님,<br />아래 내용을 게시해도 될까요?</h1>
             <Card className="flex flex-col gap-1.5 text-[15px]">
               {([['직위', v.position], ['연구실', v.lab], ['연구 분야', v.fields?.join(', ')], ['소개', v.bio], ['이메일', v.email], ['홈페이지', v.homepage], ['사진', v.has_photo ? '프로필 사진 1장' : null]] as const)
                 .filter(([, x]) => x).map(([k, x]) => (
@@ -57,14 +57,14 @@ export function FacultyConsent() {
               <p className="m-0 mt-2 text-muted">운영: {OPERATOR} · <a href="#/privacy" target="_blank" rel="noopener">개인정보 처리방침</a></p>
             </Card>
             <ErrorText error={error} />
-            {st && DONE[st] && <p className="m-0 text-forest bg-forest-soft rounded-xl px-3 py-2">{DONE[st]}</p>}
+            {st && DONE[st] && <p className="m-0 text-forest bg-forest-soft rounded-[12px] px-3 py-2">{DONE[st]}</p>}
             {st === 'agreed' ? (
               <Button variant="outline" disabled={busy} onClick={() => answer(false)}>동의 철회하기</Button>
             ) : expired ? (
               <p className="m-0 text-sm text-muted">링크 기한({v.expires_at && fmtDate(v.expires_at)})이 지났어요. 운영진에게 새 링크를 요청해 주세요.</p>
             ) : (
               <div className="flex gap-2">
-                <Button size="lg" variant="dark" className="flex-1" disabled={busy} onClick={() => answer(true)}>동의해요</Button>
+                <Button size="lg" className="flex-1" disabled={busy} onClick={() => answer(true)}>동의해요</Button>
                 {st !== 'declined' && st !== 'withdrawn' && <Button size="lg" variant="outline" disabled={busy} onClick={() => answer(false)}>원하지 않아요</Button>}
               </div>
             )}

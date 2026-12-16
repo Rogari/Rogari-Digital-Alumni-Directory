@@ -29,7 +29,7 @@ export function Reconsent({ member }: { member: Member }) {
   return (
     <div className="min-h-dvh bg-cream flex justify-center p-6">
       <div className="w-full max-w-[480px] flex flex-col gap-5">
-        <h1 className="m-0 font-display font-extrabold text-[28px] leading-snug">
+        <h1 className="m-0 font-display font-bold text-[28px] leading-snug">
           {first ? <>이용약관과 개인정보<br />처리방침을 확인해 주세요</> : <>약관과 처리방침이<br />바뀌었어요</>}
         </h1>
         <p className="m-0 text-[15px] text-muted leading-relaxed">
@@ -37,7 +37,7 @@ export function Reconsent({ member }: { member: Member }) {
         </p>
         <ConsentForm value={c} onChange={setC} hasOptionalData={hasOptional(member)} />
         <ErrorText error={error} />
-        <Button size="lg" variant="dark" disabled={busy || !requiredOk(c)} onClick={submit}>동의하고 계속하기</Button>
+        <Button size="lg" disabled={busy || !requiredOk(c)} onClick={submit}>동의하고 계속하기</Button>
         <p className="m-0 text-sm text-muted">필수 항목에 동의하지 않으려면 로그아웃하거나, 동의한 뒤 내 프로필에서 탈퇴할 수 있어요.</p>
         <button className="self-start text-sm text-clay-dark cursor-pointer" onClick={() => auth.signOut()}>로그아웃</button>
       </div>

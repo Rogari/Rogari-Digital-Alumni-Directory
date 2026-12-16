@@ -85,7 +85,7 @@ export function PrefillCard() {
         가져올 항목을 고르면 내 프로필에 들어가고, 처음엔 <b>같은 기수만</b> 볼 수 있어요(전화는 <b>비공개</b>). 가져온 뒤 자유롭게 고치거나 공개 범위를 바꿀 수 있어요.
       </p>
       <div className="flex gap-3 items-start">
-        {photoUrl && <img src={photoUrl} alt="" className="w-20 h-20 rounded-xl object-cover shrink-0" />}
+        {photoUrl && <img src={photoUrl} alt="" className="w-20 h-20 rounded-[12px] object-cover shrink-0" />}
         <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-sm min-w-0 flex-1">
           {keys.map((k) => (
             <li key={k}>

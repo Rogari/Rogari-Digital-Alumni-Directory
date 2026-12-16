@@ -36,7 +36,7 @@ export function PasswordForm({ onDone, submitLabel }: { onDone?: () => void; sub
       </Field>
       <ErrorText error={error} />
       <div className="flex items-center gap-3">
-        <Button variant="dark" disabled={busy || pw.length < MIN_PASSWORD || pw !== pw2}>{submitLabel ?? '비밀번호 저장'}</Button>
+        <Button disabled={busy || pw.length < MIN_PASSWORD || pw !== pw2}>{submitLabel ?? '비밀번호 저장'}</Button>
         {done && <span className="text-forest text-sm" role="status">저장했어요. 다음부터 비밀번호로 로그인할 수 있어요</span>}
       </div>
     </form>

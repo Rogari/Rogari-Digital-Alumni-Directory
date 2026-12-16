@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { auth, members, signup, storage, type ProfilePatch } from '../lib/api'
 import { TERMS_VERSION } from '../lib/legal'
 import { resizeProfile, newFileName } from '../lib/image'
@@ -9,6 +10,7 @@ import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, 
 import { PasswordForm } from '../components/PasswordForm'
 import { NotificationSettings } from '../components/NotificationSettings'
 import { PrefillCard } from '../components/PrefillCard'
+import { MyCard } from '../components/MyCard'
 import { useHasPassword } from '../lib/session'
 
 const VIS: { v: Visibility; label: string }[] = [
@@ -18,10 +20,16 @@ const VIS: { v: Visibility; label: string }[] = [
 function VisSelect({ value, onChange, label }: { value: Visibility; onChange: (v: Visibility) => void; label: string }) {
   return (
     <select aria-label={`${label} 공개 범위`} value={value} onChange={(e) => onChange(e.target.value as Visibility)}
-      className="h-9 rounded-full border border-line-strong bg-cream px-3 text-sm text-ink-soft">
+      className="h-11 rounded-[12px] border border-line-strong bg-paper px-3 text-sm text-ink">
       {VIS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
     </select>
   )
+}
+
+/** 고르는 즉시 '다른 기수 동문에게 보이는 것'을 한 줄로 (DESIGN.md 4.2) */
+function othersSee(p: Privacy) {
+  const items: [keyof Omit<Privacy, 'member_id'>, string][] = [['email', '이메일'], ['phone', '전화'], ['company', '직장'], ['title', '직함'], ['bio', '소개'], ['links', '링크']]
+  return ['이름·기수', ...items.filter(([k]) => p[k] === 'all').map(([, l]) => l)].join(', ')
 }
 
 const LABELS: Record<string, string> = {
@@ -46,6 +54,8 @@ export function MyProfile() {
   const [withdrawOpen, setWithdrawOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
   const [optOutOpen, setOptOutOpen] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const [cardOpen, setCardOpen] = useState(() => params.get('card') === '1')
   const opt = me.optional_consent
   const consents = useAsync(() => signup.consents(), [me.consent_version, me.optional_consent])
   const setOptional = (on: boolean) => run(async () => {
@@ -104,7 +114,8 @@ export function MyProfile() {
 
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-4">
-      <PageTitle sub="항목 옆에서 누구에게 보일지 고를 수 있어요." action={<Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>변경 이력</Button>}>내 프로필</PageTitle>
+      <PageTitle sub="항목 옆에서 누구에게 보일지 고를 수 있어요." action={<div className="flex gap-2"><Button size="sm" onClick={() => setCardOpen(true)}>내 명함</Button><Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>변경 이력</Button></div>}>내 프로필</PageTitle>
+      <MyCard me={me} privacy={privacy} open={cardOpen} onClose={() => { setCardOpen(false); if (params.has('card')) setParams({}, { replace: true }) }} />
 
       <Card className="flex items-center gap-5">
         <Avatar name={me.name} path={me.photo_path} size={96} />
@@ -113,7 +124,7 @@ export function MyProfile() {
           {opt && <label className="inline-flex">
             <span className="sr-only">프로필 사진 올리기</span>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            <span className="inline-flex items-center h-10 px-4 rounded-full border border-line-strong cursor-pointer hover:bg-sand text-sm">{busy ? '처리 중…' : '사진 바꾸기'}</span>
+            <span className="inline-flex items-center h-11 px-4 rounded-[12px] border border-line-strong cursor-pointer hover:bg-sand text-sm">{busy ? '처리 중…' : '사진 바꾸기'}</span>
           </label>}
           <span className="text-xs text-muted">올리면 자동으로 512px로 줄여요. 이름과 기수는 관리자에게 요청해 바꿔요.</span>
         </div>
@@ -178,9 +189,10 @@ export function MyProfile() {
           </div>
         </div>
         </fieldset>
+        {privacy && <p className="m-0 text-sm text-ink-soft bg-sand rounded-[12px] px-4 py-3" role="status">다른 기수 동문에게 보이는 것: {othersSee(privacy)}</p>}
         <ErrorText error={error} />
         <div className="flex items-center gap-3">
-          <Button size="lg" variant="dark" disabled={busy} onClick={save} className="flex-1">저장하기</Button>
+          <Button size="lg" disabled={busy} onClick={save} className="flex-1">저장하기</Button>
           {saved && <span className="text-forest text-sm" role="status">저장했어요</span>}
         </div>
       </Card>
@@ -238,7 +250,7 @@ export function MyProfile() {
             const keys = diffKeys(h)
             if (!keys.length) return null
             return (
-              <li key={h.id} className="bg-paper rounded-2xl p-4">
+              <li key={h.id} className="bg-paper rounded-[16px] p-4">
                 <div className="text-xs text-muted mb-2">{fmtAgo(h.changed_at)}{h.changed_by && h.changed_by !== me.id ? ' · 관리자가 변경' : ''}</div>
                 {keys.map((k) => (
                   <div key={k} className="text-sm flex gap-2 items-center flex-wrap">
