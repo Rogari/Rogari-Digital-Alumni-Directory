@@ -321,18 +321,16 @@ select m.id, m.cohort from public.members m
 
 -- ---------------------------------------------------------------------
 -- 두 기수에 나온 같은 사람: 두 번째 과정 넣기 (명단 줄은 처음 기수 한 줄)
--- 확인됨: 김정순(본인 확인), 이의정(4기 박사 학번 20236573), 정인호(7기 자료에 2026.02 석사, 2026.03 박사과정)
--- 추정: 이한결(6기 자료에 박사과정 언급), 전채욱(7기 자료에 '석사 5기 졸업'),
---       김상율(1기 석사 뒤 6기 자료), 장원호(2기 석사 뒤 5기 자료). 운영진 확인 뒤 note 를 지우세요.
+-- 7명 모두 석사 뒤 박사 (운영진 확인, 2026-12-16)
 -- ---------------------------------------------------------------------
 with extra (name, first_cohort, cohort, degree, student_id, note) as (values
   ('김정순', 2, 4, 'phd', null, null),
   ('이의정', 1, 4, 'phd', '20236573', null),
   ('정인호', 5, 7, 'phd', null, null),
-  ('이한결', 2, 6, 'phd', null, '자기소개 자료로 추정, 확인 필요'),
-  ('전채욱', 5, 7, 'phd', null, '자기소개 자료로 추정, 확인 필요'),
-  ('김상율', 1, 6, 'phd', null, '자기소개 자료로 추정, 확인 필요'),
-  ('장원호', 2, 5, 'phd', null, '자기소개 자료로 추정, 확인 필요')
+  ('이한결', 2, 6, 'phd', null, null),
+  ('전채욱', 5, 7, 'phd', null, null),
+  ('김상율', 1, 6, 'phd', null, null),
+  ('장원호', 2, 5, 'phd', null, null)
 )
 insert into public.enrollments (roster_id, member_id, cohort, degree, student_id, note)
 select r.id, m.id, x.cohort::smallint, x.degree::public.degree, x.student_id, x.note
