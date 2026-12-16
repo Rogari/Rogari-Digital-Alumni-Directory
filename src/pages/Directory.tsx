@@ -17,6 +17,10 @@ export function Directory() {
   const query = params.get('q') ?? ''
   const { data, loading, error } = useAsync(() => members.directory({ cohort, field, mentor, q: query }), [cohort, field, mentor, query])
   const list = (data ?? []).filter((m) => !contact || m.phone || m.email)
+  // 아직 가입하지 않은 같은 기수 동문: 이름·사진만. 분야·멘토·연락처 조건이 걸리면 숨깁니다.
+  const preview = useAsync(() => members.rosterPreview().catch(() => []), [])
+  const waiting = (field || mentor || contact) ? [] : (preview.data ?? [])
+    .filter((p) => (!cohort || p.cohort === cohort) && (!query || p.name.replace(/\s/g, '').includes(query.replace(/\s/g, ''))))
 
   return (
     <div className="flex flex-col gap-5">
@@ -70,6 +74,23 @@ export function Directory() {
                 </article>
               </Link>
             ))}
+          </div>
+        )}
+        {waiting.length > 0 && (
+          <div className="flex flex-col gap-3 mt-4">
+            <div>
+              <h2 className="text-lg font-bold">아직 가입 전인 동문 <span className="text-muted font-normal text-sm">{waiting.length}명</span></h2>
+              <p className="text-sm text-muted">같은 기수 자기소개 자료의 이름과 사진만 보여요. 가입하면 본인이 정한 공개 범위를 따라요.</p>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              {waiting.map((p) => (
+                <div key={p.roster_id} className="bg-paper rounded-[20px] p-3 flex flex-col items-center gap-2 text-center">
+                  <Avatar name={p.name} path={p.photo_path} size={64} />
+                  <div className="text-sm font-bold leading-tight">{p.name}</div>
+                  <div className="text-xs text-muted">{p.cohort}기 · 가입 전</div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </section>

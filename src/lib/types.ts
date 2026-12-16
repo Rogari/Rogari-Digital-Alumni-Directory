@@ -127,7 +127,10 @@ export interface Group {
   group_members?: GroupMember[]
 }
 
-export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null }
+export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null; preview_hidden: boolean }
+
+/** 가입 전 동문 미리 보기 (이름·기수·사진만) */
+export interface RosterPreview { roster_id: number; name: string; cohort: number; photo_path: string | null }
 
 export interface Invite { id: number; roster_id: number | null; note: string | null; expires_at: string; used_by: string | null; used_at: string | null; created_at: string }
 

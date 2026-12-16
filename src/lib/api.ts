@@ -6,7 +6,7 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
   AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupInvite, GroupMember, Invite,
-  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RsvpStatus, Usage,
+  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RosterPreview, RsvpStatus, Usage,
 } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -210,6 +210,10 @@ export const members = {
   async myPrefill(): Promise<RosterPrefill | null> {
     const rows = check(await sb.rpc('my_prefill')) as RosterPrefill[]
     return rows[0] ?? null
+  },
+  /** 아직 가입하지 않은 같은 기수 동문 (이름·기수·사진만) */
+  async rosterPreview(): Promise<RosterPreview[]> {
+    return check(await sb.rpc('roster_preview')) as RosterPreview[]
   },
   /** 가져온 자료를 지웁니다. 사진 파일을 먼저 지우고 보관 줄을 지워요. */
   async discardPrefill(p: RosterPrefill, used: boolean) {
@@ -422,6 +426,9 @@ export const admin = {
   },
   async addRoster(rows: { name: string; cohort: number; email: string | null }[]) {
     check(await sb.from('roster').insert(rows))
+  },
+  async setPreviewHidden(id: number, hidden: boolean) {
+    check(await sb.from('roster').update({ preview_hidden: hidden }).eq('id', id))
   },
   async removeRoster(id: number) {
     check(await sb.from('roster').delete().eq('id', id))

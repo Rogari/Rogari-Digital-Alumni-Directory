@@ -159,8 +159,10 @@ function Roster() {
                   <td className="py-2 pr-3">{r.cohort}기</td>
                   <td className="pr-3">{r.name}</td>
                   <td className="pr-3 text-muted">{r.email ?? '-'}</td>
-                  <td className="pr-3">{r.claimed_by ? <Tag tone="forest">가입함</Tag> : <Tag>미가입</Tag>}</td>
+                  <td className="pr-3">{r.claimed_by ? <Tag tone="forest">가입함</Tag> : <Tag>미가입{r.preview_hidden ? ' · 숨김' : ''}</Tag>}</td>
                   <td className="text-right whitespace-nowrap">
+                    {!r.claimed_by && <Button size="sm" variant="ghost" title="가입 전 미리 보기에서 이름·사진을 숨기거나 다시 보여요"
+                      onClick={() => run(async () => { await admin.setPreviewHidden(r.id, !r.preview_hidden); list.reload() })}>{r.preview_hidden ? '미리 보기 켜기' : '미리 보기 숨김'}</Button>}
                     {!r.claimed_by && <Button size="sm" variant="ghost" onClick={() => makeInvite(r)}>초대 코드</Button>}
                     {!r.claimed_by && <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`${r.name}님을 명단에서 지울까요?`)) run(async () => { await admin.removeRoster(r.id); list.reload() }) }}>삭제</Button>}
                   </td>
