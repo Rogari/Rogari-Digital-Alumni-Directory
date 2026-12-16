@@ -4,4 +4,4 @@ set -e
 cd "$(dirname "$0")"
 DB=alumni_test
 dropdb --if-exists $DB; createdb $DB
-psql -q -v ON_ERROR_STOP=1 -d $DB -f stubs.sql -f ../migrations/0001_init.sql -f security_test.sql -f faculty_test.sql -f legal_test.sql -f prefill_test.sql -f notify_test.sql -f group_test.sql 2>&1 | grep -E "PASS|FAIL|ERROR|ALL TESTS|FACULTY|LEGAL|PREFILL|NOTIFY|GROUP"
+psql -q -v ON_ERROR_STOP=1 -d $DB -f stubs.sql -f ../migrations/0001_init.sql -f security_test.sql -f faculty_test.sql -f legal_test.sql -f prefill_test.sql -f preview_test.sql -f notify_test.sql -f group_test.sql 2>&1 | grep -E "PASS|FAIL|ERROR|ALL TESTS|FACULTY|LEGAL|PREFILL|PREVIEW|NOTIFY|GROUP"
