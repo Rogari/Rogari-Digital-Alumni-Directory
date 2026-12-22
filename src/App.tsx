@@ -20,6 +20,7 @@ import { GroupDetail } from './pages/GroupDetail'
 import { CohortRoom } from './pages/CohortRoom'
 import { Admin } from './pages/Admin'
 import { Privacy } from './pages/Privacy'
+import { InstallPage } from './pages/Install'
 import { Terms } from './pages/Terms'
 import { FacultyConsent } from './pages/FacultyConsent'
 import { Reconsent } from './pages/Reconsent'
@@ -43,6 +44,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Login />} />
       </Routes>
@@ -53,6 +55,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Onboarding key={member?.id ?? 'none'} />} />
       </Routes>
@@ -63,6 +66,7 @@ function Gate() {
       <Routes>
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/faculty-consent/:token" element={<FacultyConsent />} />
         <Route path="*" element={<Reconsent member={member} />} />
       </Routes>
@@ -90,6 +94,7 @@ function Gate() {
         <Route path="cohorts/:n" element={<CohortRoom />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
+        <Route path="install" element={<InstallPage />} />
         <Route path="faculty-consent/:token" element={<FacultyConsent />} />
         {member.role === 'admin' && <Route path="admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

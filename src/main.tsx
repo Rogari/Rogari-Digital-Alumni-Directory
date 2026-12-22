@@ -6,6 +6,10 @@ import '@fontsource/noto-sans-kr/700.css'
 import '@fontsource/ibm-plex-sans-kr/700.css'
 import './index.css'
 import App from './App.tsx'
+import { autoOpenExternal, listenInstallPrompt } from './lib/platform'
+
+autoOpenExternal()
+listenInstallPrompt()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

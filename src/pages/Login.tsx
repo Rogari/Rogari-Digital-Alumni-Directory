@@ -4,6 +4,7 @@ import { auth } from '../lib/api'
 import { Button, ErrorText, Field, Input, Segmented } from '../components/ui'
 import { SITE_NAME } from '../lib/legal'
 import { LegalFooter } from '../components/LegalPage'
+import { InAppNotice } from '../components/OpenInBrowser'
 
 // 구글 로그인은 Supabase에 Google 공급자를 켠 뒤 VITE_GOOGLE_LOGIN=true 로 보이게 합니다.
 const GOOGLE = import.meta.env.VITE_GOOGLE_LOGIN === 'true'
@@ -25,6 +26,7 @@ export function Login() {
   return (
     <div className="min-h-dvh bg-cream flex items-start md:items-center justify-center px-4 py-8 md:p-10">
       <div className="w-full max-w-[440px] flex flex-col gap-6">
+        <InAppNotice />
         <div className="flex items-center gap-3">
           <img src={`${import.meta.env.BASE_URL}deu-emblem.png`} alt="동의대학교" width={44} height={45} className="w-11 h-11 object-contain" />
           <div>
