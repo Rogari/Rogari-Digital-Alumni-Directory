@@ -209,6 +209,11 @@ export const members = {
     const { data } = await sb.from('enrollments').select('cohort, degree').eq('member_id', uid).order('cohort')
     return (data ?? []) as Program[]
   },
+  /** 내 기수들 (석사 2기·박사 4기면 [2, 4]). 이 기수들의 방에 들어갈 수 있어요. */
+  async myCohorts(uid: string): Promise<number[]> {
+    const rows = check(await sb.from('enrollments').select('cohort').eq('member_id', uid).order('cohort')) as { cohort: number }[]
+    return [...new Set(rows.map((r) => r.cohort))]
+  },
   /** 자기소개 자료에서 가져온 내 내용 (가입·승인 후 본인만) */
   async myPrefill(): Promise<RosterPrefill | null> {
     const rows = check(await sb.rpc('my_prefill')) as RosterPrefill[]
@@ -236,11 +241,12 @@ export const members = {
 // 게시판
 // ---------------------------------------------------------------------
 export const posts = {
-  async list(f: { board?: Board; groupId?: number | null; q?: string; limit?: number }): Promise<Post[]> {
+  async list(f: { board?: Board; groupId?: number | null; cohort?: number; q?: string; limit?: number }): Promise<Post[]> {
     let q = sb.from('posts').select('*, post_photos(*), comments(count)')
       .order('pinned', { ascending: false }).order('created_at', { ascending: false })
     if (f.groupId) q = q.eq('group_id', f.groupId)
-    else q = q.is('group_id', null)
+    else if (f.cohort) q = q.eq('cohort', f.cohort)
+    else q = q.is('group_id', null).is('cohort', null)   // 이야기와 홈에는 전체 글만
     if (f.board) q = q.eq('board', f.board)
     if (f.q) {
       const s = f.q.replace(/[%,()]/g, ' ').trim()
@@ -252,7 +258,7 @@ export const posts = {
   async get(id: number): Promise<Post | null> {
     return check(await sb.from('posts').select('*, post_photos(*)').eq('id', id).maybeSingle()) as Post | null
   },
-  async create(p: { board: Board; title: string; body: string; group_id?: number | null; pinned?: boolean; author_id: string }): Promise<number> {
+  async create(p: { board: Board; title: string; body: string; group_id?: number | null; cohort?: number | null; pinned?: boolean; author_id: string }): Promise<number> {
     const row = check(await sb.from('posts').insert(p).select('id').single()) as { id: number }
     return row.id
   },
@@ -297,10 +303,11 @@ export const events = {
     if (groupId) q = q.eq('group_id', groupId)
     return check(await q) as CalendarEvent[]
   },
-  async upcoming(limit = 5, groupId?: number): Promise<CalendarEvent[]> {
+  async upcoming(limit = 5, f: { groupId?: number; cohort?: number } = {}): Promise<CalendarEvent[]> {
     let q = sb.from('events').select('*, event_rsvps(*)').gte('starts_at', new Date(Date.now() - 3 * 3600_000).toISOString())
       .order('starts_at').limit(limit)
-    if (groupId) q = q.eq('group_id', groupId)
+    if (f.groupId) q = q.eq('group_id', f.groupId)
+    if (f.cohort) q = q.eq('cohort', f.cohort)
     return check(await q) as CalendarEvent[]
   },
   async get(id: number): Promise<CalendarEvent | null> {

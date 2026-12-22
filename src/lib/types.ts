@@ -88,6 +88,8 @@ export interface Post {
   id: number
   board: Board
   group_id: number | null
+  /** 기수 방 글이면 그 기수 (0011) */
+  cohort: number | null
   author_id: string | null
   title: string
   body: string

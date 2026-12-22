@@ -18,6 +18,7 @@ export function PostEditor() {
   const editId = idParam ? Number(idParam) : null
   const [params] = useSearchParams()
   const groupId = params.get('group') ? Number(params.get('group')) : null
+  const cohortParam = params.get('cohort') ? Number(params.get('cohort')) : null
   const [existing, setExisting] = useState<Post | null>(null)
   const [board, setBoard] = useState<Board>((params.get('b') as Board) || (groupId ? 'free' : 'free'))
   const [title, setTitle] = useState('')
@@ -45,6 +46,7 @@ export function PostEditor() {
     storage.urls((existing?.post_photos ?? []).map((ph) => ph.thumb_path)).then(setThumbs).catch(() => {})
   }, [existing])
   const gid = existing?.group_id ?? groupId
+  const room = existing ? existing.cohort : gid ? null : cohortParam
   useEffect(() => {
     if (gid) groups.get(gid).then((g) => setIsLeader(g?.leader_id === me.id)).catch(() => {})
   }, [gid, me.id])
@@ -67,7 +69,7 @@ export function PostEditor() {
       setProgress('')
       let id = editId ?? savedId.current
       if (id) await posts.update(id, { board, title: title.trim(), body, pinned })
-      else id = await posts.create({ board, title: title.trim(), body, pinned, group_id: gid, author_id: me.id })
+      else id = await posts.create({ board, title: title.trim(), body, pinned, group_id: gid, cohort: room, author_id: me.id })
       savedId.current = id
       await posts.removePhotos(before.filter((ph) => removed.includes(ph.id)))
       for (const [i, { full, thumb }] of ready.entries()) {
@@ -95,7 +97,7 @@ export function PostEditor() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <PageTitle>{editId ? '글 수정' : gid ? '소모임에 글쓰기' : '글쓰기'}</PageTitle>
+      <PageTitle>{editId ? '글 수정' : gid ? '소모임에 글쓰기' : room ? `${room}기 방에 글쓰기` : '글쓰기'}</PageTitle>
       <Card className="flex flex-col gap-4">
         <Field label="게시판">
           <Select value={board} onChange={(e) => setBoard(e.target.value as Board)}>

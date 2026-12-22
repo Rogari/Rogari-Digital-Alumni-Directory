@@ -11,14 +11,14 @@ const nav: { to: string; also?: string; label: string; icon: ComponentType<IconP
   { to: '/directory', also: '/faculty', label: '동문 찾기', icon: IconSearch },
   { to: '/board', label: '이야기', icon: IconMessages },
   { to: '/calendar', label: '모임 일정', icon: IconCalendarEvent },
-  { to: '/groups', label: '소모임', icon: IconUsersGroup },
+  { to: '/groups', also: '/cohorts', label: '소모임', icon: IconUsersGroup },
 ]
 
 export function Layout() {
   const me = useMe()
   const { pathname } = useLocation()
   useEffect(() => { void syncPush() }, [me.id])
-  // 교수진 화면도 '동문 찾기' 메뉴에 속해요.
+  // 교수진 화면은 '동문 찾기', 기수 방은 '소모임' 메뉴에 속해요.
   const on = (n: (typeof nav)[number], isActive: boolean) => isActive || (!!n.also && pathname.startsWith(n.also))
   return (
     <div className="min-h-dvh bg-cream pb-24 md:pb-10">

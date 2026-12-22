@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { groups, members } from '../lib/api'
 import { useMe } from '../lib/session'
 import type { Group } from '../lib/types'
+import { CohortRooms } from '../components/CohortRooms'
 import { Button, Card, Empty, ErrorText, Field, Input, Modal, PageTitle, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
 export function Groups() {
@@ -25,6 +26,7 @@ export function Groups() {
   return (
     <div className="max-w-4xl mx-auto">
       <PageTitle sub="관심사가 같은 동문끼리 모여요" action={<Button onClick={() => { setOpen(true); setDone(false) }}>소모임 개설 신청</Button>}>소모임</PageTitle>
+      <CohortRooms className="mb-4" />
       {(list.data?.invites.length ?? 0) > 0 && (
         <Card tone="sand" className="mb-4 flex flex-col gap-1.5">
           <div className="font-bold">받은 초대</div>

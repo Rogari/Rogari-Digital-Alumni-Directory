@@ -4,7 +4,7 @@ import { notify } from './api'
 export const NOTIFY_TYPES: { t: string; label: string; admin?: boolean }[] = [
   { t: 'notice', label: '새 공지' },
   { t: 'event', label: '새 일정 (전체, 내 기수, 내 소모임)' },
-  { t: 'group', label: '소모임 소식 (새 소모임, 내 소모임 새 글)' },
+  { t: 'group', label: '기수 방·소모임 소식 (내 방 새 글, 새 소모임)' },
   { t: 'comment', label: '내 글에 달린 댓글' },
   { t: 'account', label: '내 계정 (가입 승인 결과)' },
   { t: 'admin_signup', label: '새 가입 신청', admin: true },

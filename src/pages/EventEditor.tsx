@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { events, groups } from '../lib/api'
+import { events, groups, members } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fromLocalInput, toLocalInput } from '../lib/format'
 import { RichEditor } from '../components/RichEditor'
-import { Button, Card, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
+import { Button, Card, ErrorText, Field, Input, PageTitle, Select, useAsync } from '../components/ui'
 
 export function EventEditor() {
   const me = useMe()
@@ -18,9 +18,12 @@ export function EventEditor() {
   const [end, setEnd] = useState('')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
-  const [audience, setAudience] = useState<'all' | 'cohort'>(me.role === 'admin' ? 'all' : 'cohort')
+  const [audience, setAudience] = useState<'all' | 'cohort'>(me.role === 'admin' && !params.get('cohort') ? 'all' : 'cohort')
   // 고칠 때는 일정의 원래 기수를 지켜요(관리자가 다른 기수 일정을 고쳐도 바뀌지 않게).
-  const [cohort, setCohort] = useState<number | null>(me.cohort)
+  const [cohort, setCohort] = useState<number | null>(params.get('cohort') ? Number(params.get('cohort')) : me.cohort)
+  // 석사와 박사 기수가 다르면 두 기수 가운데 고를 수 있어요.
+  const mine = useAsync(() => members.myCohorts(me.id), [me.id])
+  const cohorts = [...new Set([...(mine.data ?? []), ...(cohort ? [cohort] : [])])].sort((a, b) => a - b)
   const [groupName, setGroupName] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -61,9 +64,12 @@ export function EventEditor() {
         <Field label="장소"><Input value={location} onChange={(e) => setLocation(e.target.value)} /></Field>
         {!groupId && (
           <Field label="대상" hint={me.role !== 'admin' ? '전체 대상 일정은 관리자만 등록할 수 있어요.' : undefined}>
-            <Select value={audience} onChange={(e) => setAudience(e.target.value as 'all' | 'cohort')}>
+            <Select value={audience === 'all' ? 'all' : cohort ?? ''} onChange={(e) => {
+              if (e.target.value === 'all') setAudience('all')
+              else { setAudience('cohort'); setCohort(Number(e.target.value)) }
+            }}>
               {me.role === 'admin' && <option value="all">전체 동문</option>}
-              <option value="cohort">{cohort === me.cohort ? `우리 기수(${cohort}기)` : `${cohort}기`}</option>
+              {cohorts.map((c) => <option key={c} value={c}>{mine.data?.includes(c) ? `우리 기수(${c}기)` : `${c}기`}</option>)}
             </Select>
           </Field>
         )}
