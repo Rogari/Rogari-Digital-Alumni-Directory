@@ -5,7 +5,7 @@ import { events, members, posts } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtAgo, fmtDate, fmtPrograms, fmtTime } from '../lib/format'
 import { BOARD_LABEL, FIELD_OPTIONS, type Post } from '../lib/types'
-import { Avatar, Button, Empty, Tag, useAsync } from '../components/ui'
+import { Avatar, Button, Empty, ErrorText, Tag, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
 import { CohortRooms } from '../components/CohortRooms'
 import { InstallCard } from '../components/InstallCard'
@@ -31,7 +31,8 @@ export function Home() {
   const next = upcoming.data?.[0]
   const going = next?.event_rsvps?.filter((r) => r.status === 'yes').length ?? 0
   const mustSee = (latest.data ?? []).filter(isMustSee).slice(0, 3)
-  const rest = (latest.data ?? []).filter((p) => !mustSee.includes(p)).slice(0, 5)
+  // 새 소식은 꼭 볼 소식에 나온 글도 빼지 않아요. 빼면 글이 있는데도 목록이 비어 보여요. (목록은 고정 글이 먼저라 최신순으로 다시 놓아요)
+  const news = [...(latest.data ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5)
 
   const [today] = useState(() => new Date(new Date().setHours(0, 0, 0, 0)))
   const daysLeft = next ? Math.max(0, Math.ceil((new Date(next.starts_at).setHours(0, 0, 0, 0) - today.getTime()) / 86400000)) : 0
@@ -173,9 +174,10 @@ export function Home() {
           <h2 className={h2}>새 소식</h2>
           <Link to="/board" className="text-sm font-bold min-h-11 inline-flex items-center">전체 보기</Link>
         </div>
-        {latest.data && rest.length === 0 && <Empty>첫 이야기를 남겨 보세요.</Empty>}
+        <ErrorText error={latest.error} />
+        {latest.data && news.length === 0 && <Empty>첫 이야기를 남겨 보세요.</Empty>}
         <ul className="m-0 p-0 list-none flex flex-col">
-          {rest.map((p) => (
+          {news.map((p) => (
             <li key={p.id} className="border-t border-line first:border-t-0">
               <Link to={`/posts/${p.id}`} className="no-underline text-ink hover:text-clay-dark flex items-center gap-3 min-h-13 py-2">
                 <span className={`text-[13px] font-bold w-16 shrink-0 ${isNews(p) ? 'text-coral' : 'text-muted'}`}>{BOARD_LABEL[p.board]}</span>
