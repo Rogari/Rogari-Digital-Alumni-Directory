@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { admin, groups } from '../lib/api'
 import { useMe } from '../lib/session'
 import { AdminFaculty } from './AdminFaculty'
@@ -26,8 +26,10 @@ function useRun() {
 }
 
 export function Admin() {
-  const [tab, setTab] = useState<Tab>('pending')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() => TABS.find(({ t }) => t === params.get('tab'))?.t ?? 'pending')   // 알림에서 바로 열 때
   const usage = useAsync(() => admin.usage(), [])
+  const removals = useAsync(() => admin.removalRequests().catch(() => 0), [])
   return (
     <div>
       <PageTitle sub="가입 승인, 신고 처리, 무료 사용량을 확인해요">관리자</PageTitle>
@@ -36,12 +38,13 @@ export function Admin() {
           <Chip key={t} active={tab === t} onClick={() => setTab(t)}>
             {label}
             {t === 'pending' && !!usage.data?.pending_count && <span className="ml-1.5 text-xs">{usage.data.pending_count}</span>}
+            {t === 'roster' && !!removals.data && <span className="ml-1.5 text-xs">{removals.data}</span>}
             {t === 'reports' && !!usage.data?.open_reports && <span className="ml-1.5 text-xs">{usage.data.open_reports}</span>}
           </Chip>
         ))}
       </div>
       {tab === 'pending' && <Pending onChange={usage.reload} />}
-      {tab === 'roster' && <Roster />}
+      {tab === 'roster' && <Roster onChange={removals.reload} />}
       {tab === 'members' && <Members />}
       {tab === 'faculty' && <AdminFaculty />}
       {tab === 'reports' && <Reports onChange={usage.reload} />}
@@ -113,7 +116,7 @@ function parseCsv(text: string) {
   return { rows, bad }
 }
 
-function Roster() {
+function Roster({ onChange }: { onChange: () => void }) {
   const list = useAsync(() => admin.roster(), [])
   const invites = useAsync(() => admin.invites(), [])
   // 과정(석사·박사, 기수). 한 사람이 석사 2기·박사 4기처럼 여러 과정을 가질 수 있어요.
@@ -137,6 +140,12 @@ function Roster() {
     })
   }
 
+  const requests = (list.data ?? []).filter((r) => r.removal_requested_at && !r.claimed_by)
+  const remove = (r: RosterEntry) => {
+    if (!window.confirm(`${r.cohort}기 ${r.name}님의 이름, 기수, 과정, 이메일과 자기소개 자료를 명단에서 완전히 지울까요? 되돌릴 수 없어요.`)) return
+    run(async () => { await admin.removeRoster(r.id); list.reload(); progs.reload(); invites.reload(); onChange() })
+  }
+
   async function makeInvite(r: RosterEntry | null) {
     await run(async () => {
       const code = await admin.createInvite(r?.id ?? null, r ? `${r.cohort}기 ${r.name}` : '명단 없이 초대')
@@ -147,6 +156,22 @@ function Roster() {
 
   return (
     <div className="flex flex-col gap-5">
+      {requests.length > 0 && (
+        <Card className="flex flex-col gap-3">
+          <h2 className="m-0 font-display text-xl">정보 삭제 요청 {requests.length}명</h2>
+          <p className="m-0 text-sm text-muted">탈퇴하면서 명단에서도 지워 달라고 한 분들이에요. 요청받은 날부터 10일 안에 지워 주세요.</p>
+          <ul className="m-0 p-0 list-none flex flex-col gap-2">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2">
+                <span className="flex-1 min-w-0"><b>{r.name}</b> <span className="text-sm text-muted">{r.cohort}기 · {fmtAgo(r.removal_requested_at!)} 요청</span></span>
+                <Button size="sm" variant="danger" disabled={busy} onClick={() => remove(r)}>명단에서 지우기</Button>
+              </li>
+            ))}
+          </ul>
+          <ErrorText error={error} />
+        </Card>
+      )}
+
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 font-display text-xl">명단 추가</h2>
         <p className="m-0 text-sm text-muted">한 줄에 한 명씩 <b>이름, 기수, 이메일</b> 순서로 붙여 넣으세요. 엑셀에서 세 열을 복사해 붙여 넣어도 돼요. 이메일이 명단과 같은 동문은 로그인하자마자 자동 승인돼요.</p>
@@ -194,12 +219,12 @@ function Roster() {
                     </div>
                   </td>
                   <td className="pr-3 text-muted">{r.email ?? '-'}</td>
-                  <td className="pr-3">{r.claimed_by ? <Tag tone="forest">가입함</Tag> : <Tag>미가입{r.preview_hidden ? ' · 숨김' : ''}</Tag>}</td>
+                  <td className="pr-3">{r.claimed_by ? <Tag tone="forest">가입함</Tag> : <Tag>{r.withdrawn_at ? '탈퇴' : '미가입'}{r.preview_hidden ? ' · 숨김' : ''}</Tag>}</td>
                   <td className="text-right whitespace-nowrap">
                     {!r.claimed_by && <Button size="sm" variant="ghost" title="가입 전 미리 보기에서 이름·사진을 숨기거나 다시 보여요"
                       onClick={() => run(async () => { await admin.setPreviewHidden(r.id, !r.preview_hidden); list.reload() })}>{r.preview_hidden ? '미리 보기 켜기' : '미리 보기 숨김'}</Button>}
                     {!r.claimed_by && <Button size="sm" variant="ghost" onClick={() => makeInvite(r)}>초대 코드</Button>}
-                    {!r.claimed_by && <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`${r.name}님을 명단에서 지울까요?`)) run(async () => { await admin.removeRoster(r.id); list.reload() }) }}>삭제</Button>}
+                    {!r.claimed_by && <Button size="sm" variant="ghost" disabled={busy} onClick={() => remove(r)}>삭제</Button>}
                   </td>
                 </tr>
               ))}
@@ -421,7 +446,7 @@ function UsageView() {
 
 const ACTION: Record<string, string> = {
   set_status: '회원 상태 변경', set_role: '역할 변경', create_invite: '초대 코드 발급', hide_content: '신고 내용 숨김',
-  dismiss_report: '신고 기각', unhide_content: '숨긴 내용 다시 보이기', set_group_status: '소모임 상태 변경', close_group: '소모임 닫기', delete_group: '소모임 삭제', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
+  dismiss_report: '신고 기각', unhide_content: '숨긴 내용 다시 보이기', set_group_status: '소모임 상태 변경', close_group: '소모임 닫기', delete_group: '소모임 삭제', withdraw: '회원 탈퇴', remove_roster: '명단에서 삭제', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
 }
 
 function Logs() {

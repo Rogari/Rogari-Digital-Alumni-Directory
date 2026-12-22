@@ -53,6 +53,7 @@ export function MyProfile() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [withdrawOpen, setWithdrawOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
+  const [removeRoster, setRemoveRoster] = useState(false)
   const [optOutOpen, setOptOutOpen] = useState(false)
   const [params, setParams] = useSearchParams()
   const [cardOpen, setCardOpen] = useState(() => params.get('card') === '1')
@@ -218,7 +219,6 @@ export function MyProfile() {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => auth.signOut()}>로그아웃</Button>
           <Button variant="outline" size="sm" onClick={() => auth.signOut(true)}>모든 기기에서 로그아웃</Button>
-          <Button variant="danger" size="sm" onClick={() => setWithdrawOpen(true)}>탈퇴하기</Button>
         </div>
       </Card>
 
@@ -240,6 +240,14 @@ export function MyProfile() {
           <a href="#/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>
           {opt && <button className="cursor-pointer text-clay-dark ml-auto" onClick={() => setOptOutOpen(true)}>선택 항목 동의 거두기</button>}
         </div>
+      </Card>
+
+      {/* 로그아웃과 헷갈려 누르지 않도록 화면 맨 아래에 따로 둬요 */}
+      <Card className="flex flex-col gap-2 mt-8">
+        <div className="font-bold">탈퇴</div>
+        <p className="m-0 text-sm text-ink-soft leading-relaxed">프로필, 사진, 로그인 계정이 바로 지워지고 되돌릴 수 없어요. 잠시 쉬는 것이라면 로그아웃만 해도 돼요.</p>
+        <Button variant="danger" size="sm" className="self-start mt-1"
+          onClick={() => { setConfirmText(''); setRemoveRoster(false); setError(null); setWithdrawOpen(true) }}>탈퇴하기</Button>
       </Card>
 
       <Modal open={optOutOpen} onClose={() => setOptOutOpen(false)} title="선택 항목 동의 거두기">
@@ -272,11 +280,24 @@ export function MyProfile() {
       </Modal>
 
       <Modal open={withdrawOpen} onClose={() => setWithdrawOpen(false)} title="탈퇴하기">
-        <p className="text-ink-soft leading-relaxed">프로필과 사진이 바로 지워지고 되돌릴 수 없어요. 쓴 글은 작성자 없이 남아요. 계속하려면 아래에 <b>탈퇴</b>라고 입력해 주세요.</p>
+        <dl className="m-0 mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-[15px] leading-relaxed">
+          <dt className="font-bold whitespace-nowrap">바로 지워요</dt>
+          <dd className="m-0 text-ink-soft">로그인 계정, 사진, 전화, 직장, 소개 같은 프로필. 되돌릴 수 없어요. 변경 이력은 30일 뒤 지워요.</dd>
+          <dt className="font-bold whitespace-nowrap">남아요</dt>
+          <dd className="m-0 text-ink-soft">{me.roster_id ? '동문 명단의 이름, 기수, 석사·박사 과정, 명단 이메일. 관리자만 볼 수 있어요. ' : ''}쓴 글과 댓글은 "탈퇴한 동문"으로 남아요.</dd>
+        </dl>
+        {me.roster_id && (
+          <label className="flex items-start gap-2.5 mb-4 p-4 rounded-[12px] bg-sand cursor-pointer text-[15px]">
+            <input type="checkbox" className="w-5 h-5 mt-0.5 accent-forest shrink-0" checked={removeRoster} onChange={(e) => setRemoveRoster(e.target.checked)} />
+            <span>명단에 남는 정보도 지워 달라고 요청할게요
+              <span className="block text-[13px] text-muted mt-0.5">관리자가 확인하고 지워요. 지운 뒤 다시 가입하려면 관리자 승인이 필요해요.</span></span>
+          </label>
+        )}
+        <p className="m-0 mb-2 text-ink-soft">계속하려면 아래에 <b>탈퇴</b>라고 입력해 주세요.</p>
         <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} aria-label="확인 문구" />
         <ErrorText error={error} />
         <Button variant="danger" className="mt-4 w-full" disabled={confirmText !== '탈퇴' || busy}
-          onClick={() => run(async () => { await members.withdraw(me.id); window.location.reload() })}>탈퇴하기</Button>
+          onClick={() => run(async () => { await members.withdraw(me.id, removeRoster); window.location.reload() })}>탈퇴하기</Button>
       </Modal>
     </div>
   )

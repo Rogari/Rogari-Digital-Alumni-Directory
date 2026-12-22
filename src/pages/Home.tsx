@@ -5,7 +5,7 @@ import { events, members, posts } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtAgo, fmtDate, fmtPrograms, fmtTime } from '../lib/format'
 import { BOARD_LABEL, FIELD_OPTIONS, type Post } from '../lib/types'
-import { Avatar, Button, Empty, Tag, useAsync } from '../components/ui'
+import { Avatar, Button, Empty, ErrorText, Tag, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
 import { CohortRooms } from '../components/CohortRooms'
 import { InstallCard } from '../components/InstallCard'
@@ -31,7 +31,8 @@ export function Home() {
   const next = upcoming.data?.[0]
   const going = next?.event_rsvps?.filter((r) => r.status === 'yes').length ?? 0
   const mustSee = (latest.data ?? []).filter(isMustSee).slice(0, 3)
-  const rest = (latest.data ?? []).filter((p) => !mustSee.includes(p)).slice(0, 5)
+  // 새 소식은 꼭 볼 소식에 나온 글도 빼지 않아요. 빼면 글이 있는데도 목록이 비어 보여요. (목록은 고정 글이 먼저라 최신순으로 다시 놓아요)
+  const news = [...(latest.data ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5)
 
   const [today] = useState(() => new Date(new Date().setHours(0, 0, 0, 0)))
   const daysLeft = next ? Math.max(0, Math.ceil((new Date(next.starts_at).setHours(0, 0, 0, 0) - today.getTime()) / 86400000)) : 0
@@ -85,15 +86,15 @@ export function Home() {
       <section className={`${box} bg-night text-white flex flex-col`}>
         <h2 className="m-0 font-sans text-sm font-bold text-night-muted">다가오는 모임</h2>
         {next ? (
-          <>
+          <Link to={`/events/${next.id}`} className="group flex-1 flex flex-col no-underline text-white hover:text-white">
             <div className="font-display font-bold text-[40px] md:text-[60px] leading-none mt-3">{daysLeft === 0 ? 'D-DAY' : `D-${daysLeft}`}</div>
             <div className="font-display font-bold text-[21px] mt-3">{next.title}</div>
             <div className="text-[15px] mt-1 text-night-muted">{fmtDate(next.starts_at)} {fmtTime(next.starts_at)}, {next.location ?? '장소 미정'}</div>
             <div className="text-[15px] text-night-muted">{going}명 참석 예정</div>
-            <Link to={`/events/${next.id}`} className="mt-auto pt-5 no-underline">
-              <span className="flex items-center justify-center h-13 bg-paper text-ink rounded-[12px] font-bold hover:bg-sand">참석 응답하기</span>
-            </Link>
-          </>
+            <div className="mt-auto pt-5">
+              <span className="flex items-center justify-center h-13 bg-paper text-ink rounded-[12px] font-bold group-hover:bg-sand">참석 응답하기</span>
+            </div>
+          </Link>
         ) : <p className="m-0 mt-3 font-bold text-[19px]">예정된 모임이 없어요</p>}
         {upcoming.data && upcoming.data.length > 1 && (
           <ul className="m-0 mt-5 p-0 list-none flex flex-col border-t border-night-soft">
@@ -173,9 +174,10 @@ export function Home() {
           <h2 className={h2}>새 소식</h2>
           <Link to="/board" className="text-sm font-bold min-h-11 inline-flex items-center">전체 보기</Link>
         </div>
-        {latest.data && rest.length === 0 && <Empty>첫 이야기를 남겨 보세요.</Empty>}
+        <ErrorText error={latest.error} />
+        {latest.data && news.length === 0 && <Empty>첫 이야기를 남겨 보세요.</Empty>}
         <ul className="m-0 p-0 list-none flex flex-col">
-          {rest.map((p) => (
+          {news.map((p) => (
             <li key={p.id} className="border-t border-line first:border-t-0">
               <Link to={`/posts/${p.id}`} className="no-underline text-ink hover:text-clay-dark flex items-center gap-3 min-h-13 py-2">
                 <span className={`text-[13px] font-bold w-16 shrink-0 ${isNews(p) ? 'text-coral' : 'text-muted'}`}>{BOARD_LABEL[p.board]}</span>
