@@ -63,7 +63,7 @@ export function Home() {
           <div className="text-sm text-muted">{today.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
           <h1 className="m-0 mt-1.5 text-[23px] md:text-[30px]">반가워요, {me.name}님. 누구를 찾으세요?</h1>
         </div>
-        <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); nav(`/directory?q=${encodeURIComponent(q)}`) }}>
+        <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); nav(q.trim() ? `/directory?q=${encodeURIComponent(q.trim())}` : '/directory') }}>
           <label className="flex-1 min-w-0 flex items-center gap-2.5 bg-paper border-[1.5px] border-line-strong focus-within:border-clay rounded-[12px] px-4 h-14 text-muted">
             <IconSearch size={20} stroke={2} aria-hidden="true" />
             <span className="sr-only">동문 검색</span>
@@ -72,7 +72,7 @@ export function Home() {
           <Button type="submit" size="lg" className="shrink-0">찾기</Button>
         </form>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted mr-1">자주 찾는 분야</span>
+          <span className="w-full sm:w-auto text-sm text-muted mr-1">이름을 몰라도 골라서 찾기</span>
           {FIELD_OPTIONS.slice(0, 4).map((f) => (
             <Link key={f} to={`/directory?field=${encodeURIComponent(f)}`} className="no-underline inline-flex items-center h-11 px-4 rounded-full bg-cream text-sm text-ink-soft hover:bg-sand hover:text-ink">{f}</Link>
           ))}

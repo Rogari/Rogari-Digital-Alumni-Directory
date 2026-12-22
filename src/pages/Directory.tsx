@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconSearch } from '@tabler/icons-react'
 import { members } from '../lib/api'
 import { COHORTS, DEGREE_LABEL, FIELD_OPTIONS, type Degree, type DirectoryEntry, type Visibility } from '../lib/types'
 import { fmtPrograms, matchProgram } from '../lib/format'
 import { DirectoryTabs } from '../components/DirectoryTabs'
-import { Avatar, Chip, Empty, ErrorText, Segmented, Spinner, Tag, useAsync } from '../components/ui'
+import { Avatar, Button, Chip, Empty, ErrorText, Segmented, Spinner, Tag, useAsync } from '../components/ui'
 
 type View = 'card' | 'list'
 const norm = (s: string) => s.replace(/\s/g, '').toLowerCase()
@@ -19,7 +19,7 @@ function Scope({ v }: { v?: Visibility | null }) {
 export function Directory() {
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
-  // 조건은 주소에 둬요. 동문 프로필을 보고 돌아오거나 홈의 '자주 찾는 분야'에서 넘어와도 그대로예요.
+  // 조건은 주소에 둬요. 동문 프로필을 보고 돌아오거나 홈의 '골라서 찾기'에서 넘어와도 그대로예요.
   const cohort = Number(params.get('cohort')) || undefined
   const field = params.get('field') ?? undefined
   const degree = (params.get('degree') as Degree | null) ?? undefined
@@ -32,11 +32,11 @@ export function Directory() {
     setParams(next, { replace })
   }
   const here = { directory: params.size ? `?${params}` : '' }
-  const [showFilters, setShowFilters] = useState(false)
   const [view, setView] = useState<View>(() => (localStorage.getItem('directory-view') as View | null) ?? 'card')
-  const activeFilters = [degree, field, mentor, contact].filter(Boolean).length
   const query = params.get('q') ?? ''
   useEffect(() => setQ(query), [query])
+  const filtered = Boolean(query || cohort || field || degree || mentor || contact)
+  const reset = () => { setQ(''); setParams({}, { replace: true }) }
   const { data, loading, error } = useAsync(() => members.directory({ cohort, field, mentor, q: query }), [cohort, field, mentor, query])
   // 학위를 고르면 그 학위로 다닌 기수만 봐요. 4기 탭에서 박사를 고르면 4기 박사만이에요.
   const list = (data ?? []).filter((m) => (!contact || m.phone || m.email) && (!degree || matchProgram(m.programs, m.cohort, { cohort, degree })))
@@ -54,45 +54,50 @@ export function Directory() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-[23px] md:text-[30px]">동문 찾기</h1>
-          <p className="m-0 mt-1 text-[15px] text-muted">이름, 회사, 직함, 연구 분야로 찾아요.</p>
+          <p className="m-0 mt-1 text-[15px] text-muted">이름을 몰라도 기수나 연구 분야만 골라 찾을 수 있어요.</p>
         </div>
         <DirectoryTabs />
       </div>
 
-      <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setParam('q', q, false) }}>
+      <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setParam('q', q.trim(), false) }}>
         <label className="flex-1 min-w-0 flex items-center gap-2.5 bg-paper border-[1.5px] border-line-strong focus-within:border-clay rounded-[12px] px-4 h-14 text-muted">
-          <IconSearch size={20} stroke={2} aria-hidden="true" />
-          <span className="sr-only">동문 검색</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름, 회사, 연구 분야" className="border-0 outline-0 bg-transparent w-full text-base text-ink placeholder:text-muted" />
+          <IconSearch size={20} stroke={2} aria-hidden="true" className="shrink-0" />
+          <span className="sr-only">이름, 회사, 직함, 연구 분야로 동문 검색</span>
+          {/* 검색어를 다 지우면 찾기를 누르지 않아도 바로 풀려요 */}
+          <input value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value && query) setParam('q', undefined) }} placeholder="이름, 회사, 연구 분야" className="border-0 outline-0 bg-transparent w-full text-base text-ink placeholder:text-muted" />
         </label>
-        <button type="button" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(!showFilters)}
-          className="md:hidden shrink-0 h-14 px-5 rounded-[12px] bg-paper border border-line-strong text-ink cursor-pointer">필터{activeFilters ? ` ${activeFilters}` : ''}</button>
+        <Button type="submit" size="lg" className="shrink-0">찾기</Button>
       </form>
 
-      {/* 기수 색인 (Tabs) */}
-      <div role="tablist" aria-label="기수" className="flex overflow-x-auto border-b border-line">
-        <button type="button" role="tab" aria-selected={!cohort} className={tab(!cohort)} onClick={() => setParam('cohort', undefined)}>전체</button>
-        {COHORTS.map((c) => <button key={c} type="button" role="tab" aria-selected={cohort === c} className={tab(cohort === c)} onClick={() => setParam('cohort', String(c))}>{c}기</button>)}
-      </div>
+      <section aria-labelledby="pick" className="flex flex-col gap-3">
+        <h2 id="pick" className="m-0 text-[17px]">골라서 찾기 <span className="font-sans font-normal text-sm text-muted">누르면 바로 찾아요</span></h2>
 
-      <div id="filters" className={`${showFilters ? 'flex' : 'hidden'} md:flex flex-col gap-3`}>
-        <div className="flex flex-wrap gap-2" aria-label="연구 분야">
-          {FIELD_OPTIONS.map((f) => <Chip key={f} active={field === f} onClick={() => setParam('field', field === f ? undefined : f)}>{f}</Chip>)}
+        {/* 기수 색인 (Tabs) */}
+        <div role="tablist" aria-label="기수" className="flex overflow-x-auto border-b border-line">
+          <button type="button" role="tab" aria-selected={!cohort} className={tab(!cohort)} onClick={() => setParam('cohort', undefined)}>전체</button>
+          {COHORTS.map((c) => <button key={c} type="button" role="tab" aria-selected={cohort === c} className={tab(cohort === c)} onClick={() => setParam('cohort', String(c))}>{c}기</button>)}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {(['master', 'phd'] as const).map((d) => <Chip key={d} active={degree === d} onClick={() => setParam('degree', degree === d ? undefined : d)}>{DEGREE_LABEL[d]}</Chip>)}
-          <Chip active={mentor} onClick={() => setParam('mentor', mentor ? undefined : '1')}>멘토 가능</Chip>
-          <Chip active={contact} onClick={() => setParam('contact', contact ? undefined : '1')}>연락처 공개만</Chip>
-        </div>
-      </div>
+
+        <FilterRow label="연구 분야">
+          {FIELD_OPTIONS.map((f) => <Chip key={f} className="shrink-0" active={field === f} onClick={() => setParam('field', field === f ? undefined : f)}>{f}</Chip>)}
+        </FilterRow>
+        <FilterRow label="그 밖에">
+          {(['master', 'phd'] as const).map((d) => <Chip key={d} className="shrink-0" active={degree === d} onClick={() => setParam('degree', degree === d ? undefined : d)}>{DEGREE_LABEL[d]}</Chip>)}
+          <Chip className="shrink-0" active={mentor} onClick={() => setParam('mentor', mentor ? undefined : '1')}>멘토 가능</Chip>
+          <Chip className="shrink-0" active={contact} onClick={() => setParam('contact', contact ? undefined : '1')}>연락처 공개만</Chip>
+        </FilterRow>
+      </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-[15px] text-ink-soft" role="status">{summary ? `${summary}, ` : ''}<b className="text-ink">{list.length}명</b></p>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <p className="m-0 text-[15px] text-ink-soft" role="status">{summary ? `${summary}, ` : '가입한 동문 전체, '}<b className="text-ink">{loading ? '찾는 중' : `${list.length}명`}</b></p>
+          {filtered && <Button variant="ghost" size="sm" onClick={reset}>조건 모두 지우기</Button>}
+        </div>
         <Segmented label="보기 방식" value={view} onChange={changeView} options={[{ value: 'card', label: '명함 보기' }, { value: 'list', label: '목록 보기' }]} />
       </div>
 
       <ErrorText error={error} />
-      {loading ? <Spinner /> : list.length === 0 ? <Empty>조건에 맞는 동문이 없어요.</Empty> : view === 'card' ? (
+      {loading ? <Spinner /> : list.length === 0 ? <Empty>{filtered ? '가입한 동문 중에는 조건에 맞는 분이 없어요. 조건을 줄여 보세요.' : '아직 가입한 동문이 없어요.'}</Empty> : view === 'card' ? (
         <ul className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
           {list.map((m) => <li key={m.id}><MemberCard m={m} query={query} field={field} here={here} /></li>)}
         </ul>
@@ -112,6 +117,10 @@ export function Directory() {
         </ul>
       )}
 
+      {(field || mentor || contact) && !!preview.data?.length && (
+        <p className="m-0 text-sm text-muted">아직 가입 전인 동문은 이름과 기수만 있어서 연구 분야, 멘토, 연락처 조건으로는 찾을 수 없어요.</p>
+      )}
+
       {waiting.length > 0 && (
         <section className="flex flex-col gap-3 mt-4" aria-labelledby="waiting">
           <div>
@@ -129,6 +138,16 @@ export function Directory() {
           </ul>
         </section>
       )}
+    </div>
+  )
+}
+
+/** 고르는 조건 한 줄. 휴대폰에서는 옆으로 밀어서 보고, 넓은 화면에서는 줄을 바꿔요. */
+function FilterRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center md:items-start gap-3">
+      <span aria-hidden="true" className="shrink-0 w-16 text-sm text-muted md:leading-[44px]">{label}</span>
+      <div className="flex-1 min-w-0 flex md:flex-wrap gap-2 overflow-x-auto md:overflow-visible">{children}</div>
     </div>
   )
 }
