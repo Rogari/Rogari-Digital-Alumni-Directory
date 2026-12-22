@@ -17,9 +17,8 @@ export function InstallCard({ className = '' }: { className?: string }) {
   const [hidden, setHidden] = useState(laterActive)
   const ios = platform.os === 'ios' || platform.os === 'ipados'
 
-  // 이미 앱으로 열었거나, 설치할 방법이 없는 PC 브라우저(파이어폭스 등)에서는 보여 주지 않아요.
+  // 이미 앱으로 열었으면 보여 주지 않아요. PC에서도 보여서 '더보기'로 안내 페이지를 열 수 있어요.
   if (hidden || justInstalled || platform.standalone) return null
-  if (!platform.inApp && !ios && platform.os !== 'android' && !canInstall) return null
 
   const later = () => {
     localStorage.setItem(LATER_KEY, String(Date.now() + LATER_DAYS * 86400000))
@@ -63,6 +62,7 @@ export function InstallCard({ className = '' }: { className?: string }) {
       {platform.inApp ? <OpenInBrowserActions platform={platform} />
         : canInstall ? <div><Button onClick={install}>앱 설치하기</Button></div>
           : ios ? <div className="grid sm:grid-cols-2 gap-3">{chromeFirst ? <>{chrome}{safari}</> : <>{safari}{chrome}</>}</div>
+            : platform.os !== 'android' ? <p className="m-0 text-[15px]">크롬·엣지는 주소창 오른쪽의 <b>설치 아이콘</b>이나 메뉴(⋮)의 <b>앱 설치</b>를 눌러요. 맥 Safari는 <b>파일 → Dock에 추가</b>예요.</p>
             : <p className="m-0 text-[15px]">{platform.browser === 'samsung' ? <>아래 오른쪽 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></> : <>주소창 오른쪽 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></>}</p>}
 
       <p className="m-0 text-sm text-muted">설치한 앱을 처음 열면 6자리 코드나 비밀번호로 한 번 더 로그인해 주세요.</p>
