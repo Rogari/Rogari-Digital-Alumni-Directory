@@ -99,3 +99,8 @@
   .rich-editor font[color="#6d3fc0"] { color: var(--color-mark-purple); }
   .rich-editor font[color="#5f6b7e"] { color: var(--color-mark-gray); }
 }
+
+/* 설치 안내 그림 (src/components/InstallSteps.tsx). 움직임 줄이기를 켜면 멈춰요 */
+@keyframes install-ring { 0% { opacity: 0.9; transform: scale(1) } 70%, 100% { opacity: 0; transform: scale(1.25) } }
+@keyframes install-tap { 0%, 100% { transform: translate(6px, 8px) } 45% { transform: translate(0, 0) } 55% { transform: translate(0, 0) scale(0.92) } }
+@keyframes install-sheet { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
