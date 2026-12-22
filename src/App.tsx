@@ -23,6 +23,7 @@ import { Privacy } from './pages/Privacy'
 import { InstallPage } from './pages/Install'
 import { Terms } from './pages/Terms'
 import { FacultyConsent } from './pages/FacultyConsent'
+import { UpdateBar } from './components/UpdateBar'
 import { Reconsent } from './pages/Reconsent'
 import { TERMS_VERSION } from './lib/legal'
 import { FacultyDetail, FacultyList } from './pages/Faculty'
@@ -107,6 +108,7 @@ export default function App() {
   if (!isConfigured) return <NotConfigured />
   return (
     <SessionProvider>
+      <UpdateBar />
       <HashRouter>
         <Gate />
       </HashRouter>
