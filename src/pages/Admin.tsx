@@ -125,6 +125,16 @@ function Roster() {
   const shown = (list.data ?? []).filter((r) => !cohort || r.cohort === cohort || progsOf(r.id).some((e) => e.cohort === cohort))
   const rosterName = (id: number | null) => list.data?.find((r) => r.id === id)?.name ?? '명단 없음'
 
+  async function addRows() {
+    await run(async () => {
+      // 서버는 어느 이메일이 겹쳤는지 알려 주지 않아서, 넣기 전에 찾아 알려 줘요.
+      const seen = new Set((list.data ?? []).map((r) => r.email?.toLowerCase()))
+      const dup = parsed.rows.filter((r) => r.email && (seen.has(r.email) || !seen.add(r.email)))
+      if (dup.length) throw new Error(`이메일이 이미 명단에 있거나 두 번 적혀 있어요: ${dup.map((r) => `${r.name} ${r.email}`).join(', ')}. 고친 뒤 다시 눌러 주세요. 아직 아무도 추가하지 않았어요`)
+      await admin.addRoster(parsed.rows); setCsv(''); list.reload()
+    })
+  }
+
   async function makeInvite(r: RosterEntry | null) {
     await run(async () => {
       const code = await admin.createInvite(r?.id ?? null, r ? `${r.cohort}기 ${r.name}` : '명단 없이 초대')
@@ -141,7 +151,7 @@ function Roster() {
         <Textarea value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={'홍길동, 1, hong@example.com\n김영희, 2, kim@example.com'} className="font-mono text-sm min-h-36" />
         {csv && <p className="m-0 text-sm">{parsed.rows.length}명 인식{parsed.bad.length ? `, ${parsed.bad.length}줄은 형식이 맞지 않아 건너뜀` : ''}</p>}
         <ErrorText error={error} />
-        <Button className="self-start" disabled={busy || !parsed.rows.length} onClick={() => run(async () => { await admin.addRoster(parsed.rows); setCsv(''); list.reload() })}>명단에 추가</Button>
+        <Button className="self-start" disabled={busy || !parsed.rows.length} onClick={addRows}>명단에 추가</Button>
       </Card>
 
       <Card className="flex flex-col gap-3">

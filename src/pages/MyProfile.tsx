@@ -4,7 +4,7 @@ import { auth, members, signup, storage, type ProfilePatch } from '../lib/api'
 import { TERMS_VERSION } from '../lib/legal'
 import { resizeProfile, newFileName } from '../lib/image'
 import { useSession, useMe } from '../lib/session'
-import { fmtAgo, fmtDateTime, fmtPrograms } from '../lib/format'
+import { fmtAgo, fmtDateTime, fmtPrograms, webUrl } from '../lib/format'
 import { FIELD_OPTIONS, type Link as LinkT, type MemberHistory, type Privacy, type Visibility } from '../lib/types'
 import { Avatar, Button, Card, Chip, ErrorText, Field, Input, Modal, PageTitle, Textarea, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
@@ -44,7 +44,7 @@ function diffKeys(h: MemberHistory) {
 export function MyProfile() {
   const hasPassword = useHasPassword()
   const me = useMe()
-  const { refresh } = useSession()
+  const { refresh, session } = useSession()
   const [form, setForm] = useState<ProfilePatch>({})
   const [privacy, setPrivacy] = useState<Privacy | null>(null)
   const [busy, setBusy] = useState(false)
@@ -98,7 +98,11 @@ export function MyProfile() {
 
   async function save() {
     await run(async () => {
-      const cleanLinks = links.filter((l) => l.url.trim()).map((l) => ({ label: l.label.trim(), url: l.url.trim() }))
+      const cleanLinks = links.filter((l) => l.url.trim()).map((l) => {
+        const url = webUrl(l.url)
+        if (!url) throw new Error(`링크 주소를 다시 확인해 주세요: ${l.url.trim()}`)
+        return { label: l.label.trim(), url }
+      })
       await members.update(me.id, { ...form, links: cleanLinks, last_confirmed_at: new Date().toISOString() })
       if (privacy) {
         const { member_id: _m, ...p } = privacy
@@ -210,7 +214,7 @@ export function MyProfile() {
 
       <Card tone="sand" className="flex flex-col gap-3">
         <div className="font-bold">계정</div>
-        <div className="text-sm text-ink-soft">로그인 이메일 {me.email ?? '-'} · 본인 확인 {me.verified_via === 'roster_email' ? '명단 이메일' : me.verified_via === 'email_code' ? '인증 코드' : me.verified_via === 'invite' ? '초대 코드' : '관리자 승인'}</div>
+        <div className="text-sm text-ink-soft">로그인 이메일 {session?.user.email ?? '-'} · 본인 확인 {me.verified_via === 'roster_email' ? '명단 이메일' : me.verified_via === 'email_code' ? '인증 코드' : me.verified_via === 'invite' ? '초대 코드' : '관리자 승인'}</div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => auth.signOut()}>로그아웃</Button>
           <Button variant="outline" size="sm" onClick={() => auth.signOut(true)}>모든 기기에서 로그아웃</Button>
