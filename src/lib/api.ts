@@ -263,8 +263,10 @@ export const posts = {
   async update(id: number, p: Partial<Pick<Post, 'board' | 'title' | 'body' | 'pinned'>>) {
     check(await sb.from('posts').update(p).eq('id', id))
   },
-  async remove(id: number) {
-    check(await sb.from('posts').delete().eq('id', id))
+  /** 사진 파일을 먼저 지우고 글을 지워요. 순서가 바뀌면 파일 지우기가 실패했을 때 저장소에 남아요. */
+  async remove(p: Pick<Post, 'id' | 'post_photos'>) {
+    await storage.remove((p.post_photos ?? []).flatMap((ph) => [ph.path, ph.thumb_path]))
+    check(await sb.from('posts').delete().eq('id', p.id))
   },
   async addPhotos(postId: number, photos: { path: string; thumb_path: string }[], start = 0) {
     if (!photos.length) return
@@ -465,6 +467,10 @@ export const admin = {
   },
   async handleReport(id: number, hide: boolean) {
     check(await sb.rpc('admin_handle_report', { p_report: id, p_hide: hide }))
+  },
+  /** 신고로 숨긴 글이나 댓글을 다시 보이게 합니다. */
+  async unhide(type: 'post' | 'comment', id: number) {
+    check(await sb.rpc('admin_unhide', { p_type: type, p_id: id }))
   },
   async reportTarget(type: 'post' | 'comment', id: number): Promise<{ title?: string; body: string; post_id?: number } | null> {
     if (type === 'post') return check(await sb.from('posts').select('title, body').eq('id', id).maybeSingle())

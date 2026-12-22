@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { auth, signup } from '../lib/api'
 import { useSession } from '../lib/session'
 import { COHORTS, type ConsentChoice, type Degree } from '../lib/types'
@@ -34,6 +34,19 @@ export function Onboarding() {
   const [info, setInfo] = useState<string | null>(null)
 
   const step1Done = member?.consent_version === TERMS_VERSION && !!member?.name && !!member?.cohort
+
+  // 승인을 기다리는 동안 20초마다, 그리고 화면으로 돌아올 때 결과를 확인해요.
+  const waiting = member?.status === 'pending' && !!member.request_note
+  useEffect(() => {
+    if (!waiting) return
+    const look = () => {
+      if (document.visibilityState !== 'visible') return
+      signup.bootstrap().then((m) => { if (m.status !== 'pending') return refresh() }).catch(() => { /* 연결이 끊기면 다음 차례에 */ })
+    }
+    const timer = setInterval(look, 20_000)
+    document.addEventListener('visibilitychange', look)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look) }
+  }, [waiting, refresh])
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setError(null); setInfo(null)
