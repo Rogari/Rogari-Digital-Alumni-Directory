@@ -6,9 +6,10 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
   AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupInvite, GroupMember, Invite,
-  Member, MemberHistory, NotifyPrefs, Post, Privacy, Report, RosterEntry, RosterPrefill, RosterPreview, RsvpStatus, Usage,
+  Member, MemberHistory, NotifyPrefs, Post, PostPhoto, Privacy, Report, RosterEntry, RosterPrefill, RosterPreview, RsvpStatus, Usage,
   Degree, Enrollment, Program,
 } from './types'
+import { koError } from './errors'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -23,7 +24,7 @@ const BUCKET = 'photos'
 
 type DataOf<R> = R extends { data: infer D } ? D : undefined
 function check<R extends { error: { message: string } | null }>(res: R): NonNullable<DataOf<R>> {
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw new Error(koError(res.error))
   return (res as { data?: unknown }).data as NonNullable<DataOf<R>>
 }
 
@@ -52,12 +53,7 @@ export const auth = {
     check(await sb.auth.verifyOtp({ email, token, type: 'email' }))
   },
   async signInWithPassword(email: string, password: string) {
-    const { error } = await sb.auth.signInWithPassword({ email, password })
-    if (error) {
-      throw new Error(/invalid login credentials/i.test(error.message)
-        ? '이메일 또는 비밀번호가 맞지 않아요. 비밀번호를 정하지 않았거나 잊었다면 로그인 코드를 받아 주세요'
-        : error.message)
-    }
+    check(await sb.auth.signInWithPassword({ email, password }))
   },
   /** 로그인한 상태에서 비밀번호를 정하거나 바꿉니다. 다음부터 코드 없이 로그인할 수 있어요. */
   async setPassword(password: string) {
@@ -66,7 +62,7 @@ export const auth = {
       if (/same.*password|different from the old/i.test(error.message)) throw new Error('지금 쓰는 비밀번호와 달라야 해요')
       if (/weak|at least|characters/i.test(error.message)) throw new Error('비밀번호가 너무 쉬워요. 8자 이상으로 영문과 숫자를 섞어 주세요')
       if (/reauthenticat/i.test(error.message)) throw new Error('보안을 위해 로그아웃 후 코드로 다시 로그인한 뒤 바꿔 주세요')
-      throw new Error(error.message)
+      throw new Error(koError(error))
     }
   },
   async signOut(everywhere = false) {
@@ -100,7 +96,7 @@ export const signup = {
   async sendRosterCode(name: string, cohort: number): Promise<string> {
     const { data, error } = await sb.functions.invoke('send-roster-code', { body: { name, cohort } })
     if (error) {
-      let msg = error.message
+      let msg = koError(error)
       try {
         const body = await (error as { context?: Response }).context?.json()
         if (body?.error) msg = body.error
@@ -272,8 +268,11 @@ export const posts = {
     if (!photos.length) return
     check(await sb.from('post_photos').insert(photos.map((p, i) => ({ ...p, post_id: postId, sort: start + i }))))
   },
-  async removePhoto(id: number) {
-    check(await sb.from('post_photos').delete().eq('id', id))
+  /** 글에서 사진을 뺍니다. 글 지우기처럼 파일을 먼저 지워요. */
+  async removePhotos(photos: PostPhoto[]) {
+    if (!photos.length) return
+    await storage.remove(photos.flatMap((ph) => [ph.path, ph.thumb_path]))
+    check(await sb.from('post_photos').delete().in('id', photos.map((ph) => ph.id)))
   },
   async comments(postId: number): Promise<Comment[]> {
     return check(await sb.from('comments').select('*').eq('post_id', postId).order('created_at')) as Comment[]
@@ -400,7 +399,7 @@ export const faculty = {
   async requestConsent(id: number) {
     const { error } = await sb.functions.invoke('send-faculty-consent', { body: { facultyId: id } })
     if (error) {
-      let msg = error.message
+      let msg = koError(error)
       try {
         const body = await (error as { context?: Response }).context?.json()
         if (body?.error) msg = body.error

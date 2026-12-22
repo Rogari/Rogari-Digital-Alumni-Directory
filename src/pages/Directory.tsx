@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconSearch } from '@tabler/icons-react'
 import { members } from '../lib/api'
@@ -19,16 +19,24 @@ function Scope({ v }: { v?: Visibility | null }) {
 export function Directory() {
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
-  // 홈의 '자주 찾는 분야'에서 넘어오면 그 조건으로 시작해요.
-  const [cohort, setCohort] = useState<number | undefined>(() => Number(params.get('cohort')) || undefined)
-  const [field, setField] = useState<string | undefined>(() => params.get('field') ?? undefined)
-  const [degree, setDegree] = useState<Degree | undefined>(() => (params.get('degree') as Degree | null) ?? undefined)
-  const [mentor, setMentor] = useState(() => params.get('mentor') === '1')
-  const [contact, setContact] = useState(false)
+  // 조건은 주소에 둬요. 동문 프로필을 보고 돌아오거나 홈의 '자주 찾는 분야'에서 넘어와도 그대로예요.
+  const cohort = Number(params.get('cohort')) || undefined
+  const field = params.get('field') ?? undefined
+  const degree = (params.get('degree') as Degree | null) ?? undefined
+  const mentor = params.get('mentor') === '1'
+  const contact = params.get('contact') === '1'
+  const setParam = (k: string, v: string | undefined, replace = true) => {
+    const next = new URLSearchParams(params)
+    if (v) next.set(k, v)
+    else next.delete(k)
+    setParams(next, { replace })
+  }
+  const here = { directory: params.size ? `?${params}` : '' }
   const [showFilters, setShowFilters] = useState(false)
   const [view, setView] = useState<View>(() => (localStorage.getItem('directory-view') as View | null) ?? 'card')
   const activeFilters = [degree, field, mentor, contact].filter(Boolean).length
   const query = params.get('q') ?? ''
+  useEffect(() => setQ(query), [query])
   const { data, loading, error } = useAsync(() => members.directory({ cohort, field, mentor, q: query }), [cohort, field, mentor, query])
   // 학위를 고르면 그 학위로 다닌 기수만 봐요. 4기 탭에서 박사를 고르면 4기 박사만이에요.
   const list = (data ?? []).filter((m) => (!contact || m.phone || m.email) && (!degree || matchProgram(m.programs, m.cohort, { cohort, degree })))
@@ -51,7 +59,7 @@ export function Directory() {
         <DirectoryTabs />
       </div>
 
-      <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setParams(q ? { q } : {}) }}>
+      <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setParam('q', q, false) }}>
         <label className="flex-1 min-w-0 flex items-center gap-2.5 bg-paper border-[1.5px] border-line-strong focus-within:border-clay rounded-[12px] px-4 h-14 text-muted">
           <IconSearch size={20} stroke={2} aria-hidden="true" />
           <span className="sr-only">동문 검색</span>
@@ -63,18 +71,18 @@ export function Directory() {
 
       {/* 기수 색인 (Tabs) */}
       <div role="tablist" aria-label="기수" className="flex overflow-x-auto border-b border-line">
-        <button type="button" role="tab" aria-selected={!cohort} className={tab(!cohort)} onClick={() => setCohort(undefined)}>전체</button>
-        {COHORTS.map((c) => <button key={c} type="button" role="tab" aria-selected={cohort === c} className={tab(cohort === c)} onClick={() => setCohort(c)}>{c}기</button>)}
+        <button type="button" role="tab" aria-selected={!cohort} className={tab(!cohort)} onClick={() => setParam('cohort', undefined)}>전체</button>
+        {COHORTS.map((c) => <button key={c} type="button" role="tab" aria-selected={cohort === c} className={tab(cohort === c)} onClick={() => setParam('cohort', String(c))}>{c}기</button>)}
       </div>
 
       <div id="filters" className={`${showFilters ? 'flex' : 'hidden'} md:flex flex-col gap-3`}>
         <div className="flex flex-wrap gap-2" aria-label="연구 분야">
-          {FIELD_OPTIONS.map((f) => <Chip key={f} active={field === f} onClick={() => setField(field === f ? undefined : f)}>{f}</Chip>)}
+          {FIELD_OPTIONS.map((f) => <Chip key={f} active={field === f} onClick={() => setParam('field', field === f ? undefined : f)}>{f}</Chip>)}
         </div>
         <div className="flex flex-wrap gap-2">
-          {(['master', 'phd'] as const).map((d) => <Chip key={d} active={degree === d} onClick={() => setDegree(degree === d ? undefined : d)}>{DEGREE_LABEL[d]}</Chip>)}
-          <Chip active={mentor} onClick={() => setMentor(!mentor)}>멘토 가능</Chip>
-          <Chip active={contact} onClick={() => setContact(!contact)}>연락처 공개만</Chip>
+          {(['master', 'phd'] as const).map((d) => <Chip key={d} active={degree === d} onClick={() => setParam('degree', degree === d ? undefined : d)}>{DEGREE_LABEL[d]}</Chip>)}
+          <Chip active={mentor} onClick={() => setParam('mentor', mentor ? undefined : '1')}>멘토 가능</Chip>
+          <Chip active={contact} onClick={() => setParam('contact', contact ? undefined : '1')}>연락처 공개만</Chip>
         </div>
       </div>
 
@@ -86,13 +94,13 @@ export function Directory() {
       <ErrorText error={error} />
       {loading ? <Spinner /> : list.length === 0 ? <Empty>조건에 맞는 동문이 없어요.</Empty> : view === 'card' ? (
         <ul className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
-          {list.map((m) => <li key={m.id}><MemberCard m={m} query={query} field={field} /></li>)}
+          {list.map((m) => <li key={m.id}><MemberCard m={m} query={query} field={field} here={here} /></li>)}
         </ul>
       ) : (
         <ul className="m-0 p-0 list-none bg-paper rounded-[16px] px-4 md:px-5">
           {list.map((m) => (
             <li key={m.id} className="border-t border-line first:border-t-0">
-              <Link to={`/members/${m.id}`} className="no-underline text-ink hover:text-clay-dark flex items-center gap-3 min-h-14 py-2">
+              <Link to={`/members/${m.id}`} state={here} className="no-underline text-ink hover:text-clay-dark flex items-center gap-3 min-h-14 py-2">
                 <Avatar name={m.name} path={m.photo_path} size={40} />
                 <span className="font-bold shrink-0">{m.name}</span>
                 <span className="text-sm text-muted shrink-0">{fmtPrograms(m.programs, m.cohort)}</span>
@@ -126,11 +134,11 @@ export function Directory() {
 }
 
 /** 명함 모양 동문 카드. 검색어나 고른 분야와 맞은 분야 배지만 파랗게 보여요. */
-function MemberCard({ m, query, field }: { m: DirectoryEntry; query: string; field?: string }) {
+function MemberCard({ m, query, field, here }: { m: DirectoryEntry; query: string; field?: string; here: { directory: string } }) {
   const s = norm(query)
   const matched = (f: string) => f === field || (!!s && norm(f).includes(s))
   return (
-    <Link to={`/members/${m.id}`} className="no-underline text-ink hover:text-ink block h-full">
+    <Link to={`/members/${m.id}`} state={here} className="no-underline text-ink hover:text-ink block h-full">
       <article className="bg-paper rounded-[16px] p-5 flex flex-col gap-3 h-full hover:bg-sand transition">
         <div className="flex items-center gap-3.5">
           <Avatar name={m.name} path={m.photo_path} size={56} />

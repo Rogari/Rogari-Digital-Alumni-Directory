@@ -29,6 +29,9 @@ export function PostEditor() {
   // 글은 저장됐는데 사진에서 실패했을 때, 다시 눌러도 같은 글이 또 생기지 않게 기억해요.
   const savedId = useRef<number | null>(null)
   const [photosSaved, setPhotosSaved] = useState(0)
+  // 고칠 때 뺀 사진. 저장을 눌러야 실제로 지워요.
+  const [removed, setRemoved] = useState<number[]>([])
+  const [thumbs, setThumbs] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (editId) posts.get(editId).then((p) => {
@@ -36,6 +39,9 @@ export function PostEditor() {
       setExisting(p); setBoard(p.board); setTitle(p.title); setBody(p.body); setPinned(p.pinned)
     }).catch(setError)
   }, [editId])
+  useEffect(() => {
+    storage.urls((existing?.post_photos ?? []).map((ph) => ph.thumb_path)).then(setThumbs).catch(() => {})
+  }, [existing])
   const gid = existing?.group_id ?? groupId
   useEffect(() => {
     if (gid) groups.get(gid).then((g) => setIsLeader(g?.leader_id === me.id)).catch(() => {})
@@ -43,7 +49,9 @@ export function PostEditor() {
 
   const canNotice = me.role === 'admin' || (!!gid && isLeader)
   const canPin = me.role === 'admin' || (!!gid && isLeader)
-  const existingCount = existing?.post_photos?.length ?? 0
+  const before = [...(existing?.post_photos ?? [])].sort((a, b) => a.sort - b.sort)
+  const kept = before.filter((ph) => !removed.includes(ph.id))
+  const nextSort = (before.at(-1)?.sort ?? -1) + 1
 
   async function submit() {
     setBusy(true); setError(null)
@@ -59,6 +67,7 @@ export function PostEditor() {
       if (id) await posts.update(id, { board, title: title.trim(), body, pinned })
       else id = await posts.create({ board, title: title.trim(), body, pinned, group_id: gid, author_id: me.id })
       savedId.current = id
+      await posts.removePhotos(before.filter((ph) => removed.includes(ph.id)))
       for (const [i, { full, thumb }] of ready.entries()) {
         setProgress(`사진 ${i + 1}/${ready.length} 올리는 중…`)
         const name = newFileName()
@@ -66,7 +75,7 @@ export function PostEditor() {
         try {
           await storage.upload(photo.path, full)
           await storage.upload(photo.thumb_path, thumb)
-          await posts.addPhotos(id, [photo], existingCount + photosSaved + i)
+          await posts.addPhotos(id, [photo], nextSort + photosSaved + i)
         } catch (e) {
           await storage.remove([photo.path, photo.thumb_path]).catch(() => {})
           setPhotosSaved(photosSaved + i)
@@ -95,8 +104,19 @@ export function PostEditor() {
         <Field label="내용"><Textarea className="min-h-48" maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
         <div>
           <span className="text-sm text-ink-soft">사진 (최대 {MAX_PHOTOS}장, 자동으로 줄여요)</span>
-          {existingCount > 0 && <p className="text-xs text-muted mt-1">이미 붙은 사진 {existingCount}장</p>}
-          <div className="mt-2"><PhotoPicker files={files} onChange={setFiles} max={MAX_PHOTOS - existingCount - photosSaved} /></div>
+          {before.length > 0 && <p className="text-xs text-muted mt-1">이미 붙은 사진 {kept.length}장{removed.length > 0 ? `, 저장하면 ${removed.length}장이 지워져요` : ''}</p>}
+          {kept.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {kept.map((ph) => (
+                <div key={ph.id} className="relative w-20 h-20 rounded-[12px] bg-sand">
+                  {thumbs[ph.thumb_path] && <img src={thumbs[ph.thumb_path]} alt="" className="w-20 h-20 rounded-[12px] object-cover" />}
+                  <button type="button" aria-label="이미 붙은 사진 빼기" disabled={busy} onClick={() => setRemoved([...removed, ph.id])}
+                    className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-ink text-cream text-sm cursor-pointer">×</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="mt-2"><PhotoPicker files={files} onChange={setFiles} max={MAX_PHOTOS - kept.length - photosSaved} /></div>
         </div>
         <p className="m-0 text-xs text-muted leading-relaxed bg-sand rounded-[12px] px-3 py-2">
           올리기 전에 확인해 주세요. 사진에 얼굴이 나온 동문에게는 올려도 되는지 먼저 물어봐 주세요. 다른 사람이 만든 글, 사진, 자료는 허락받은 것만 올려 주세요.

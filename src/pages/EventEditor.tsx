@@ -34,6 +34,7 @@ export function EventEditor() {
   useEffect(() => { if (groupId) groups.get(groupId).then((g) => setGroupName(g?.name ?? null)) }, [groupId])
 
   async function submit() {
+    if (end && end < start) { setError('끝나는 시간이 시작보다 빨라요. 시간을 다시 확인해 주세요'); return }
     setBusy(true); setError(null)
     try {
       const row = {
@@ -54,7 +55,7 @@ export function EventEditor() {
         <Field label="제목"><Input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
         <div className="grid md:grid-cols-2 gap-4">
           <Field label="시작 (한국 시간)"><Input type="datetime-local" required value={start} onChange={(e) => setStart(e.target.value)} /></Field>
-          <Field label="끝 (선택)"><Input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
+          <Field label="끝 (선택)"><Input type="datetime-local" min={start} value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
         </div>
         <Field label="장소"><Input value={location} onChange={(e) => setLocation(e.target.value)} /></Field>
         {!groupId && (
