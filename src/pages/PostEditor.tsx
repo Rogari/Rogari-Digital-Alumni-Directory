@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { groups, posts, storage } from '../lib/api'
 import { newFileName, resizePostPhoto } from '../lib/image'
@@ -26,6 +26,9 @@ export function PostEditor() {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
   const [error, setError] = useState<unknown>(null)
+  // 글은 저장됐는데 사진에서 실패했을 때, 다시 눌러도 같은 글이 또 생기지 않게 기억해요.
+  const savedId = useRef<number | null>(null)
+  const [photosSaved, setPhotosSaved] = useState(0)
 
   useEffect(() => {
     if (editId) posts.get(editId).then((p) => {
@@ -45,20 +48,32 @@ export function PostEditor() {
   async function submit() {
     setBusy(true); setError(null)
     try {
-      let id = editId
+      // 못 여는 사진이 있으면 글을 저장하기 전에 알려 줘요.
+      const ready: { full: Blob; thumb: Blob }[] = []
+      for (const [i, f] of files.entries()) {
+        setProgress(`사진 ${i + 1}/${files.length} 줄이는 중…`)
+        ready.push(await resizePostPhoto(f))
+      }
+      setProgress('')
+      let id = editId ?? savedId.current
       if (id) await posts.update(id, { board, title: title.trim(), body, pinned })
       else id = await posts.create({ board, title: title.trim(), body, pinned, group_id: gid, author_id: me.id })
-      const uploaded: { path: string; thumb_path: string }[] = []
-      for (const [i, f] of files.entries()) {
-        setProgress(`사진 ${i + 1}/${files.length} 줄여서 올리는 중…`)
-        const { full, thumb } = await resizePostPhoto(f)
+      savedId.current = id
+      for (const [i, { full, thumb }] of ready.entries()) {
+        setProgress(`사진 ${i + 1}/${ready.length} 올리는 중…`)
         const name = newFileName()
-        uploaded.push({
-          path: await storage.upload(`posts/${me.id}/${name}`, full),
-          thumb_path: await storage.upload(`posts/${me.id}/t-${name}`, thumb),
-        })
+        const photo = { path: `posts/${me.id}/${name}`, thumb_path: `posts/${me.id}/t-${name}` }
+        try {
+          await storage.upload(photo.path, full)
+          await storage.upload(photo.thumb_path, thumb)
+          await posts.addPhotos(id, [photo], existingCount + photosSaved + i)
+        } catch (e) {
+          await storage.remove([photo.path, photo.thumb_path]).catch(() => {})
+          setPhotosSaved(photosSaved + i)
+          setFiles(files.slice(i))   // 이미 올린 사진은 빼고, 남은 사진만 다시 올려요
+          throw new Error(`글은 저장됐지만 사진 ${ready.length - i}장을 못 올렸어요. 다시 누르면 남은 사진만 올려요. (${e instanceof Error ? e.message : e})`)
+        }
       }
-      await posts.addPhotos(id!, uploaded, existingCount)
       nav(`/posts/${id}`, { replace: true })
     } catch (e) {
       setError(e)
@@ -81,7 +96,7 @@ export function PostEditor() {
         <div>
           <span className="text-sm text-ink-soft">사진 (최대 {MAX_PHOTOS}장, 자동으로 줄여요)</span>
           {existingCount > 0 && <p className="text-xs text-muted mt-1">이미 붙은 사진 {existingCount}장</p>}
-          <div className="mt-2"><PhotoPicker files={files} onChange={setFiles} max={MAX_PHOTOS - existingCount} /></div>
+          <div className="mt-2"><PhotoPicker files={files} onChange={setFiles} max={MAX_PHOTOS - existingCount - photosSaved} /></div>
         </div>
         <p className="m-0 text-xs text-muted leading-relaxed bg-sand rounded-[12px] px-3 py-2">
           올리기 전에 확인해 주세요. 사진에 얼굴이 나온 동문에게는 올려도 되는지 먼저 물어봐 주세요. 다른 사람이 만든 글, 사진, 자료는 허락받은 것만 올려 주세요.

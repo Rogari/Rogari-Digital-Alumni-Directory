@@ -18,6 +18,8 @@ export function EventEditor() {
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [audience, setAudience] = useState<'all' | 'cohort'>(me.role === 'admin' ? 'all' : 'cohort')
+  // 고칠 때는 일정의 원래 기수를 지켜요(관리자가 다른 기수 일정을 고쳐도 바뀌지 않게).
+  const [cohort, setCohort] = useState<number | null>(me.cohort)
   const [groupName, setGroupName] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -26,9 +28,9 @@ export function EventEditor() {
     if (editId) events.get(editId).then((e) => {
       if (!e) return
       setTitle(e.title); setStart(toLocalInput(e.starts_at)); setEnd(toLocalInput(e.ends_at)); setLocation(e.location ?? '')
-      setDescription(e.description ?? ''); setAudience(e.cohort ? 'cohort' : 'all'); setGroupId(e.group_id)
+      setDescription(e.description ?? ''); setAudience(e.cohort ? 'cohort' : 'all'); setCohort(e.cohort ?? me.cohort); setGroupId(e.group_id)
     }).catch(setError)
-  }, [editId])
+  }, [editId, me.cohort])
   useEffect(() => { if (groupId) groups.get(groupId).then((g) => setGroupName(g?.name ?? null)) }, [groupId])
 
   async function submit() {
@@ -36,7 +38,7 @@ export function EventEditor() {
     try {
       const row = {
         title: title.trim(), starts_at: fromLocalInput(start)!, ends_at: fromLocalInput(end), location: location || null,
-        description: description || null, group_id: groupId, cohort: !groupId && audience === 'cohort' ? me.cohort : null, created_by: me.id,
+        description: description || null, group_id: groupId, cohort: !groupId && audience === 'cohort' ? cohort : null, created_by: me.id,
       }
       let id = editId
       if (id) { const { created_by: _c, ...upd } = row; void _c; await events.update(id, upd) }
@@ -59,7 +61,7 @@ export function EventEditor() {
           <Field label="대상" hint={me.role !== 'admin' ? '전체 대상 일정은 관리자만 등록할 수 있어요.' : undefined}>
             <Select value={audience} onChange={(e) => setAudience(e.target.value as 'all' | 'cohort')}>
               {me.role === 'admin' && <option value="all">전체 동문</option>}
-              <option value="cohort">우리 기수({me.cohort}기)</option>
+              <option value="cohort">{cohort === me.cohort ? `우리 기수(${cohort}기)` : `${cohort}기`}</option>
             </Select>
           </Field>
         )}

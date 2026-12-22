@@ -269,7 +269,7 @@ function Members() {
 function Reports({ onChange }: { onChange: () => void }) {
   const list = useAsync(async () => {
     const rs = await admin.reports()
-    const targets = await Promise.all(rs.filter((r) => r.status === 'open').map(async (r) => [`${r.target_type}:${r.target_id}`, await admin.reportTarget(r.target_type, r.target_id)] as const))
+    const targets = await Promise.all([...rs.filter((r) => r.status === 'open'), ...rs.filter((r) => r.status !== 'open').slice(0, 20)].map(async (r) => [`${r.target_type}:${r.target_id}`, await admin.reportTarget(r.target_type, r.target_id)] as const))
     return { rs, targets: Object.fromEntries(targets) }
   }, [])
   const { error, busy, run } = useRun()
@@ -296,7 +296,24 @@ function Reports({ onChange }: { onChange: () => void }) {
           </Card>
         )
       })}
-      {done.length > 0 && <p className="text-sm text-muted mt-3 mb-0">최근 처리한 신고 {done.length}건</p>}
+      {done.length > 0 && (
+        <Card className="flex flex-col gap-2 mt-3">
+          <div className="font-bold">최근 처리한 신고 {done.length}건</div>
+          <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-sm">
+            {done.map((r) => {
+              const postId = r.target_type === 'post' ? r.target_id : list.data!.targets[`${r.target_type}:${r.target_id}`]?.post_id
+              return (
+                <li key={r.id} className="flex flex-wrap items-center gap-2">
+                  <Tag>{r.status === 'resolved' ? '숨김' : '문제없음'}</Tag>
+                  <span className="flex-1 min-w-0 text-ink-soft">{r.reason}</span>
+                  {postId ? <Link to={`/posts/${postId}`}>원문 보기</Link> : <span className="text-muted">삭제됨</span>}
+                </li>
+              )
+            })}
+          </ul>
+          <p className="m-0 text-xs text-muted">숨긴 글과 댓글은 원문 화면에서 '다시 보이기'로 되돌릴 수 있어요.</p>
+        </Card>
+      )}
     </div>
   )
 }
@@ -359,7 +376,7 @@ function UsageView() {
 
 const ACTION: Record<string, string> = {
   set_status: '회원 상태 변경', set_role: '역할 변경', create_invite: '초대 코드 발급', hide_content: '신고 내용 숨김',
-  dismiss_report: '신고 기각', set_group_status: '소모임 상태 변경', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
+  dismiss_report: '신고 기각', unhide_content: '숨긴 내용 다시 보이기', set_group_status: '소모임 상태 변경', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
 }
 
 function Logs() {

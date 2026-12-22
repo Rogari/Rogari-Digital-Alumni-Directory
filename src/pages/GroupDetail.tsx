@@ -20,6 +20,7 @@ export function GroupDetail() {
   const mine = group?.group_members?.find((m) => m.member_id === me.id)
   const isMember = !!mine?.active || me.role === 'admin'
   const isLeader = group?.leader_id === me.id
+  const isAdmin = me.role === 'admin'
   const postList = useAsync(() => (isMember ? posts.list({ groupId: id }) : Promise.resolve([])), [id, isMember])
   const eventList = useAsync(() => (isMember ? events.upcoming(20, id) : Promise.resolve([])), [id, isMember])
   const [error, setError] = useState<unknown>(null)
@@ -80,7 +81,9 @@ export function GroupDetail() {
           </div>
           {tab === 'posts' && (
             <>
-              <Link to={`/posts/new?group=${id}`} className="no-underline self-end"><Button size="sm">글쓰기</Button></Link>
+              {mine?.active
+                ? <Link to={`/posts/new?group=${id}`} className="no-underline self-end"><Button size="sm">글쓰기</Button></Link>
+                : <p className="m-0 text-sm text-muted">관리자로 보고 있어요. 글을 쓰려면 소모임에 가입해 주세요.</p>}
               <PostList posts={postList.data ?? []} />
             </>
           )}
@@ -92,6 +95,7 @@ export function GroupDetail() {
           )}
           {tab === 'members' && (
             <Card className="flex flex-col gap-3">
+              {isAdmin && !group.leader_id && <p className="m-0 text-sm bg-sand rounded-[12px] px-4 py-3" role="status">모임장이 없어요. 멤버 가운데 새 모임장을 정해 주세요.</p>}
               {isLeader && (
                 <div className="flex items-center gap-2">
                   <span className="flex-1 text-sm text-muted">멤버 {active.length}명</span>
@@ -128,6 +132,9 @@ export function GroupDetail() {
                   <Avatar name={name(m.member_id)} path={g.data?.people[m.member_id]?.photo_path} size={36} />
                   <Link to={`/members/${m.member_id}`} className="flex-1">{name(m.member_id)}</Link>
                   {m.member_id === group.leader_id && <Tag tone="clay">모임장</Tag>}
+                  {isAdmin && !isLeader && m.member_id !== group.leader_id && (
+                    <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`${name(m.member_id)}님을 모임장으로 정할까요?`)) act(() => groups.update(id, { leader_id: m.member_id })) }}>모임장으로 정하기</Button>
+                  )}
                   {isLeader && m.member_id !== me.id && (
                     <>
                       <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`${name(m.member_id)}님에게 모임장을 넘길까요?`)) act(() => groups.update(id, { leader_id: m.member_id })) }}>모임장 넘기기</Button>

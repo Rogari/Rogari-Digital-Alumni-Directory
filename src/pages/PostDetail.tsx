@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { groups, members, posts, storage } from '../lib/api'
+import { admin, groups, members, posts, storage } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtAgo } from '../lib/format'
 import { BOARD_LABEL, type DirectoryEntry } from '../lib/types'
@@ -76,7 +76,8 @@ export function PostDetail() {
         )}
         <div className="flex flex-wrap gap-2 mt-6">
           {canEdit && <Link to={`/posts/${p.id}/edit`} className="no-underline"><Button variant="outline" size="sm">수정</Button></Link>}
-          {canDelete && <Button variant="outline" size="sm" onClick={() => act(async () => { if (confirmDelete()) { await posts.remove(p.id); nav(-1) } })}>삭제</Button>}
+          {canDelete && <Button variant="outline" size="sm" onClick={() => act(async () => { if (confirmDelete()) { await posts.remove(p); nav(-1) } })}>삭제</Button>}
+          {p.hidden && me.role === 'admin' && <Button variant="outline" size="sm" onClick={() => act(async () => { await admin.unhide('post', p.id); post.reload() })}>다시 보이기</Button>}
           {!canEdit && <Button variant="ghost" size="sm" onClick={() => setReport({ type: 'post', id: p.id })}>신고</Button>}
         </div>
         <ErrorText error={error} />
@@ -95,6 +96,7 @@ export function PostDetail() {
                   <p className="m-0 whitespace-pre-wrap text-[15px]">{c.body}</p>
                   <div className="flex gap-3 text-xs mt-1">
                     {(c.author_id === me.id || me.role === 'admin') && <button className="cursor-pointer text-muted" onClick={() => act(async () => { await posts.removeComment(c.id); comments.reload() })}>삭제</button>}
+                    {c.hidden && me.role === 'admin' && <button className="cursor-pointer text-clay-dark" onClick={() => act(async () => { await admin.unhide('comment', c.id); comments.reload() })}>다시 보이기</button>}
                     {c.author_id !== me.id && <button className="cursor-pointer text-muted" onClick={() => setReport({ type: 'comment', id: c.id })}>신고</button>}
                   </div>
                 </div>
