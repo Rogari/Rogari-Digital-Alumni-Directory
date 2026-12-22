@@ -44,7 +44,10 @@ export function InstallPage() {
         <StepPlayer key={guide} guide={guide} />
       </section>
 
-      <p className="m-0 text-sm text-muted">아이폰에서는 Safari와 홈 화면 앱이 로그인 정보를 따로 써요. 그래서 설치한 앱에서 한 번 더 로그인해야 해요. 앱을 지우고 싶으면 홈 화면에서 아이콘을 길게 눌러 삭제하면 돼요.</p>
+      <p className="m-0 text-sm text-muted">
+        {guide.startsWith('ios') ? '아이폰에서는 Safari와 홈 화면 앱이 로그인 정보를 따로 써요. 그래서 설치한 앱에서 한 번 더 로그인해야 해요. ' : ''}
+        앱을 지우고 싶으면 홈 화면에서 아이콘을 길게 눌러 삭제하면 돼요.
+      </p>
     </div>
   )
 }

@@ -39,7 +39,7 @@ export function detectPlatform(ua = navigator.userAgent): Platform {
 /** 설치 안내 종류. 설치 안내 페이지의 탭과 같아요. */
 export type GuideId = 'ios-safari' | 'ios-chrome' | 'android' | 'samsung' | 'pc'
 
-export const GUIDE_LABELS: Record<GuideId, string> = { 'ios-safari': '아이폰 Safari', 'ios-chrome': '아이폰 크롬', android: '안드로이드 크롬', samsung: '삼성 인터넷', pc: 'PC' }
+export const GUIDE_LABELS: Record<GuideId, string> = { 'ios-safari': '아이폰 Safari', 'ios-chrome': '아이폰 크롬', android: '갤럭시·안드로이드 크롬', samsung: '갤럭시 삼성 인터넷', pc: 'PC' }
 
 export function defaultGuide(p: Platform): GuideId {
   if (p.os === 'ios' || p.os === 'ipados') return p.browser === 'chrome' ? 'ios-chrome' : 'ios-safari'
