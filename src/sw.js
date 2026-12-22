@@ -9,7 +9,7 @@ const scope = new URL(self.registration.scope)
 const INDEX = scope.href
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE.map((p) => new URL(p, scope).href))).then(() => self.skipWaiting()))
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE.map((p) => new Request(new URL(p, scope).href, p === './' ? { cache: 'reload' } : {})))).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (e) => {
@@ -40,9 +40,9 @@ self.addEventListener('fetch', (e) => {
   // 다른 주소(Supabase 등)는 손대지 않아요. 개인 정보는 기기에 따로 저장되지 않아요.
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return
 
-  // 화면 이동: 항상 새 버전을 먼저 받고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여 줘요.
+  // 화면 이동: 브라우저가 잠시 갖고 있는 예전 화면 대신 항상 서버에 새 버전을 물어보고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여 줘요.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(async () => (await caches.match(INDEX)) ?? Response.error()))
+    e.respondWith(fetch(req, { cache: 'no-cache' }).catch(async () => (await caches.match(INDEX)) ?? Response.error()))
     return
   }
 
