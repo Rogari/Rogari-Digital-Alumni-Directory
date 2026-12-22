@@ -55,9 +55,9 @@ export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...p} className={`${inputCls} ${p.className ?? ''}`} />
 }
 
-/** Chip (filter): 높이 44, 둥근 알약. 선택하면 clay-soft 바탕 + clay 테두리. */
+/** Chip (filter): 높이 44, 둥근 알약. 누를 수 있으면 테두리로 버튼처럼 보이게 해요. 선택하면 clay-soft 바탕 + clay 테두리. */
 export function Chip({ active, children, onClick, className = '' }: { active?: boolean; children: ReactNode; onClick?: () => void; className?: string }) {
-  const cls = `inline-flex items-center h-11 px-4 rounded-full border text-sm transition ${active ? 'bg-clay-soft border-clay text-clay-dark font-bold' : 'bg-cream border-transparent text-ink-soft hover:bg-sand'} ${className}`
+  const cls = `inline-flex items-center h-11 px-4 rounded-full border text-sm transition ${active ? 'bg-clay-soft border-clay text-clay-dark font-bold' : `bg-cream text-ink-soft ${onClick ? 'border-line-strong hover:bg-sand' : 'border-transparent'}`} ${className}`
   return onClick
     ? <button type="button" onClick={onClick} className={`${cls} cursor-pointer`} aria-pressed={active}>{children}</button>
     : <span className={cls}>{children}</span>
