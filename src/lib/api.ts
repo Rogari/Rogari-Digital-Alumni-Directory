@@ -10,6 +10,7 @@ import type {
   Degree, Enrollment, Program,
 } from './types'
 import { koError } from './errors'
+import { plainText, searchPattern } from './richtext'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -248,11 +249,15 @@ export const posts = {
     else if (f.cohort) q = q.eq('cohort', f.cohort)
     else q = q.is('group_id', null).is('cohort', null)   // 이야기와 홈에는 전체 글만
     if (f.board) q = q.eq('board', f.board)
-    if (f.q) {
-      const s = f.q.replace(/[%,()]/g, ' ').trim()
-      if (s) q = q.or(`title.ilike.%${s}%,body.ilike.%${s}%`)
+    const s = (f.q ?? '').trim().slice(0, 60)
+    if (s) {
+      const re = `"${searchPattern(s).replace(/[\\"]/g, '\\$&')}"`
+      q = q.or(`title.imatch.${re},body.imatch.${re}`)
     }
-    const rows = check(await q.limit(f.limit ?? 50)) as (Post & { comments: { count: number }[] })[]
+    const found = check(await q.limit(f.limit ?? (s ? 200 : 50))) as (Post & { comments: { count: number }[] })[]
+    // 서식 표시([color=red] 등)에만 걸린 글은 빼요.
+    const hit = (v: string) => v.toLowerCase().includes(s.toLowerCase())
+    const rows = s ? found.filter((r) => hit(r.title) || hit(plainText(r.body))) : found
     return rows.map((r) => ({ ...r, comment_count: r.comments?.[0]?.count ?? 0 }))
   },
   async get(id: number): Promise<Post | null> {

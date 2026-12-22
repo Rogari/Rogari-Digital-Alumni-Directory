@@ -156,8 +156,8 @@ export function GroupDetail() {
       )}
 
       <Modal open={edit} onClose={() => setEdit(false)} title="소모임 관리">
-        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(async () => { await groups.update(id, form); setEdit(false) }) }}>
-          <Field label="이름"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(async () => { await groups.update(id, { ...form, name: form.name.trim() }); setEdit(false) }) }}>
+          <Field label="이름"><Input required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
           <Field label="소개"><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
           <Field label="가입 방식">
             <Select value={form.join_policy} onChange={(e) => setForm({ ...form, join_policy: e.target.value as 'open' | 'approval' })}>
@@ -165,7 +165,7 @@ export function GroupDetail() {
               <option value="approval">모임장이 승인</option>
             </Select>
           </Field>
-          <Button>저장</Button>
+          <Button disabled={!form.name.trim()}>저장</Button>
         </form>
       </Modal>
     </div>

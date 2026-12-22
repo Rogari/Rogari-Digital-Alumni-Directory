@@ -19,6 +19,7 @@ export function Groups() {
   const [policy, setPolicy] = useState<Group['join_policy']>('open')
   const [error, setError] = useState<unknown>(null)
   const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const active = list.data?.gs.filter((g) => g.status === 'active') ?? []
   const mineWaiting = list.data?.gs.filter((g) => g.status === 'pending' && g.created_by === me.id) ?? []
@@ -60,8 +61,8 @@ export function Groups() {
       <Modal open={open} onClose={() => setOpen(false)} title="소모임 개설 신청">
         {done ? <p className="text-forest">신청했어요. 관리자가 승인하면 목록에 보여요.</p> : (
           <form className="flex flex-col gap-3" onSubmit={async (e) => {
-            e.preventDefault(); setError(null)
-            try { await groups.create({ name: name.trim(), description: desc, join_policy: policy, uid: me.id }); setDone(true); setName(''); setDesc(''); list.reload() } catch (err) { setError(err) }
+            e.preventDefault(); setBusy(true); setError(null)
+            try { await groups.create({ name: name.trim(), description: desc, join_policy: policy, uid: me.id }); setDone(true); setName(''); setDesc(''); list.reload() } catch (err) { setError(err) } finally { setBusy(false) }
           }}>
             <Field label="이름"><Input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></Field>
             <Field label="소개"><Textarea value={desc} maxLength={1000} onChange={(e) => setDesc(e.target.value)} /></Field>
@@ -72,7 +73,7 @@ export function Groups() {
               </Select>
             </Field>
             <ErrorText error={error} />
-            <Button disabled={!name.trim()}>신청하기</Button>
+            <Button disabled={busy || !name.trim()}>신청하기</Button>
           </form>
         )}
       </Modal>

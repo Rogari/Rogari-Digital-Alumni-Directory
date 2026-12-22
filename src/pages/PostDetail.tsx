@@ -25,6 +25,7 @@ export function PostDetail() {
   const [category, setCategory] = useState(REPORT_CATEGORIES[0])
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     const ids = [post.data?.author_id ?? null, ...(comments.data ?? []).map((c) => c.author_id)]
@@ -39,6 +40,7 @@ export function PostDetail() {
   const p = post.data
   if (!p) return <Empty>글을 찾지 못했어요.</Empty>
   const author = p.author_id ? authors[p.author_id] : undefined
+  const home = p.group_id ? `/groups/${p.group_id}` : p.cohort ? `/cohorts/${p.cohort}` : '/board'
   const isLeader = group.data?.leader_id === me.id
   const canEdit = p.author_id === me.id
   const canDelete = canEdit || me.role === 'admin' || isLeader
@@ -50,13 +52,13 @@ export function PostDetail() {
   }
 
   async function act(fn: () => Promise<void>) {
-    setError(null)
-    try { await fn() } catch (e) { setError(e) }
+    setBusy(true); setError(null)
+    try { await fn() } catch (e) { setError(e) } finally { setBusy(false) }
   }
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-4">
-      <Link to={p.group_id ? `/groups/${p.group_id}` : p.cohort ? `/cohorts/${p.cohort}` : '/board'}>← {p.group_id ? group.data?.name ?? '소모임' : p.cohort ? `${p.cohort}기 방으` : '이야기'}로</Link>
+      <Link to={home}>← {p.group_id ? group.data?.name ?? '소모임' : p.cohort ? `${p.cohort}기 방으` : '이야기'}로</Link>
       <Card className="p-6 md:p-8">
         <div className="flex gap-1.5 mb-2">{p.cohort && <Tag>{p.cohort}기 방</Tag>}{p.pinned && <Tag tone="coral">고정</Tag>}<Tag tone={p.board === 'notice' || p.board === 'family' ? 'coral' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>{p.hidden && <Tag>신고로 숨김</Tag>}</div>
         <h1 className="m-0 font-display text-[26px] leading-snug">{p.title}</h1>
@@ -77,7 +79,7 @@ export function PostDetail() {
         )}
         <div className="flex flex-wrap gap-2 mt-6">
           {canEdit && <Link to={`/posts/${p.id}/edit`} className="no-underline"><Button variant="outline" size="sm">수정</Button></Link>}
-          {canDelete && <Button variant="outline" size="sm" onClick={() => act(async () => { if (confirmDelete()) { await posts.remove(p); nav(-1) } })}>삭제</Button>}
+          {canDelete && <Button variant="outline" size="sm" onClick={() => act(async () => { if (confirmDelete()) { await posts.remove(p); nav(home, { replace: true }) } })}>삭제</Button>}
           {p.hidden && me.role === 'admin' && <Button variant="outline" size="sm" onClick={() => act(async () => { await admin.unhide('post', p.id); post.reload() })}>다시 보이기</Button>}
           {!canEdit && <Button variant="ghost" size="sm" onClick={() => setReport({ type: 'post', id: p.id })}>신고</Button>}
         </div>
@@ -107,7 +109,7 @@ export function PostDetail() {
         </ul>
         <form className="flex flex-col gap-2 mt-4" onSubmit={(e) => { e.preventDefault(); act(async () => { await posts.addComment(p.id, body.trim(), me.id); setBody(''); comments.reload() }) }}>
           <Textarea aria-label="댓글" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder="따뜻한 한마디를 남겨 주세요" className="min-h-20" />
-          <Button className="self-end" disabled={!body.trim()}>댓글 달기</Button>
+          <Button className="self-end" disabled={busy || !body.trim()}>댓글 달기</Button>
         </form>
       </Card>
 
@@ -122,7 +124,7 @@ export function PostDetail() {
             </Select>
             <Textarea required value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="어떤 점이 문제인지 알려 주세요" aria-label="신고 사유" />
             <p className="m-0 text-xs text-muted">명예훼손이나 사생활 침해를 당한 본인이라면 그 사실을 적어 주세요. 운영진이 확인해 가리거나(최대 30일 임시 조치) 지우고, 결과를 알려 드려요.</p>
-            <Button disabled={!reason.trim()}>신고 보내기</Button>
+            <Button disabled={busy || !reason.trim()}>신고 보내기</Button>
           </form>
         )}
       </Modal>
