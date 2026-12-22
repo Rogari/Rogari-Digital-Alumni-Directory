@@ -17,6 +17,7 @@ import { EventDetail } from './pages/EventDetail'
 import { EventEditor } from './pages/EventEditor'
 import { Groups } from './pages/Groups'
 import { GroupDetail } from './pages/GroupDetail'
+import { CohortRoom } from './pages/CohortRoom'
 import { Admin } from './pages/Admin'
 import { Privacy } from './pages/Privacy'
 import { Terms } from './pages/Terms'
@@ -86,6 +87,7 @@ function Gate() {
         <Route path="events/:id/edit" element={<EventEditor />} />
         <Route path="groups" element={<Groups />} />
         <Route path="groups/:id" element={<GroupDetail />} />
+        <Route path="cohorts/:n" element={<CohortRoom />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
         <Route path="faculty-consent/:token" element={<FacultyConsent />} />

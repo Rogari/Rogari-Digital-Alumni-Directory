@@ -56,9 +56,9 @@ export function PostDetail() {
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-4">
-      <Link to={p.group_id ? `/groups/${p.group_id}` : '/board'}>← {p.group_id ? group.data?.name ?? '소모임' : '이야기'}로</Link>
+      <Link to={p.group_id ? `/groups/${p.group_id}` : p.cohort ? `/cohorts/${p.cohort}` : '/board'}>← {p.group_id ? group.data?.name ?? '소모임' : p.cohort ? `${p.cohort}기 방으` : '이야기'}로</Link>
       <Card className="p-6 md:p-8">
-        <div className="flex gap-1.5 mb-2">{p.pinned && <Tag tone="coral">고정</Tag>}<Tag tone={p.board === 'notice' || p.board === 'family' ? 'coral' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>{p.hidden && <Tag>신고로 숨김</Tag>}</div>
+        <div className="flex gap-1.5 mb-2">{p.cohort && <Tag>{p.cohort}기 방</Tag>}{p.pinned && <Tag tone="coral">고정</Tag>}<Tag tone={p.board === 'notice' || p.board === 'family' ? 'coral' : 'sand'}>{BOARD_LABEL[p.board]}</Tag>{p.hidden && <Tag>신고로 숨김</Tag>}</div>
         <h1 className="m-0 font-display text-[26px] leading-snug">{p.title}</h1>
         <div className="flex items-center gap-2.5 mt-3 text-sm text-muted">
           <Avatar name={author?.name ?? '?'} path={author?.photo_path} size={32} />

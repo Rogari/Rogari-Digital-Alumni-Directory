@@ -22,7 +22,7 @@ export function GroupDetail() {
   const isLeader = group?.leader_id === me.id
   const isAdmin = me.role === 'admin'
   const postList = useAsync(() => (isMember ? posts.list({ groupId: id }) : Promise.resolve([])), [id, isMember])
-  const eventList = useAsync(() => (isMember ? events.upcoming(20, id) : Promise.resolve([])), [id, isMember])
+  const eventList = useAsync(() => (isMember ? events.upcoming(20, { groupId: id }) : Promise.resolve([])), [id, isMember])
   const [error, setError] = useState<unknown>(null)
   const [edit, setEdit] = useState(false)
   const [form, setForm] = useState({ name: '', description: '', join_policy: 'open' as 'open' | 'approval' })

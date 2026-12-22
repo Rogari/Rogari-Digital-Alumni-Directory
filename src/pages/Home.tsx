@@ -7,6 +7,7 @@ import { fmtAgo, fmtDate, fmtPrograms, fmtTime } from '../lib/format'
 import { BOARD_LABEL, FIELD_OPTIONS, type Post } from '../lib/types'
 import { Avatar, Button, Empty, Tag, useAsync } from '../components/ui'
 import { PasswordForm } from '../components/PasswordForm'
+import { CohortRooms } from '../components/CohortRooms'
 import { InstallCard } from '../components/InstallCard'
 import { useHasPassword } from '../lib/session'
 
@@ -107,6 +108,8 @@ export function Home() {
           </ul>
         )}
       </section>
+
+      <CohortRooms className="lg:col-span-3" mineOnly />
 
       {prefill.data && (
         <section className={`${box} lg:col-span-3 bg-sand flex flex-col md:flex-row md:items-center gap-3 justify-between`}>
