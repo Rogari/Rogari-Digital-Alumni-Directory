@@ -68,7 +68,7 @@ export function InstallCard({ className = '' }: { className?: string }) {
             : platform.os !== 'android' ? <p className="m-0 text-[15px]">{
               platform.os === 'mac' && platform.browser === 'safari' ? <>위쪽 메뉴 막대에서 <b>파일 → Dock에 추가</b> → <b>추가</b></>
                 : platform.browser === 'edge' ? <>오른쪽 위 <b>메뉴(···) → 앱 → 이 사이트를 앱으로 설치</b></>
-                  : <>주소창 오른쪽 끝의 <b>설치 아이콘</b>을 누르거나, <b>메뉴(⋮) → 전송, 저장, 공유 → 페이지를 앱으로 설치</b></>}</p>
+                  : <>주소창 오른쪽 끝의 <b>설치 아이콘</b>을 누르거나, <b>메뉴(⋮) → 전송, 저장, 공유 → 페이지를 앱으로 설치</b>. 주소창에 <b>앱에서 열기</b>가 보이면 이미 설치된 거예요.</>}</p>
             : <p className="m-0 text-[15px]">{platform.browser === 'samsung' ? <>아래 오른쪽 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></> : <>주소창 오른쪽 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></>}</p>}
 
       {/* 아이폰과 맥 Safari 앱은 브라우저와 로그인 정보를 따로 써요. 크롬·엣지 앱은 그대로 이어져요 */}
