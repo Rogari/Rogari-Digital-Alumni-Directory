@@ -5,9 +5,11 @@ import { newFileName, resizePostPhoto } from '../lib/image'
 import { useMe } from '../lib/session'
 import { BOARD_LABEL, type Board, type Post } from '../lib/types'
 import { PhotoPicker } from '../components/PhotoPicker'
-import { Button, Card, ErrorText, Field, Input, PageTitle, Select, Textarea } from '../components/ui'
+import { RichEditor } from '../components/RichEditor'
+import { Button, Card, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
 
 const MAX_PHOTOS = 10
+const MAX_BODY = 20000 // DB 제한과 같아요. 서식 표시도 글자 수에 들어가요.
 
 export function PostEditor() {
   const me = useMe()
@@ -92,7 +94,8 @@ export function PostEditor() {
           </Select>
         </Field>
         <Field label="제목"><Input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-        <Field label="내용"><Textarea className="min-h-48" maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+        <RichEditor label="내용" className="min-h-48" value={body} onChange={setBody} />
+        {body.length > MAX_BODY && <p role="alert" className="m-0 text-sm text-red-700">내용이 너무 길어요. {(body.length - MAX_BODY).toLocaleString()}자를 줄여 주세요.</p>}
         <div>
           <span className="text-sm text-ink-soft">사진 (최대 {MAX_PHOTOS}장, 자동으로 줄여요)</span>
           {existingCount > 0 && <p className="text-xs text-muted mt-1">이미 붙은 사진 {existingCount}장</p>}
@@ -107,7 +110,7 @@ export function PostEditor() {
         {progress && <p className="text-sm text-muted" role="status">{progress}</p>}
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => nav(-1)}>취소</Button>
-          <Button className="flex-1" disabled={busy || !title.trim()} onClick={submit}>{editId ? '저장' : '올리기'}</Button>
+          <Button className="flex-1" disabled={busy || !title.trim() || body.length > MAX_BODY} onClick={submit}>{editId ? '저장' : '올리기'}</Button>
         </div>
       </Card>
     </div>
