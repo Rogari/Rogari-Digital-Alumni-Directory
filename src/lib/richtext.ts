@@ -66,6 +66,11 @@ export function formatRich(runs: Run[]): string {
   }).join('')
 }
 
+/** 서버 검색용 정규식. "안녕하[b]세요[/b]"도 "안녕하세요"로 찾도록 글자 사이의 서식 표시를 건너뛰어요. */
+export function searchPattern(s: string): string {
+  return [...s].map((c) => (/[\p{L}\p{N}\s]/u.test(c) ? c : `\\${c}`)).join('(\\[[^]]*\\])*')
+}
+
 /** 목록 미리 보기, 캘린더 파일처럼 글자만 필요한 곳에 써요. */
 export function plainText(src: string): string {
   return src.replace(new RegExp(TAG_SRC, 'g'), '')

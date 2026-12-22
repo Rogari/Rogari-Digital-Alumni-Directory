@@ -158,7 +158,7 @@ function Roster() {
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="m-0 font-display text-xl flex-1">명단 {shown.length}명</h2>
-          <Select aria-label="기수 선택" className="w-32" value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
+          <Select aria-label="기수 선택" className="!w-32" value={cohort} onChange={(e) => setCohort(Number(e.target.value))}>
             <option value={0}>전체 기수</option>
             {COHORTS.map((c) => <option key={c} value={c}>{c}기</option>)}
           </Select>
@@ -185,7 +185,7 @@ function Roster() {
                             onClick={() => { if (window.confirm(`${r.name}님의 ${DEGREE_LABEL[e.degree]} ${e.cohort}기 과정을 지울까요?`)) run(async () => { await admin.removeEnrollment(e.id); progs.reload(); list.reload() }) }}>×</button>}
                         </span>
                       ))}
-                      <Select aria-label={`${r.name}님 과정 추가`} className="w-28 !h-9 text-sm" value=""
+                      <Select aria-label={`${r.name}님 과정 추가`} className="!w-28 !h-9 !py-1 text-sm" value=""
                         onChange={(ev) => { const [d, c] = ev.target.value.split(':'); if (d) run(async () => { await admin.addEnrollment(r, Number(c), d as Degree); progs.reload(); list.reload() }) }}>
                         <option value="">+ 과정</option>
                         {COHORTS.flatMap((c) => (['master', 'phd'] as const).map((d) => <option key={`${d}${c}`} value={`${d}:${c}`}>{DEGREE_LABEL[d]} {c}기</option>))}
