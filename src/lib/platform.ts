@@ -37,14 +37,16 @@ export function detectPlatform(ua = navigator.userAgent): Platform {
 }
 
 /** 설치 안내 종류. 설치 안내 페이지의 탭과 같아요. */
-export type GuideId = 'ios-safari' | 'ios-chrome' | 'android' | 'samsung' | 'pc'
+export type GuideId = 'ios-safari' | 'ios-chrome' | 'android' | 'samsung' | 'pc-chrome' | 'pc-edge' | 'mac-safari'
 
-export const GUIDE_LABELS: Record<GuideId, string> = { 'ios-safari': '아이폰 Safari', 'ios-chrome': '아이폰 크롬', android: '갤럭시·안드로이드 크롬', samsung: '갤럭시 삼성 인터넷', pc: 'PC' }
+export const GUIDE_LABELS: Record<GuideId, string> = { 'ios-safari': '아이폰 Safari', 'ios-chrome': '아이폰 크롬', android: '갤럭시·안드로이드 크롬', samsung: '갤럭시 삼성 인터넷', 'pc-chrome': 'PC·맥 크롬', 'pc-edge': 'PC 엣지', 'mac-safari': '맥 Safari' }
 
 export function defaultGuide(p: Platform): GuideId {
   if (p.os === 'ios' || p.os === 'ipados') return p.browser === 'chrome' ? 'ios-chrome' : 'ios-safari'
   if (p.os === 'android') return p.browser === 'samsung' ? 'samsung' : 'android'
-  return 'pc'
+  if (p.os === 'mac' && p.browser === 'safari') return 'mac-safari'
+  if (p.browser === 'edge') return 'pc-edge'
+  return 'pc-chrome'
 }
 
 // 카카오톡 등 앱 안 브라우저에서 바깥 브라우저로 여는 주소. 열 방법이 없으면 null.

@@ -65,10 +65,14 @@ export function InstallCard({ className = '' }: { className?: string }) {
       {platform.inApp ? <OpenInBrowserActions platform={platform} />
         : canInstall ? <div><Button onClick={install}>앱 설치하기</Button></div>
           : ios ? (platform.browser === 'chrome' ? chrome : safari)
-            : platform.os !== 'android' ? <p className="m-0 text-[15px]">크롬·엣지는 주소창 오른쪽의 <b>설치 아이콘</b>이나 메뉴(⋮)의 <b>앱 설치</b>를 눌러요. 맥 Safari는 <b>파일 → Dock에 추가</b>예요.</p>
+            : platform.os !== 'android' ? <p className="m-0 text-[15px]">{
+              platform.os === 'mac' && platform.browser === 'safari' ? <>위쪽 메뉴 막대에서 <b>파일 → Dock에 추가</b> → <b>추가</b></>
+                : platform.browser === 'edge' ? <>오른쪽 위 <b>메뉴(···) → 앱 → 이 사이트를 앱으로 설치</b></>
+                  : <>주소창 오른쪽 끝의 <b>설치 아이콘</b>을 누르거나, <b>메뉴(⋮) → 전송, 저장, 공유 → 페이지를 앱으로 설치</b>. 주소창에 <b>앱에서 열기</b>가 보이면 이미 설치된 거예요.</>}</p>
             : <p className="m-0 text-[15px]">{platform.browser === 'samsung' ? <>아래 오른쪽 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></> : <>주소창 오른쪽 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></>}</p>}
 
-      <p className="m-0 text-sm text-muted">설치한 앱을 처음 열면 6자리 코드나 비밀번호로 한 번 더 로그인해 주세요.</p>
+      {/* 아이폰과 맥 Safari 앱은 브라우저와 로그인 정보를 따로 써요. 크롬·엣지 앱은 그대로 이어져요 */}
+      {(ios || (platform.os === 'mac' && platform.browser === 'safari')) && <p className="m-0 text-sm text-muted">설치한 앱을 처음 열면 6자리 코드나 비밀번호로 한 번 더 로그인해 주세요.</p>}
       <Link to="/install" className="self-start inline-flex items-center gap-1 h-11 font-bold">그림으로 자세히 보기 (더보기)<IconChevronRight size={18} stroke={2} aria-hidden="true" /></Link>
     </section>
   )

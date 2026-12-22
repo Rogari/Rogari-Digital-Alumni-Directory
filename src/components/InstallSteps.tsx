@@ -10,7 +10,7 @@ import { Button } from './ui'
 type ScreenId =
   | 'safari-bar' | 'safari-menu' | 'share-sheet' | 'add-confirm-webapp' | 'add-confirm'
   | 'chrome-ios-bar' | 'chrome-android-bar' | 'android-menu' | 'android-confirm'
-  | 'samsung-bar' | 'samsung-menu' | 'home-screen' | 'pc-bar' | 'pc-confirm'
+  | 'samsung-bar' | 'samsung-menu' | 'home-screen' | 'pc-bar' | 'pc-menu' | 'pc-confirm' | 'pc-dock' | 'edge-menu' | 'mac-file-menu' | 'mac-dock-confirm'
 type Step = { title: ReactNode; detail?: ReactNode; screen: ScreenId }
 
 const LOGIN = '홈 화면에 생긴 아이콘으로 앱을 열고, 메일로 받은 6자리 코드나 비밀번호로 한 번 더 로그인해요. 알림도 이때 켜요.'
@@ -49,10 +49,26 @@ const GUIDES: Record<GuideId, { steps: Step[] }> = {
       { title: <>홈 화면의 앱을 열어 로그인해요</>, detail: LOGIN, screen: 'home-screen' },
     ],
   },
-  pc: {
+  'pc-chrome': {
     steps: [
-      { title: <>크롬·엣지 주소창 오른쪽의 <b>설치 아이콘</b>을 눌러요</>, detail: '아이콘이 없으면 메뉴(⋮)에서 앱 설치를 찾아요. 맥 Safari는 파일 메뉴의 Dock에 추가예요.', screen: 'pc-bar' },
-      { title: <><b>설치</b>를 누르면 바탕화면과 시작 메뉴에 생겨요</>, screen: 'pc-confirm' },
+      { title: <>주소창 오른쪽 끝의 <b>설치 아이콘</b>을 눌러요</>, detail: '모니터에 아래 화살표가 있는 아이콘이에요. 그 자리에 "앱에서 열기"가 보이면 이미 설치된 거예요. 그걸 누르면 앱이 열려요. 아이콘이 아직 안 보이면 다음 단계처럼 메뉴에서 설치해요.', screen: 'pc-bar' },
+      { title: <>아이콘이 없으면 <b>메뉴(⋮) → 전송, 저장, 공유 → 페이지를 앱으로 설치</b></>, detail: '크롬 버전에 따라 "저장 및 공유", "인공지능학과 동문 설치"라고 보이기도 해요. 웨일도 비슷하게 메뉴에서 앱 설치를 찾아요.', screen: 'pc-menu' },
+      { title: <>창이 뜨면 <b>설치</b>를 눌러요</>, screen: 'pc-confirm' },
+      { title: <>앱이 새 창으로 열려요</>, detail: '맥은 Launchpad와 응용 프로그램의 Chrome 앱 폴더에 생기고, ⌘+스페이스로 이름을 검색해도 돼요. Dock에 두려면 앱을 연 채 Dock 아이콘을 오른쪽 클릭하고 옵션 → Dock에 유지를 골라요. 윈도우는 바탕화면과 시작 메뉴에 생겨요. 크롬에서 로그인해 두었다면 다시 로그인하지 않아도 돼요.', screen: 'pc-dock' },
+    ],
+  },
+  'pc-edge': {
+    steps: [
+      { title: <>오른쪽 위 <b>메뉴(···) → 앱 → 이 사이트를 앱으로 설치</b>를 눌러요</>, detail: '주소창 오른쪽에 앱 설치 아이콘이 보이면 그걸 눌러도 돼요.', screen: 'edge-menu' },
+      { title: <>창이 뜨면 <b>설치</b>를 눌러요</>, screen: 'pc-confirm' },
+      { title: <>앱이 새 창으로 열려요</>, detail: '바탕화면과 시작 메뉴에 생겨요. 작업 표시줄에 고정해 두면 편해요.', screen: 'pc-dock' },
+    ],
+  },
+  'mac-safari': {
+    steps: [
+      { title: <>위쪽 메뉴 막대에서 <b>파일 → Dock에 추가</b>를 눌러요</>, detail: '맥OS 소노마(14) 이상, Safari 17 이상에서 돼요. 도구 막대의 공유 버튼에서도 Dock에 추가를 찾을 수 있어요.', screen: 'mac-file-menu' },
+      { title: <>이름을 확인하고 <b>추가</b>를 눌러요</>, screen: 'mac-dock-confirm' },
+      { title: <>Dock의 아이콘으로 열고 한 번 더 로그인해요</>, detail: 'Safari로 만든 앱은 Safari와 로그인 정보를 따로 써요. 메일로 받은 6자리 코드나 비밀번호로 들어오면 돼요.', screen: 'pc-dock' },
     ],
   },
 }
@@ -141,6 +157,57 @@ function Screen({ id }: { id: ScreenId }) {
       )
     case 'pc-bar':
       return <><div className="bg-paper p-2 flex items-center gap-1"><Btn><IconChevronLeft {...s} /></Btn><Url /><Target><IconDeviceDesktopDown {...s} /></Target><Btn><IconDotsVertical {...s} /></Btn></div><Page /></>
+    case 'pc-menu':
+      return (
+        <><div className="bg-paper p-2 flex items-center gap-1"><Url /><Btn><IconDotsVertical {...s} /></Btn></div>
+          <div className="flex-1 flex flex-col items-end gap-1.5 p-2 text-xs whitespace-nowrap">
+            <div className="w-[80%] rounded-[12px] bg-paper p-1 flex flex-col motion-safe:animate-[install-sheet_0.4s_ease-out]">
+              <div className="flex items-center h-8 px-2 text-muted">새 탭</div>
+              <div className="flex items-center h-8 px-2 rounded-[8px] bg-clay-soft font-bold">전송, 저장, 공유<IconChevronRight {...s} className="ml-auto" /></div>
+            </div>
+            <div className="w-[80%] rounded-[12px] bg-paper p-1.5 pb-7 flex flex-col motion-safe:animate-[install-sheet_0.5s_ease-out]">
+              <Target className="w-full justify-start text-xs" label="페이지를 앱으로 설치"><IconDeviceDesktopDown {...s} /></Target>
+            </div>
+          </div></>
+      )
+    case 'edge-menu':
+      return (
+        <><div className="bg-paper p-2 flex items-center gap-1"><Url /><Btn><IconDots {...s} /></Btn></div>
+          <div className="flex-1 flex flex-col items-end gap-1.5 p-2 text-xs whitespace-nowrap">
+            <div className="w-[80%] rounded-[12px] bg-paper p-1 flex flex-col motion-safe:animate-[install-sheet_0.4s_ease-out]">
+              <div className="flex items-center h-8 px-2 text-muted">새 탭</div>
+              <div className="flex items-center h-8 px-2 rounded-[8px] bg-clay-soft font-bold">앱<IconChevronRight {...s} className="ml-auto" /></div>
+            </div>
+            <div className="w-[80%] rounded-[12px] bg-paper p-1.5 pb-7 flex flex-col motion-safe:animate-[install-sheet_0.5s_ease-out]">
+              <Target className="w-full justify-start text-xs" label="이 사이트를 앱으로 설치"><IconApps {...s} /></Target>
+            </div>
+          </div></>
+      )
+    case 'mac-file-menu':
+      return (
+        <><div className="bg-paper px-3 h-8 flex items-center gap-4 text-xs"><b>Safari</b><span className="rounded-[6px] bg-clay-soft px-1.5 font-bold">파일</span><span className="text-muted">편집</span><span className="text-muted">보기</span></div>
+          <div className="relative flex-1"><div className="absolute left-10 top-1 w-[65%] whitespace-nowrap rounded-[12px] bg-paper p-1.5 flex flex-col text-xs pb-7 motion-safe:animate-[install-sheet_0.4s_ease-out]">
+            <div className="flex items-center h-8 px-2 text-muted">새로운 윈도우</div><div className="flex items-center h-8 px-2 text-muted">공유</div><Target className="w-full justify-start text-xs" label="Dock에 추가…"><IconSquarePlus {...s} /></Target>
+          </div></div></>
+      )
+    case 'mac-dock-confirm':
+      return (
+        <><Page /><div className="mx-auto mb-6 w-[70%] rounded-[16px] bg-paper p-4 flex flex-col gap-3 motion-safe:animate-[install-sheet_0.4s_ease-out]">
+          <b className="text-sm">Dock에 추가</b>
+          <div className="flex items-center gap-3 text-sm"><Icon size={32} />인공지능학과 동문</div>
+          <div className="flex justify-end gap-2 text-sm pb-4"><span className="px-3 h-10 inline-flex items-center text-muted">취소</span><Target>추가</Target></div>
+        </div></>
+      )
+    case 'pc-dock':
+      return (
+        <div className="flex-1 flex flex-col justify-end p-3">
+          <div className="mx-auto rounded-[16px] bg-paper/80 px-3 py-2 flex items-end gap-3">
+            {Array.from({ length: 4 }).map((_, k) => <span key={k} aria-hidden="true" className="w-9 h-9 rounded-[10px] bg-line" />)}
+            <span className="relative pb-5"><Icon size={40} /><span aria-hidden="true" className="absolute -inset-1 bottom-4 rounded-[14px] border-2 border-clay motion-safe:animate-[install-ring_1.8s_ease-out_infinite]" />
+              <IconHandFinger aria-hidden="true" size={28} stroke={2} className="absolute -bottom-1 -right-3 text-ink fill-paper motion-safe:animate-[install-tap_1.8s_ease-in-out_infinite]" /></span>
+          </div>
+        </div>
+      )
     case 'pc-confirm':
       return (
         <><div className="bg-paper p-2 flex items-center gap-1"><Url /><Btn><IconDeviceDesktopDown {...s} /></Btn></div>
@@ -155,7 +222,7 @@ function Screen({ id }: { id: ScreenId }) {
 /** 기기 모양 틀 안에 화면을 그려요. 단계가 바뀌면 다시 그려서 움직임이 처음부터 나와요. */
 function DeviceMock({ screen, desktop }: { screen: ScreenId; desktop?: boolean }) {
   return (
-    <div aria-hidden="true" className={`mx-auto bg-ink/90 p-2 ${desktop ? 'w-full max-w-[420px] aspect-[16/10] rounded-[16px]' : 'w-[240px] h-[440px] rounded-[32px]'}`}>
+    <div aria-hidden="true" className={`mx-auto bg-ink/90 p-2 ${desktop ? 'w-full max-w-[420px] aspect-[4/3] rounded-[16px]' : 'w-[240px] h-[440px] rounded-[32px]'}`}>
       <div key={screen} className={`w-full h-full bg-cream overflow-hidden flex flex-col ${desktop ? 'rounded-[10px]' : 'rounded-[26px]'}`}>
         <Screen id={screen} />
       </div>
@@ -177,7 +244,7 @@ export function StepPlayer({ guide }: { guide: GuideId }) {
   return (
     <div className="grid md:grid-cols-[280px_1fr] gap-6 items-start">
       <div className="flex flex-col gap-3">
-        <DeviceMock screen={step.screen} desktop={guide === 'pc'} />
+        <DeviceMock screen={step.screen} desktop={guide.startsWith('pc') || guide === 'mac-safari'} />
         <div className="flex justify-center gap-2">
           <Button variant="outline" size="sm" aria-label="이전 단계" onClick={() => { setPlaying(false); setI((k) => (k - 1 + steps.length) % steps.length) }}><IconChevronLeft {...s} /></Button>
           <Button variant="outline" size="sm" onClick={() => setPlaying(!playing)}>{playing ? <><IconPlayerPause {...s} />멈춤</> : <><IconPlayerPlay {...s} />차례로 보기</>}</Button>
