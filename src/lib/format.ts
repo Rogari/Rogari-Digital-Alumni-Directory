@@ -43,6 +43,18 @@ export function maskEmail(e: string) {
   return `${u.slice(0, 1)}***@${d}`
 }
 
+/** 사람이 적은 링크를 열 수 있는 주소로. https:// 가 없으면 붙이고, 웹 주소가 아니면 null. */
+export function webUrl(raw: string): string | null {
+  const s = raw.trim()
+  if (!s || /\s/.test(s)) return null
+  const full = /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/\//, '')}`
+  try {
+    const u = new URL(full)
+    // javascript:, mailto: 같은 주소나 점이 없는 낱말은 링크로 보지 않아요.
+    return u.hostname.includes('.') && !u.username ? full : null
+  } catch { return null }
+}
+
 /** "석사 2기 · 박사 4기". 과정 정보가 없으면 "2기". */
 export function fmtPrograms(programs: Program[] | null | undefined, cohort: number | null) {
   if (!programs?.length) return cohort ? `${cohort}기` : ''
