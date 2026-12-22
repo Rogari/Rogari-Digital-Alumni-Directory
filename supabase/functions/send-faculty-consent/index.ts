@@ -1,7 +1,7 @@
 // 교수님께 프로필 게시 동의 링크를 메일로 보내는 서버 함수 (Supabase Edge Function, 무료 플랜 포함)
 // 관리자만 부를 수 있어요. 링크 토큰은 이 함수 안에서만 다루고 DB에는 해시만 남아요.
 // 필요한 비밀값(Edge Functions > Secrets): GMAIL_USER, GMAIL_APP_PASSWORD, SITE_NAME(선택),
-//   SITE_URL  사이트 주소. 예: https://rogari.github.io/Rogari-Digital-Alumni-Directory/
+//   SITE_URL  사이트 주소. 예: https://ai-alumni.github.io/
 //   CONTACT_EMAIL (선택) 교수님 문의를 받을 운영진 이메일. 없으면 GMAIL_USER
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import nodemailer from 'npm:nodemailer@6'
