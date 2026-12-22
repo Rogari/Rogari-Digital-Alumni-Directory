@@ -35,7 +35,7 @@
 ```sh
 cp .env.example .env.local   # 값 채우기
 npm install
-npm run dev                  # http://localhost:5173/Rogari-Digital-Alumni-Directory/
+npm run dev                  # http://localhost:5173/
 ```
 
 2차로 미룬 것: SNS 연동(GitHub, ORCID 등), AI 기능, 후원과 운영비 장부.

@@ -48,7 +48,7 @@
 
 **Authentication → URL Configuration**
 
-- Site URL: `https://rogari.github.io/Rogari-Digital-Alumni-Directory/`
+- Site URL: `https://ai-alumni.github.io/`
 - Redirect URLs 에 같은 주소와 `http://localhost:5173/` 를 추가합니다.
 
 ### 3-2. 메일 발송(Gmail) 연결
@@ -92,7 +92,7 @@ Supabase 기본 메일은 시간당 몇 통만 보낼 수 있어서 Gmail 을 �
 ### 4-1. 교수님 동의 메일 함수
 
 1. **Edge Functions → Secrets** 에 두 개를 더 넣습니다.
-   - `SITE_URL` `https://rogari.github.io/Rogari-Digital-Alumni-Directory/`
+   - `SITE_URL` `https://ai-alumni.github.io/`
    - `CONTACT_EMAIL` 교수님 문의를 받을 운영진 이메일(없으면 `GMAIL_USER` 로 답장이 가요)
 2. 4번과 같은 방법으로 이름을 정확히 `send-faculty-consent` 로 하고 `supabase/functions/send-faculty-consent/index.ts` 를 배포합니다.
    - 터미널: `npx supabase functions deploy send-faculty-consent`
