@@ -24,7 +24,6 @@ export function InstallCard({ className = '' }: { className?: string }) {
     localStorage.setItem(LATER_KEY, String(Date.now() + LATER_DAYS * 86400000))
     setHidden(true)
   }
-  const chromeFirst = ios && platform.browser === 'chrome'
   const safari = (
     <div className="rounded-[12px] bg-paper p-4 flex flex-col gap-2">
       <b className="flex items-center gap-1.5"><IconBrandSafari size={20} stroke={2} aria-hidden="true" />Safari</b>
@@ -61,7 +60,7 @@ export function InstallCard({ className = '' }: { className?: string }) {
 
       {platform.inApp ? <OpenInBrowserActions platform={platform} />
         : canInstall ? <div><Button onClick={install}>앱 설치하기</Button></div>
-          : ios ? <div className="grid sm:grid-cols-2 gap-3">{chromeFirst ? <>{chrome}{safari}</> : <>{safari}{chrome}</>}</div>
+          : ios ? (platform.browser === 'chrome' ? chrome : safari)
             : platform.os !== 'android' ? <p className="m-0 text-[15px]">크롬·엣지는 주소창 오른쪽의 <b>설치 아이콘</b>이나 메뉴(⋮)의 <b>앱 설치</b>를 눌러요. 맥 Safari는 <b>파일 → Dock에 추가</b>예요.</p>
             : <p className="m-0 text-[15px]">{platform.browser === 'samsung' ? <>아래 오른쪽 <b>메뉴(≡)</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></> : <>주소창 오른쪽 <b>메뉴(⋮)</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></>}</p>}
 

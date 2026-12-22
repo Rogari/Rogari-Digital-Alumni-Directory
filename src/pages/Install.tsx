@@ -11,6 +11,7 @@ export function InstallPage() {
   const platform = useMemo(() => detectPlatform(), [])
   const mine = defaultGuide(platform)
   const [guide, setGuide] = useState<GuideId>(mine)
+  const [others, setOthers] = useState(false) // 다른 사람에게 알려 줄 때만 펼쳐요
   const { canInstall, justInstalled, install } = useInstallPrompt()
   const ids = Object.keys(GUIDE_LABELS) as GuideId[]
 
@@ -35,14 +36,21 @@ export function InstallPage() {
         </div>
       )}
 
-      <div>
-        <Segmented label="기기 고르기" className="flex-wrap" value={guide} onChange={setGuide}
-          options={ids.map((id) => ({ value: id, label: <>{GUIDE_LABELS[id]}{id === mine && <span className="ml-1.5 text-xs text-clay-dark">지금 기기</span>}</> }))} />
-      </div>
+      <h2 className="m-0 font-display font-bold text-lg">{GUIDE_LABELS[guide]}에서 설치하는 방법</h2>
 
       <section className="rounded-[16px] bg-paper p-4 md:p-6">
         <StepPlayer key={guide} guide={guide} />
       </section>
+
+      {others ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted">다른 기기 방법</span>
+          <Segmented label="기기 고르기" className="flex-wrap" value={guide} onChange={setGuide}
+            options={ids.map((id) => ({ value: id, label: GUIDE_LABELS[id] }))} />
+        </div>
+      ) : (
+        <button type="button" onClick={() => setOthers(true)} className="self-start h-11 text-sm text-clay-dark font-bold cursor-pointer">다른 기기 방법 보기</button>
+      )}
 
       <p className="m-0 text-sm text-muted">
         {guide.startsWith('ios') ? '아이폰에서는 Safari와 홈 화면 앱이 로그인 정보를 따로 써요. 그래서 설치한 앱에서 한 번 더 로그인해야 해요. ' : ''}
