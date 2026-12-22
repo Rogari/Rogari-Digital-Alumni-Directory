@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IconBrandChrome, IconBrandSafari, IconChevronRight, IconDots, IconShare2 } from '@tabler/icons-react'
+import { IconAlertCircle, IconBrandChrome, IconBrandSafari, IconChevronRight, IconDots, IconShare2 } from '@tabler/icons-react'
 import { detectPlatform, useInstallPrompt } from '../lib/platform'
 import { OpenInBrowserActions } from './OpenInBrowser'
 import { Button } from './ui'
@@ -44,12 +44,16 @@ export function InstallCard({ className = '' }: { className?: string }) {
   )
 
   return (
-    <section className={`rounded-[16px] p-5 md:p-7 bg-sand flex flex-col gap-4 break-keep ${className}`}>
+    <section className={`rounded-[16px] p-5 md:p-7 bg-sand border-2 border-mark-red flex flex-col gap-4 break-keep ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={48} height={48} className="rounded-[12px] shrink-0 hidden sm:block" />
           <div>
-            <div className="font-bold text-lg">{platform.inApp ? 'Safari나 크롬에서 열어 주세요' : '홈 화면에 앱으로 두세요'}</div>
+            {/* 눈에 띄게: 붉은 글씨로, 카드가 처음 보일 때 세 번만 깜빡여요. 계속 깜빡이면 읽기 어려워서 멈춰요 */}
+            <div className="font-bold text-lg text-mark-red flex items-center gap-2 motion-safe:animate-[install-blink_1s_ease-in-out_3]">
+              <IconAlertCircle size={22} stroke={2} aria-hidden="true" className="shrink-0" />
+              {platform.inApp ? 'Safari나 크롬에서 열어 주세요' : '홈 화면에 앱으로 두세요'}
+            </div>
             <p className="m-0 mt-1 text-sm text-ink-soft">
               {platform.inApp ? '카카오톡 같은 앱 안에서는 설치할 수 없어요. 바깥 브라우저에서 열면 설치할 수 있어요.' : '앱처럼 아이콘을 눌러 바로 열고, 새 소식 알림도 받을 수 있어요. 앱스토어 없이 무료예요.'}
             </p>
