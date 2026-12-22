@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { notify } from '../lib/api'
 import { useMe } from '../lib/session'
 import { DEFAULT_EMAIL, DEFAULT_PUSH, NOTIFY_TYPES, disablePush, enablePush, pushState, type PushState } from '../lib/notify'
@@ -47,7 +48,7 @@ export function NotificationSettings() {
 
       <div className="flex flex-col gap-2">
         <div className="text-sm font-bold">이 기기 푸시 알림</div>
-        {state && <p className="m-0 text-sm text-ink-soft leading-relaxed">{STATE_TEXT[state]}</p>}
+        {state && <p className="m-0 text-sm text-ink-soft leading-relaxed">{STATE_TEXT[state]}{state === 'install-first' && <> <Link to="/install" className="font-bold">설치 방법 보기</Link></>}</p>}
         {(state === 'off' || state === 'blocked') && (
           <p className="m-0 text-xs text-muted leading-relaxed">
             켜면 이 기기의 알림 주소와 암호화 키를 저장해요. 알림은 브라우저 회사의 푸시 서버(Google, Apple, Mozilla 등, 해외)를 거쳐 오며

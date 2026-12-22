@@ -27,6 +27,7 @@ export function LegalFooter({ className = '' }: { className?: string }) {
     <footer className={`text-xs text-muted flex flex-wrap gap-x-3 gap-y-1 ${className}`}>
       <Link to="/terms" className="text-muted">이용약관</Link>
       <Link to="/privacy" className="text-muted font-bold">개인정보 처리방침</Link>
+      <Link to="/install" className="text-muted">앱 설치 방법</Link>
       {EMAILS.length > 0 && <span>문의·권리침해 신고 {EMAILS.map((e, i) => <span key={e}>{i > 0 && ', '}<a href={`mailto:${e}`} className="text-muted">{e}</a></span>)}</span>}
     </footer>
   )
