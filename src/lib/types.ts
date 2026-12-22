@@ -142,6 +142,9 @@ export interface Group {
   group_members?: GroupMember[]
 }
 
+/** 소모임을 지우면 함께 사라지는 것 (0013). paths 는 저장소에서 지울 사진 파일이에요. */
+export interface GroupContents { posts: number; comments: number; photos: number; events: number; members: number; paths: string[] }
+
 export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null; preview_hidden: boolean }
 
 /** 가입 전 동문 미리 보기 (이름·기수·사진만) */

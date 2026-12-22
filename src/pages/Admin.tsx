@@ -1,17 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { admin, groups } from '../lib/api'
 import { useMe } from '../lib/session'
 import { AdminFaculty } from './AdminFaculty'
+import { CloseGroupModal, DeleteGroupModal } from '../components/GroupActions'
 import { fmtAgo, fmtBytes } from '../lib/format'
 import { plainText } from '../lib/richtext'
-import { COHORTS, DEGREE_LABEL, type Degree, type Enrollment, type Member, type RosterEntry } from '../lib/types'
+import { COHORTS, DEGREE_LABEL, type Degree, type Enrollment, type Group, type Member, type RosterEntry } from '../lib/types'
 import { Button, Card, Chip, Empty, ErrorText, Input, Modal, PageTitle, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
 type Tab = 'pending' | 'roster' | 'members' | 'faculty' | 'reports' | 'groups' | 'usage' | 'logs'
 const TABS: { t: Tab; label: string }[] = [
   { t: 'pending', label: '가입 승인' }, { t: 'roster', label: '명단·초대' }, { t: 'members', label: '회원' }, { t: 'faculty', label: '교수진' },
-  { t: 'reports', label: '신고' }, { t: 'groups', label: '소모임 승인' }, { t: 'usage', label: '사용량' }, { t: 'logs', label: '관리 기록' },
+  { t: 'reports', label: '신고' }, { t: 'groups', label: '소모임' }, { t: 'usage', label: '사용량' }, { t: 'logs', label: '관리 기록' },
 ]
 
 function useRun() {
@@ -44,7 +45,7 @@ export function Admin() {
       {tab === 'members' && <Members />}
       {tab === 'faculty' && <AdminFaculty />}
       {tab === 'reports' && <Reports onChange={usage.reload} />}
-      {tab === 'groups' && <GroupApprovals />}
+      {tab === 'groups' && <GroupAdmin />}
       {tab === 'usage' && <UsageView />}
       {tab === 'logs' && <Logs />}
     </div>
@@ -329,22 +330,55 @@ function Reports({ onChange }: { onChange: () => void }) {
   )
 }
 
-function GroupApprovals() {
+function GroupAdmin() {
   const list = useAsync(() => groups.list(), [])
   const { error, busy, run } = useRun()
-  const pending = (list.data ?? []).filter((g) => g.status === 'pending')
-  if (list.loading) return <Spinner />
+  const [closing, setClosing] = useState<Group | null>(null)
+  const [deleting, setDeleting] = useState<Group | null>(null)
+  if (list.loading && !list.data) return <Spinner />
+  const by = (...s: Group['status'][]) => (list.data ?? []).filter((g) => s.includes(g.status))
+  const pending = by('pending')
+  const active = by('active')
+  const ended = by('closed', 'rejected')
+  const setStatus = (g: Group, s: Group['status']) => run(async () => { await admin.setGroupStatus(g.id, s); list.reload() })
+  const row = (g: Group, actions: ReactNode, tag?: ReactNode) => (
+    <Card key={g.id} className="flex flex-col md:flex-row md:items-center gap-3">
+      <div className="flex-1 min-w-0">
+        <div className="font-bold flex items-center gap-2"><Link to={`/groups/${g.id}`}>{g.name}</Link>{tag}</div>
+        <p className="m-0 text-sm text-ink-soft">{g.description}</p>
+        {g.status !== 'pending' && <div className="text-xs text-muted mt-1">멤버 {g.group_members?.filter((m) => m.active).length ?? 0}명</div>}
+      </div>
+      <div className="flex gap-2">{actions}</div>
+    </Card>
+  )
   return (
-    <div className="flex flex-col gap-3">
-      <ErrorText error={error} />
-      {pending.length === 0 && <Empty>승인을 기다리는 소모임이 없어요.</Empty>}
-      {pending.map((g) => (
-        <Card key={g.id} className="flex flex-col md:flex-row md:items-center gap-3">
-          <div className="flex-1"><div className="font-bold">{g.name}</div><p className="m-0 text-sm text-ink-soft">{g.description}</p></div>
-          <Button variant="forest" disabled={busy} onClick={() => run(async () => { await admin.setGroupStatus(g.id, 'active'); list.reload() })}>승인</Button>
-          <Button variant="outline" disabled={busy} onClick={() => run(async () => { await admin.setGroupStatus(g.id, 'rejected'); list.reload() })}>거절</Button>
-        </Card>
-      ))}
+    <div className="flex flex-col gap-6">
+      <ErrorText error={error ?? list.error} />
+      <section className="flex flex-col gap-3">
+        <h2 className="m-0 font-display text-xl">개설 승인 대기</h2>
+        {pending.length === 0 && <Empty>승인을 기다리는 소모임이 없어요.</Empty>}
+        {pending.map((g) => row(g, <>
+          <Button variant="forest" disabled={busy} onClick={() => setStatus(g, 'active')}>승인</Button>
+          <Button variant="outline" disabled={busy} onClick={() => setStatus(g, 'rejected')}>거절</Button>
+        </>))}
+      </section>
+      {active.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="m-0 font-display text-xl">운영 중 <span className="text-base text-muted">{active.length}개</span></h2>
+          {active.map((g) => row(g, <Button variant="outline" size="sm" disabled={busy} onClick={() => setClosing(g)}>닫기</Button>))}
+        </section>
+      )}
+      {ended.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="m-0 font-display text-xl">닫거나 거절한 소모임 <span className="text-base text-muted">{ended.length}개</span></h2>
+          {ended.map((g) => row(g, <>
+            <Button variant="outline" size="sm" disabled={busy} onClick={() => { if (window.confirm(g.status === 'closed' ? `${g.name} 소모임을 다시 열까요?` : `거절한 ${g.name} 소모임을 승인할까요?`)) setStatus(g, 'active') }}>{g.status === 'closed' ? '다시 열기' : '승인'}</Button>
+            <Button variant="danger" size="sm" disabled={busy} onClick={() => setDeleting(g)}>완전히 삭제</Button>
+          </>, <Tag>{g.status === 'closed' ? '닫음' : '거절'}</Tag>))}
+        </section>
+      )}
+      {closing && <CloseGroupModal group={closing} onClose={() => setClosing(null)} onDone={() => { setClosing(null); list.reload() }} />}
+      {deleting && <DeleteGroupModal group={deleting} onClose={() => setDeleting(null)} onDone={() => { setDeleting(null); list.reload() }} />}
     </div>
   )
 }
@@ -387,7 +421,7 @@ function UsageView() {
 
 const ACTION: Record<string, string> = {
   set_status: '회원 상태 변경', set_role: '역할 변경', create_invite: '초대 코드 발급', hide_content: '신고 내용 숨김',
-  dismiss_report: '신고 기각', unhide_content: '숨긴 내용 다시 보이기', set_group_status: '소모임 상태 변경', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
+  dismiss_report: '신고 기각', unhide_content: '숨긴 내용 다시 보이기', set_group_status: '소모임 상태 변경', close_group: '소모임 닫기', delete_group: '소모임 삭제', withdraw: '회원 탈퇴', faculty_consent_request: '교수님 동의 메일', faculty_consent_agreed: '교수님 동의', faculty_consent_declined: '교수님 거절', faculty_consent_withdrawn: '교수님 동의 철회',
 }
 
 function Logs() {

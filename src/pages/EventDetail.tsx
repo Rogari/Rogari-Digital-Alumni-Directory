@@ -18,6 +18,7 @@ export function EventDetail() {
   const [people, setPeople] = useState<Record<string, DirectoryEntry>>({})
   const [groupMembers, setGroupMembers] = useState<string[] | null>(null)
   const [leaderId, setLeaderId] = useState<string | null>(null)
+  const [closed, setClosed] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function EventDetail() {
       const g = e.group_id ? await groups.get(e.group_id) : null
       const gm = g ? (g.group_members ?? []).filter((m) => m.active).map((m) => m.member_id) : null
       const ppl = await members.byIds([...(e.event_rsvps ?? []).map((r) => r.member_id), ...(gm ?? [])])
-      if (alive) { setGroupMembers(gm); setLeaderId(g?.leader_id ?? null); setPeople(ppl) }
+      if (alive) { setGroupMembers(gm); setLeaderId(g?.leader_id ?? null); setClosed(g?.status === 'closed'); setPeople(ppl) }
     })().catch(() => {})
     return () => { alive = false }
   }, [e])
@@ -58,12 +59,13 @@ export function EventDetail() {
         {e.location && <p className="mt-1 mb-0">{e.location}</p>}
         <div className="grid grid-cols-3 gap-2 mt-5">
           {RSVP.map((r) => (
-            <button key={r.s} onClick={() => act(() => events.rsvp(e.id, me.id, mine === r.s ? null : r.s))} aria-pressed={mine === r.s}
-              className={`h-12 rounded-[12px] cursor-pointer text-[15px] font-bold ${mine === r.s ? 'bg-paper text-ink' : 'bg-night-soft text-white hover:bg-paper/20'}`}>
+            <button key={r.s} disabled={closed} onClick={() => act(() => events.rsvp(e.id, me.id, mine === r.s ? null : r.s))} aria-pressed={mine === r.s}
+              className={`h-12 rounded-[12px] cursor-pointer disabled:cursor-not-allowed text-[15px] font-bold ${mine === r.s ? 'bg-paper text-ink' : 'bg-night-soft text-white hover:bg-paper/20'}`}>
               {r.label} {count(r.s)}
             </button>
           ))}
         </div>
+        {closed && <p className="mt-3 mb-0 text-sm">닫은 소모임의 일정이라 응답을 바꿀 수 없어요.</p>}
       </Card>
       <ErrorText error={error} />
       {e.description && <Card><p className="m-0 whitespace-pre-wrap leading-relaxed"><RichText text={e.description} /></p></Card>}

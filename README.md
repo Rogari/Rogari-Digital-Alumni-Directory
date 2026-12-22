@@ -25,6 +25,7 @@
 | `supabase/migrations/0009_enrollments.sql` | 석사·박사 과정, 한 사람의 여러 기수, 기수 공개 범위 |
 | `supabase/migrations/0010_fixes.sql` | 탈퇴 때 명단 과정 보존, 숨긴 글 다시 보이기, 모임장의 사진 삭제 |
 | `supabase/migrations/0011_cohort_rooms.sql` | 기수 방 글, 글 사진 파일의 열람 범위 |
+| `supabase/migrations/0013_group_close.sql` | 소모임 닫기(모임장·관리자), 다시 열기와 완전 삭제(관리자) |
 | `src/lib/legal.ts` | 약관 버전, 운영 주체, 보호책임자, 연락 이메일 |
 | `supabase/functions/send-roster-code/` | 명단 이메일로 인증 코드를 보내는 함수 |
 | `supabase/tests/` | 보안 규칙 시험 (`sh supabase/tests/run.sh`, PostgreSQL 16 필요) |
