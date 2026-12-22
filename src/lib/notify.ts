@@ -8,7 +8,7 @@ export const NOTIFY_TYPES: { t: string; label: string; admin?: boolean }[] = [
   { t: 'comment', label: '내 글에 달린 댓글' },
   { t: 'account', label: '내 계정 (가입 승인 결과)' },
   { t: 'admin_signup', label: '새 가입 신청', admin: true },
-  { t: 'admin_report', label: '신고 접수', admin: true },
+  { t: 'admin_report', label: '신고, 정보 삭제 요청', admin: true },
   { t: 'admin_faculty', label: '교수님 동의 결과', admin: true },
 ]
 export const DEFAULT_PUSH = NOTIFY_TYPES.map((x) => x.t)

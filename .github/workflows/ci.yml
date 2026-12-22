@@ -38,4 +38,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sh supabase/tests/run.sh | tee result.txt
-      - run: grep -q "ALL TESTS PASSED" result.txt && grep -q "LEGAL TESTS PASSED" result.txt && grep -q "NOTIFY TESTS PASSED" result.txt && grep -q "FIXES TESTS PASSED" result.txt && grep -q "COHORT ROOM TESTS PASSED" result.txt
+      - run: grep -q "ALL TESTS PASSED" result.txt && grep -q "LEGAL TESTS PASSED" result.txt && grep -q "NOTIFY TESTS PASSED" result.txt && grep -q "FIXES TESTS PASSED" result.txt && grep -q "COHORT ROOM TESTS PASSED" result.txt && grep -q "WITHDRAW TESTS PASSED" result.txt

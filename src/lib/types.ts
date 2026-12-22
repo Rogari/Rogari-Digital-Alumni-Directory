@@ -142,7 +142,9 @@ export interface Group {
   group_members?: GroupMember[]
 }
 
-export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null; preview_hidden: boolean }
+export interface RosterEntry { id: number; name: string; cohort: number; email: string | null; claimed_by: string | null; claimed_at: string | null; preview_hidden: boolean
+  /** 탈퇴한 시각, 명단에서도 지워 달라고 요청한 시각 (0012) */
+  withdrawn_at?: string | null; removal_requested_at?: string | null }
 
 /** 가입 전 동문 미리 보기 (이름·기수·사진만) */
 export interface RosterPreview { roster_id: number; name: string; cohort: number; photo_path: string | null; programs?: Program[] }

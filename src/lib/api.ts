@@ -229,11 +229,12 @@ export const members = {
     if (p.photo_path) await storage.remove([p.photo_path])
     check(await sb.rpc('discard_my_prefill', { p_used: used }))
   },
-  async withdraw(uid: string) {
-    const pf = await members.myPrefill().catch(() => null)   // 탈퇴하면 가져온 자료도 함께 지웁니다
-    if (pf) await members.discardPrefill(pf, false).catch(() => {})
+  /** 탈퇴. removeRoster 면 명단에 남는 이름·기수·과정·이메일도 지워 달라고 관리자에게 요청해요. */
+  async withdraw(uid: string, removeRoster = false) {
+    const pf = await members.myPrefill()   // 탈퇴하면 가져온 자료도 함께 지웁니다. 실패하면 멈춰서 사진 파일이 남지 않게 해요
+    if (pf) await members.discardPrefill(pf, false)
     await storage.removeMine(uid)
-    check(await sb.rpc('withdraw_self'))
+    check(await sb.rpc('withdraw_self', { p_remove_roster: removeRoster }))
     await sb.auth.signOut({ scope: 'local' })
   },
 }
@@ -463,8 +464,18 @@ export const admin = {
   async setPreviewHidden(id: number, hidden: boolean) {
     check(await sb.from('roster').update({ preview_hidden: hidden }).eq('id', id))
   },
+  /** 명단에서 지웁니다. 자기소개 자료 사진이 저장소에 남지 않게 파일을 먼저 지워요. */
   async removeRoster(id: number) {
-    check(await sb.from('roster').delete().eq('id', id))
+    const pf = check(await sb.from('roster_prefill').select('photo_path').eq('roster_id', id)) as { photo_path: string | null }[]
+    await storage.remove(pf.flatMap((p) => p.photo_path ?? []))
+    check(await sb.rpc('admin_remove_roster', { p_roster: id }))
+  },
+  /** 탈퇴하면서 명단 정보도 지워 달라고 한 사람 수 */
+  async removalRequests(): Promise<number> {
+    const { count, error } = await sb.from('roster').select('id', { count: 'exact', head: true })
+      .not('removal_requested_at', 'is', null).is('claimed_by', null)
+    if (error) throw new Error(koError(error))
+    return count ?? 0
   },
   async createInvite(rosterId: number | null, note: string): Promise<string> {
     return check(await sb.rpc('admin_create_invite', { p_roster: rosterId, p_note: note || null })) as string
