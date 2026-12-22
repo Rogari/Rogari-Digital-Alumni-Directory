@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { members, storage } from '../lib/api'
 import { fmtAgo } from '../lib/format'
+import { plainText } from '../lib/richtext'
 import { BOARD_LABEL, type DirectoryEntry, type Post } from '../lib/types'
 import { Empty, Tag } from './ui'
 
@@ -27,7 +28,7 @@ export function PostList({ posts, showBoard = true }: { posts: Post[]; showBoard
                   {p.hidden && <Tag>숨김</Tag>}
                 </div>
                 <h3 className="m-0 text-[17px] font-bold truncate">{p.title}</h3>
-                <p className="m-0 mt-1 text-sm text-ink-soft line-clamp-2">{p.body}</p>
+                <p className="m-0 mt-1 text-sm text-ink-soft line-clamp-2">{plainText(p.body)}</p>
                 <div className="mt-2 text-xs text-muted">
                   {(p.author_id && authors[p.author_id]?.name) || '탈퇴한 동문'} · {fmtAgo(p.created_at)} · 댓글 {p.comment_count ?? 0}
                 </div>

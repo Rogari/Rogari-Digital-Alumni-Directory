@@ -1,4 +1,5 @@
 import type { CalendarEvent } from './types'
+import { plainText } from './richtext'
 
 function stamp(iso: string) {
   return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
@@ -20,7 +21,7 @@ export function downloadIcs(e: CalendarEvent) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(e.title)}`,
     e.location ? `LOCATION:${esc(e.location)}` : '',
-    e.description ? `DESCRIPTION:${esc(e.description)}` : '',
+    e.description ? `DESCRIPTION:${esc(plainText(e.description))}` : '',
     'END:VEVENT', 'END:VCALENDAR',
   ].filter(Boolean)
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })

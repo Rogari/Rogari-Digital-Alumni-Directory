@@ -4,6 +4,7 @@ import { admin, groups } from '../lib/api'
 import { useMe } from '../lib/session'
 import { AdminFaculty } from './AdminFaculty'
 import { fmtAgo, fmtBytes } from '../lib/format'
+import { plainText } from '../lib/richtext'
 import { COHORTS, DEGREE_LABEL, type Degree, type Enrollment, type Member, type RosterEntry } from '../lib/types'
 import { Button, Card, Chip, Empty, ErrorText, Input, Modal, PageTitle, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
@@ -297,7 +298,7 @@ function Reports({ onChange }: { onChange: () => void }) {
           <Card key={r.id} className="flex flex-col gap-2">
             <div className="flex items-center gap-2"><Tag tone="clay">{r.target_type === 'post' ? '글' : '댓글'}</Tag><span className="text-sm text-muted">{fmtAgo(r.created_at)}</span></div>
             <div className="text-sm">신고 사유: {r.reason}</div>
-            <div className="bg-cream rounded-[12px] p-3 text-sm text-ink-soft">{t ? <>{t.title && <b>{t.title} </b>}{t.body.slice(0, 300)}</> : '이미 삭제된 내용이에요.'}</div>
+            <div className="bg-cream rounded-[12px] p-3 text-sm text-ink-soft">{t ? <>{t.title && <b>{t.title} </b>}{plainText(t.body).slice(0, 300)}</> : '이미 삭제된 내용이에요.'}</div>
             <div className="flex gap-2">
               {postId && <Link to={`/posts/${postId}`} className="no-underline"><Button size="sm" variant="ghost">원문 보기</Button></Link>}
               <Button size="sm" variant="danger" disabled={busy} onClick={() => run(async () => { await admin.handleReport(r.id, true); list.reload(); onChange() })}>숨기기</Button>

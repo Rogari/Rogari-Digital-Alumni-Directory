@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { events, groups } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fromLocalInput, toLocalInput } from '../lib/format'
-import { Button, Card, ErrorText, Field, Input, PageTitle, Select, Textarea } from '../components/ui'
+import { RichEditor } from '../components/RichEditor'
+import { Button, Card, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
 
 export function EventEditor() {
   const me = useMe()
@@ -66,7 +67,7 @@ export function EventEditor() {
             </Select>
           </Field>
         )}
-        <Field label="설명"><Textarea value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+        <RichEditor label="설명" value={description} onChange={setDescription} />
         <ErrorText error={error} />
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => nav(-1)}>취소</Button>

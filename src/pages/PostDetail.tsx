@@ -4,6 +4,7 @@ import { admin, groups, members, posts, storage } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtAgo } from '../lib/format'
 import { BOARD_LABEL, type DirectoryEntry } from '../lib/types'
+import { RichText } from '../components/RichText'
 import { Avatar, Button, Card, Empty, ErrorText, Modal, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
 const REPORT_CATEGORIES = ['명예훼손·모욕', '개인정보 노출', '초상권(사진)', '저작권 침해', '음란·불법 정보', '광고·스팸', '기타']
@@ -64,7 +65,7 @@ export function PostDetail() {
           {author ? <Link to={`/members/${author.id}`}>{author.name}</Link> : '탈퇴한 동문'}
           <span>· {author?.cohort ? `${author.cohort}기 · ` : ''}{fmtAgo(p.created_at)}</span>
         </div>
-        <p className="mt-5 whitespace-pre-wrap leading-relaxed text-[16px]">{p.body}</p>
+        <p className="mt-5 whitespace-pre-wrap leading-relaxed text-[16px]"><RichText text={p.body} /></p>
         {sorted.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4">
             {sorted.map((ph) => photos[ph.thumb_path] && (

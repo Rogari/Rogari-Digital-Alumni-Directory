@@ -27,6 +27,13 @@
   --color-avatar: #DDE5F7;     /* 사진 없는 Avatar 바탕 */
   --color-switch-off: #8994A6; /* 꺼진 Switch */
   --color-on-clay: #FFFFFF;    /* 파란 버튼 위 글씨 */
+  /* 회원이 글에서 고르는 글자색 (src/lib/richtext.ts). 화면 자체에는 쓰지 않아요 */
+  --color-mark-red: #C0182B;
+  --color-mark-orange: #B5470F;
+  --color-mark-green: #1F6B47;
+  --color-mark-blue: #2453C9;
+  --color-mark-purple: #6D3FC0;
+  --color-mark-gray: #5F6B7E;
   --font-display: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-sans: "Noto Sans KR", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --radius-card: 16px;
@@ -60,6 +67,12 @@
     --color-avatar: #1E2B47;
     --color-switch-off: #6B7689;
     --color-on-clay: #0F1420;    /* 밝은 파랑 위에 흰 글씨는 명암비가 모자라요 */
+    --color-mark-red: #F58A8F;
+    --color-mark-orange: #F0915C;
+    --color-mark-green: #7DD3A8;
+    --color-mark-blue: #7FA2F5;
+    --color-mark-purple: #C0A4F7;
+    --color-mark-gray: #A3ACBB;
   }
 }
 
@@ -70,4 +83,19 @@
   a { color: var(--color-clay-dark); }
   a:hover { color: var(--color-clay); }
   :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 12px; }
+}
+
+/* 글쓰기 입력창(RichEditor)은 브라우저가 만든 <font> 로 서식을 담아요. 값은 src/lib/richtext.ts 와 같아야 해요. */
+@layer components {
+  .rich-editor font[size="2"] { font-size: 13px; }
+  .rich-editor font[size="3"] { font-size: 16px; }
+  .rich-editor font[size="5"] { font-size: 21px; }
+  .rich-editor font[size="6"] { font-size: 30px; }
+  .rich-editor font[color="#13233f"] { color: var(--color-ink); }
+  .rich-editor font[color="#c0182b"] { color: var(--color-mark-red); }
+  .rich-editor font[color="#b5470f"] { color: var(--color-mark-orange); }
+  .rich-editor font[color="#1f6b47"] { color: var(--color-mark-green); }
+  .rich-editor font[color="#2453c9"] { color: var(--color-mark-blue); }
+  .rich-editor font[color="#6d3fc0"] { color: var(--color-mark-purple); }
+  .rich-editor font[color="#5f6b7e"] { color: var(--color-mark-gray); }
 }

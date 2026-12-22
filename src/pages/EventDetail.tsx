@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { events, groups, members } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fmtDateTime, fmtTime } from '../lib/format'
+import { RichText } from '../components/RichText'
 import { downloadIcs } from '../lib/ics'
 import type { DirectoryEntry, RsvpStatus } from '../lib/types'
 import { Avatar, Button, Card, Empty, ErrorText, Spinner, Tag, useAsync } from '../components/ui'
@@ -65,7 +66,7 @@ export function EventDetail() {
         </div>
       </Card>
       <ErrorText error={error} />
-      {e.description && <Card><p className="m-0 whitespace-pre-wrap leading-relaxed">{e.description}</p></Card>}
+      {e.description && <Card><p className="m-0 whitespace-pre-wrap leading-relaxed"><RichText text={e.description} /></p></Card>}
       <Card className="flex flex-col gap-5">
         {lists.filter((l) => l.key === 'yes' || l.key === 'no' || l.ids.length > 0).map((l) => (
           <section key={l.key}>
