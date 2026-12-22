@@ -2,6 +2,7 @@
 -- 0011 기수 방 (2026-12-22)
 -- - 글에 기수(posts.cohort)를 적으면 그 기수를 다닌 승인 회원과 관리자만 볼 수 있어요. 댓글과 사진도 함께 따라가요.
 -- - 방에 들어가는 절차는 없어요. 과정(enrollments)에 있는 기수의 방이 바로 열려요. 석사 2기·박사 4기면 두 방 모두예요.
+-- - 기수 일정도 그 기수와 관리자만 볼 수 있어요. 참석 응답도 함께 따라가요. (예전에는 모든 회원의 모임 일정에 보였어요)
 -- - 새 글 알림은 그 기수에게만 가요(알림 종류는 소모임과 같은 'group').
 -- - 글 사진 파일은 그 글을 볼 수 있는 사람만 열 수 있어요. (예전에는 승인 회원이면 소모임 사진 파일도 열 수 있었어요)
 -- - 글쓴이가 이미 올린 글을 다른 기수 방이나 소모임으로 옮기지 못해요.
@@ -32,6 +33,15 @@ create policy posts_insert on public.posts for insert to authenticated
     public.is_approved() and author_id = auth.uid()
     and (group_id is null or public.is_group_member(group_id))
     and (cohort is null or public.in_my_cohort(cohort))
+  );
+
+-- 일정 읽기: 기수 일정은 그 기수와 관리자만
+drop policy if exists events_read on public.events;
+create policy events_read on public.events for select to authenticated
+  using (
+    public.is_approved()
+    and (group_id is null or public.is_group_member(group_id) or public.is_admin())
+    and (cohort is null or public.in_my_cohort(cohort) or public.is_admin())
   );
 
 create or replace function public.guard_post_columns() returns trigger

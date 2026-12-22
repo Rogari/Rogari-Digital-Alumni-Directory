@@ -30,7 +30,7 @@ export function CohortRoom() {
       <Link to="/groups">← 소모임</Link>
       <Card tone="sand" className="p-6">
         <h1 className="m-0 font-display text-[28px]">{n}기 방</h1>
-        <p className="mt-2 mb-0 text-ink-soft">{n}기 동문만 글, 사진, 댓글을 볼 수 있어요. 신고 처리를 위해 관리자도 볼 수 있어요.</p>
+        <p className="mt-2 mb-0 text-ink-soft">{n}기 동문만 글, 사진, 댓글, 일정을 볼 수 있어요. 신고 처리를 위해 관리자도 볼 수 있어요.</p>
         {people.data && <p className="mt-2 mb-0 text-sm text-muted">가입한 동문 {people.data.length}명</p>}
       </Card>
       <div className="flex gap-1.5">
@@ -52,7 +52,6 @@ export function CohortRoom() {
           <Link to={`/events/new?cohort=${n}`} className="no-underline self-end"><Button size="sm">일정 등록</Button></Link>
           <ErrorText error={eventList.error} />
           {eventList.loading ? <Spinner /> : !eventList.error && <EventList items={eventList.data ?? []} />}
-          <p className="m-0 text-xs text-muted">기수 일정은 다른 기수 동문의 모임 일정에도 보여요.</p>
         </>
       )}
       {tab === 'members' && (

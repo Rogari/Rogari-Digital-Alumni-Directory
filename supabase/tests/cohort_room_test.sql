@@ -27,10 +27,15 @@ select pg_temp.check((select cohort from public.posts where title = '2기 글 �
 update public.posts set cohort = null where title = '2기 글 고침';
 select pg_temp.check((select cohort from public.posts where title = '2기 글 고침') = 2, '고쳐도 전체 글로 안 바뀜');
 
+insert into public.events (title, starts_at, cohort, created_by) values ('2기만 일정', now() + interval '1 day', 2, auth.uid());
+insert into public.event_rsvps (event_id, member_id, status) select id, auth.uid(), 'yes' from public.events where title = '2기만 일정';
+select pg_temp.check((select count(*) from public.events where title = '2기만 일정') = 1, '내 기수 일정 봄');
+
 -- 3기 동문: 다른 방의 글, 댓글, 사진은 못 봄
 reset role;
-create temp table room as select id from public.posts where title = '2기 글 고침';
+create temp table room as select id, (select id from public.events where title = '2기만 일정') as event from public.posts where title = '2기 글 고침';
 grant select on room to authenticated;
+insert into public.events (title, starts_at, created_by) values ('모두의 일정', now() + interval '1 day', '00000000-0000-0000-0000-00000000000a');
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 select pg_temp.check((select count(*) from public.posts where cohort in (2, 4)) = 0, '다른 기수 방 글 못 봄');
@@ -38,6 +43,10 @@ select pg_temp.check((select count(*) from public.comments where body = '2기 �
 select pg_temp.check((select count(*) from public.post_photos where path like '%room.jpg') = 0, '다른 기수 방 사진 목록 못 봄');
 select pg_temp.check((select count(*) from storage.objects where name like '%room.jpg') = 0, '다른 기수 방 사진 파일 못 엶');
 select pg_temp.check((select count(*) from storage.objects where name like '%/open.jpg') = 1, '전체 글 사진 파일은 엶');
+select pg_temp.check((select count(*) from public.events where cohort = 2) = 0, '다른 기수 일정 못 봄');
+select pg_temp.check((select count(*) from public.event_rsvps where event_id = (select event from room)) = 0, '다른 기수 일정 참석자 못 봄');
+select pg_temp.expect_error($$insert into public.event_rsvps (event_id, member_id, status) select event, auth.uid(), 'yes' from room$$, '다른 기수 일정에 참석 응답');
+select pg_temp.check((select count(*) from public.events where title = '모두의 일정') = 1, '전체 일정은 봄');
 select pg_temp.expect_error($$insert into public.comments (post_id, author_id, body) select id, auth.uid(), '침입' from room$$, '다른 기수 방에 댓글');
 insert into public.posts (title, author_id, cohort) values ('3기 글', auth.uid(), 3);
 insert into public.post_photos (post_id, path, thumb_path)
@@ -49,6 +58,7 @@ select pg_temp.check((select count(*) from storage.objects where name like '%/th
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from public.posts where cohort in (2, 3, 4)) = 3, '관리자는 모든 방 글 봄');
 select pg_temp.check((select count(*) from storage.objects where name like '%room.jpg') = 2, '관리자는 방 사진 봄');
+select pg_temp.check((select count(*) from public.events where title = '2기만 일정') = 1, '관리자는 기수 일정 봄');
 select pg_temp.expect_error($$insert into public.posts (title, author_id, cohort) values ('관리자 글', auth.uid(), 2)$$, '관리자도 다른 기수 방 글쓰기');
 insert into public.posts (title, author_id, cohort, board) values ('1기 공지', auth.uid(), 1, 'notice');
 
