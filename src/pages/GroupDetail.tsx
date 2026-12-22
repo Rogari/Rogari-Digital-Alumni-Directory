@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { events, groups, members, posts } from '../lib/api'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { admin, events, groups, members, posts } from '../lib/api'
 import type { DirectoryEntry } from '../lib/types'
 import { useMe } from '../lib/session'
 import { EventList } from '../components/EventList'
 import { PostList } from '../components/PostList'
+import { CloseGroupModal, DeleteGroupModal } from '../components/GroupActions'
 import { Avatar, Button, Card, Empty, ErrorText, Field, Input, Modal, Select, Spinner, Tag, Textarea, useAsync } from '../components/ui'
 
 export function GroupDetail() {
   const id = Number(useParams().id)
   const me = useMe()
+  const nav = useNavigate()
   const g = useAsync(async () => {
     const [group, invites] = await Promise.all([groups.get(id), groups.invites(id)])
     const people = await members.byIds([...(group?.group_members?.map((m) => m.member_id) ?? []), ...invites.map((i) => i.member_id)])
@@ -27,9 +29,13 @@ export function GroupDetail() {
   const [edit, setEdit] = useState(false)
   const [form, setForm] = useState({ name: '', description: '', join_policy: 'open' as 'open' | 'approval' })
   const [inviting, setInviting] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   if (g.loading) return <Spinner />
   if (!group) return <Empty>소모임을 찾지 못했어요.</Empty>
+  const open = group.status === 'active'
+  const closed = group.status === 'closed'
   const active = group.group_members?.filter((m) => m.active) ?? []
   const waiting = group.group_members?.filter((m) => !m.active) ?? []
   const name = (uid: string) => g.data?.people[uid]?.name ?? '동문'
@@ -53,13 +59,21 @@ export function GroupDetail() {
             <p className="mt-2 mb-0 text-sm text-muted">모임장 {group.leader_id ? name(group.leader_id) : '-'} · {active.length}명 · {group.join_policy === 'open' ? '바로 가입' : '모임장 승인 후 가입'}</p>
           </div>
           <div className="flex gap-2">
-            {isLeader && <Button variant="outline" size="sm" onClick={() => { setForm({ name: group.name, description: group.description ?? '', join_policy: group.join_policy }); setEdit(true) }}>관리</Button>}
-            {!mine && !myInvite && <Button onClick={() => act(() => groups.join(id, me.id, group.join_policy))}>{group.join_policy === 'open' ? '가입하기' : '가입 신청'}</Button>}
+            {open && (isLeader || isAdmin) && <Button variant="outline" size="sm" onClick={() => { setForm({ name: group.name, description: group.description ?? '', join_policy: group.join_policy }); setEdit(true) }}>관리</Button>}
+            {open && !mine && !myInvite && <Button onClick={() => act(() => groups.join(id, me.id, group.join_policy))}>{group.join_policy === 'open' ? '가입하기' : '가입 신청'}</Button>}
+            {closed && <Tag>닫음</Tag>}
             {mine && !mine.active && <Tag>승인 대기 중</Tag>}
             {mine && !isLeader && <Button variant="ghost" size="sm" onClick={() => { if (window.confirm('소모임에서 나갈까요?')) act(() => groups.leave(id, me.id)) }}>{mine.active ? '탈퇴' : '신청 취소'}</Button>}
           </div>
         </div>
       </Card>
+      {closed && (
+        <Card tone="sand" className="flex items-center gap-3 flex-wrap">
+          <span className="flex-1 min-w-60">닫은 소모임이에요. 지난 글은 볼 수 있지만 새로 쓰거나 가입할 수 없어요.{!isAdmin && ' 다시 열려면 관리자에게 말해 주세요.'}</span>
+          {isAdmin && <Button variant="outline" size="sm" onClick={() => { if (window.confirm('이 소모임을 다시 열까요?')) act(() => admin.setGroupStatus(id, 'active')) }}>다시 열기</Button>}
+          {isAdmin && <Button variant="danger" size="sm" onClick={() => setDeleting(true)}>완전히 삭제</Button>}
+        </Card>
+      )}
       {myInvite && !mine?.active && (
         <Card tone="sand" className="flex items-center gap-3 flex-wrap">
           <span className="flex-1 font-bold">{myInvite.invited_by ? name(myInvite.invited_by) : '모임장'}님이 이 소모임에 초대했어요.</span>
@@ -81,7 +95,7 @@ export function GroupDetail() {
           </div>
           {tab === 'posts' && (
             <>
-              {mine?.active
+              {closed ? null : mine?.active
                 ? <Link to={`/posts/new?group=${id}`} className="no-underline self-end"><Button size="sm">글쓰기</Button></Link>
                 : <p className="m-0 text-sm text-muted">관리자로 보고 있어요. 글을 쓰려면 소모임에 가입해 주세요.</p>}
               <PostList posts={postList.data ?? []} />
@@ -89,14 +103,14 @@ export function GroupDetail() {
           )}
           {tab === 'events' && (
             <>
-              {isLeader && <Link to={`/events/new?group=${id}`} className="no-underline self-end"><Button size="sm">일정 등록</Button></Link>}
+              {open && isLeader && <Link to={`/events/new?group=${id}`} className="no-underline self-end"><Button size="sm">일정 등록</Button></Link>}
               <EventList items={eventList.data ?? []} />
             </>
           )}
           {tab === 'members' && (
             <Card className="flex flex-col gap-3">
               {isAdmin && !group.leader_id && <p className="m-0 text-sm bg-sand rounded-[12px] px-4 py-3" role="status">모임장이 없어요. 멤버 가운데 새 모임장을 정해 주세요.</p>}
-              {isLeader && (
+              {open && isLeader && (
                 <div className="flex items-center gap-2">
                   <span className="flex-1 text-sm text-muted">멤버 {active.length}명</span>
                   <Button size="sm" onClick={() => setInviting(true)}>멤버 초대</Button>
@@ -156,7 +170,7 @@ export function GroupDetail() {
       )}
 
       <Modal open={edit} onClose={() => setEdit(false)} title="소모임 관리">
-        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(async () => { await groups.update(id, { ...form, name: form.name.trim() }); setEdit(false) }) }}>
+        {isLeader && <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(async () => { await groups.update(id, { ...form, name: form.name.trim() }); setEdit(false) }) }}>
           <Field label="이름"><Input required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
           <Field label="소개"><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
           <Field label="가입 방식">
@@ -166,8 +180,14 @@ export function GroupDetail() {
             </Select>
           </Field>
           <Button disabled={!form.name.trim()}>저장</Button>
-        </form>
+        </form>}
+        <div className={`flex items-center gap-3 ${isLeader ? 'mt-8 pt-5 border-t border-line' : ''}`}>
+          <span className="flex-1 text-sm text-muted">더 이상 모이지 않으면 닫을 수 있어요. 지난 글은 멤버에게 남아요.</span>
+          <Button variant="danger" size="sm" onClick={() => { setEdit(false); setClosing(true) }}>소모임 닫기</Button>
+        </div>
       </Modal>
+      {closing && <CloseGroupModal group={group} onClose={() => setClosing(false)} onDone={() => { setClosing(false); g.reload() }} />}
+      {deleting && <DeleteGroupModal group={group} onClose={() => setDeleting(false)} onDone={() => nav('/groups', { replace: true })} />}
     </div>
   )
 }

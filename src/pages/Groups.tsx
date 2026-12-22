@@ -22,6 +22,7 @@ export function Groups() {
   const [busy, setBusy] = useState(false)
 
   const active = list.data?.gs.filter((g) => g.status === 'active') ?? []
+  const closed = list.data?.gs.filter((g) => g.status === 'closed' && (g.leader_id === me.id || g.group_members?.some((m) => m.member_id === me.id && m.active))) ?? []
   const mineWaiting = list.data?.gs.filter((g) => g.status === 'pending' && g.created_by === me.id) ?? []
 
   return (
@@ -57,6 +58,12 @@ export function Groups() {
             )
           })}
         </div>
+      )}
+      {closed.length > 0 && (
+        <Card tone="sand" className="mt-4 flex flex-col gap-1.5">
+          <div className="font-bold">닫은 소모임</div>
+          {closed.map((g) => <Link key={g.id} to={`/groups/${g.id}`} className="text-sm">{g.name} 지난 글 보기 →</Link>)}
+        </Card>
       )}
       <Modal open={open} onClose={() => setOpen(false)} title="소모임 개설 신청">
         {done ? <p className="text-forest">신청했어요. 관리자가 승인하면 목록에 보여요.</p> : (

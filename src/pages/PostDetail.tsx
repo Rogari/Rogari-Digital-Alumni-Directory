@@ -107,10 +107,10 @@ export function PostDetail() {
             )
           })}
         </ul>
-        <form className="flex flex-col gap-2 mt-4" onSubmit={(e) => { e.preventDefault(); act(async () => { await posts.addComment(p.id, body.trim(), me.id); setBody(''); comments.reload() }) }}>
+        {group.data?.status === 'closed' ? <p className="mt-4 mb-0 text-sm text-muted">닫은 소모임이라 새 댓글을 쓸 수 없어요.</p> : <form className="flex flex-col gap-2 mt-4" onSubmit={(e) => { e.preventDefault(); act(async () => { await posts.addComment(p.id, body.trim(), me.id); setBody(''); comments.reload() }) }}>
           <Textarea aria-label="댓글" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder="따뜻한 한마디를 남겨 주세요" className="min-h-20" />
           <Button className="self-end" disabled={busy || !body.trim()}>댓글 달기</Button>
-        </form>
+        </form>}
       </Card>
 
       <Modal open={!!report} onClose={() => { setReport(null); setDone(null) }} title="신고하기">

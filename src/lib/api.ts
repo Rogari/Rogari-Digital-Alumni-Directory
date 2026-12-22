@@ -5,7 +5,7 @@
 // =====================================================================
 import { createClient, type Session } from '@supabase/supabase-js'
 import type {
-  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupInvite, GroupMember, Invite,
+  AdminLog, Board, ConsentChoice, ConsentRecord, Faculty, FacultyConsentStatus, FacultyConsentView, FacultyInput, CalendarEvent, Comment, DirectoryEntry, Group, GroupContents, GroupInvite, GroupMember, Invite,
   Member, MemberHistory, NotifyPrefs, Post, PostPhoto, Privacy, Report, RosterEntry, RosterPrefill, RosterPreview, RsvpStatus, Usage,
   Degree, Enrollment, Program,
 } from './types'
@@ -303,17 +303,28 @@ export const posts = {
 // ---------------------------------------------------------------------
 // 일정
 // ---------------------------------------------------------------------
+/** 닫은 소모임의 다가오는 일정은 달력과 홈에 보이지 않게 해요. 소모임 화면에서는 그대로 보여요. */
+async function closedGroupIds(): Promise<number[]> {
+  return (check(await sb.from('groups').select('id').eq('status', 'closed')) as { id: number }[]).map((g) => g.id)
+}
+
 export const events = {
   async range(fromIso: string, toIso: string, groupId?: number): Promise<CalendarEvent[]> {
     let q = sb.from('events').select('*, event_rsvps(*)').gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at')
     if (groupId) q = q.eq('group_id', groupId)
-    return check(await q) as CalendarEvent[]
+    const [rows, closed] = await Promise.all([q, groupId ? Promise.resolve<number[]>([]) : closedGroupIds()])
+    const now = Date.now()
+    return (check(rows) as CalendarEvent[]).filter((e) => !e.group_id || !closed.includes(e.group_id) || new Date(e.starts_at).getTime() < now)
   },
   async upcoming(limit = 5, f: { groupId?: number; cohort?: number } = {}): Promise<CalendarEvent[]> {
     let q = sb.from('events').select('*, event_rsvps(*)').gte('starts_at', new Date(Date.now() - 3 * 3600_000).toISOString())
       .order('starts_at').limit(limit)
     if (f.groupId) q = q.eq('group_id', f.groupId)
     if (f.cohort) q = q.eq('cohort', f.cohort)
+    if (!f.groupId && !f.cohort) {
+      const closed = await closedGroupIds()
+      if (closed.length) q = q.or(`group_id.is.null,group_id.not.in.(${closed.join(',')})`)
+    }
     return check(await q) as CalendarEvent[]
   },
   async get(id: number): Promise<CalendarEvent | null> {
@@ -380,6 +391,10 @@ export const groups = {
   },
   async respondInvite(id: number, accept: boolean) {
     check(await sb.rpc('respond_group_invite', { p_group: id, p_accept: accept }))
+  },
+  /** 모임장이나 관리자가 소모임을 닫습니다. 지난 글은 멤버에게 남아요. 다시 여는 것은 admin.setGroupStatus 예요. */
+  async close(id: number) {
+    check(await sb.rpc('close_group', { p_group: id }))
   },
   async mine(uid: string): Promise<GroupMember[]> {
     return check(await sb.from('group_members').select('*').eq('member_id', uid)) as GroupMember[]
@@ -500,6 +515,15 @@ export const admin = {
   },
   async setGroupStatus(id: number, status: Group['status']) {
     check(await sb.rpc('admin_set_group_status', { p_group: id, p_status: status }))
+  },
+  async groupContents(id: number): Promise<GroupContents> {
+    return check(await sb.rpc('admin_group_contents', { p_group: id })) as GroupContents
+  },
+  /** 닫거나 거절한 소모임을 완전히 지웁니다. 글 지우기처럼 사진 파일을 먼저 지워요. */
+  async deleteGroup(id: number) {
+    const { paths } = await admin.groupContents(id)
+    for (let i = 0; i < paths.length; i += 500) await storage.remove(paths.slice(i, i + 500))
+    check(await sb.rpc('admin_delete_group', { p_group: id }))
   },
   async usage(): Promise<Usage> {
     const rows = check(await sb.rpc('admin_usage')) as Usage[]
